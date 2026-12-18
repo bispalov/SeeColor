@@ -2,7 +2,7 @@
   "id": "/SeeColor/",
   "name": "Бачу колір",
   "short_name": "Бачу колір",
-  "description": "Інструменти для людей з порушенням кольоросприйняття: назва кольору камерою (uk, ru, en), пошук кольору, фільтр для дальтоніків, лупа",
+  "description": "Інструменти для людей з порушенням кольоросприйняття: назва кольору камерою (uk, ru, en), пошук кольору, фільтр і тест для дальтоніків, світлофор, лупа",
   "lang": "uk",
   "start_url": "./index.html",
   "scope": "./",
@@ -11,14 +11,69 @@
   "background_color": "#12181F",
   "theme_color": "#12181F",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "Який це колір?", "short_name": "Колір", "url": "./index.html?open=color", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "Знайти колір", "short_name": "Знайти", "url": "./index.html?open=find", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "Розрізнити кольори", "short_name": "Розрізнити", "url": "./index.html?open=dalt", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "Лупа", "short_name": "Лупа", "url": "./index.html?open=mag", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Який це колір?",
+      "short_name": "Колір",
+      "url": "./index.html?open=color",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Знайти колір",
+      "short_name": "Знайти",
+      "url": "./index.html?open=find",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Розрізнити кольори",
+      "short_name": "Розрізнити",
+      "url": "./index.html?open=dalt",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Сигнали і світлофор",
+      "short_name": "Сигнали",
+      "url": "./index.html?open=sig",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

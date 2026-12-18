@@ -1,4 +1,4 @@
-// node tests/run.js — проверки в Chromium (Playwright). Сервер поднимается сам.
+// node tests/run.js — проверки в Chromium (Playwright). Сервер поднимается сам. Скриншоты — в tests/out (или $OUT).
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), OUT = process.env.OUT || path.join(__dirname, 'out');
@@ -6,41 +6,76 @@ fs.mkdirSync(OUT, { recursive: true });
 const srv = http.createServer((q, s) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); s.end(); return } s.writeHead(200, { 'Content-Type': { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' }[path.extname(p)] || 'application/octet-stream' }); s.end(d) }) });
 let fails = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if (!c) fails++ };
+const ARGS = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
+const y4m = hx => { const f = path.join(OUT, 'cam-' + hx.slice(1) + '.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, hx]); return f };
+// без мастера первого запуска и предложений обучения (их проверяем отдельно)
+const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localStorage.setItem('sc.set', JSON.stringify(Object.assign({ lang, tourOffer: false }, extra || {}))) };
 (async () => {
   await new Promise(r => srv.listen(8765, r)); const URL0 = 'http://localhost:8765/index.html';
-  // 1. Названия известных цветов (без камеры)
-  let b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
+  let b = await chromium.launch({ args: ARGS });
   let p = await b.newPage({ viewport: { width: 400, height: 850 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  await p.goto(URL0 + '?x'); await p.evaluate(() => { localStorage.clear(); }); await p.goto(URL0);
-  const cases = [['#FF0000','red'],['#00A000','green'],['#0000FF','blue'],['#FFFF00','yellow'],['#FFA500','orange'],['#808000','green'],['#7F7F7F','gray'],['#F8F8F8','white'],['#101010','black'],['#8B4513','brown'],['#FFC0CB','pink'],['#800080','purple'],['#40E0D0','teal'],['#87CEEB','lblue'],['#F5F5DC','beige'],['#6B8E23','green'],['#B22222','red']];
-  const res = await p.evaluate(cs => cs.map(([hx]) => { const a = analyse(hex2rgb(hx).map(v => S2L[v])); return [hx, FK[DICT[a.i].f], COLORS[a.i][3], COLORS[a.i][4], COLORS[a.i][2], a.d.toFixed(1), T.ru.L[a.li], T.ru.C[a.ci]] }), cases);
-  res.forEach((r, i) => ok(r[1] === cases[i][1], r.join(' | ')));
-  // все словари полны
+  // 1. Первый запуск: язык → вопрос; затем обучение по шагам на главном экране
+  await p.goto(URL0); await p.evaluate(() => localStorage.clear()); await p.goto(URL0);
+  ok(await p.isVisible('#setup'), 'первый запуск: мастер показан'); await p.screenshot({ path: OUT + '/setup1.png' });
+  await p.click('#setup .opt:has-text("Русский")'); ok(/Какие цвета/.test(await p.textContent('#setup h2')), 'первый запуск: шаг 2 по-русски');
+  await p.screenshot({ path: OUT + '/setup2.png' });
+  await p.click('#setup .opt:has-text("Пропустить")'); await p.waitForTimeout(1300);
+  ok(await p.isVisible('#tourBox'), 'обучение по шагам предложено'); await p.click('.tyes'); await p.waitForTimeout(300);
+  ok(/1 \/ 4/.test(await p.textContent('#tourBox')), 'обучение: шаг 1 из 4'); await p.screenshot({ path: OUT + '/tour.png' });
+  await p.click('.tend');
+  // 2. Названия известных цветов
+  const cases = [['#FF0000','red'],['#00A000','green'],['#0000FF','blue'],['#FFFF00','yellow'],['#FFA500','orange'],['#808000','green'],['#7F7F7F','gray'],['#F8F8F8','white'],['#101010','black'],['#8B4513','brown'],['#FFC0CB','pink'],['#800080','purple'],['#40E0D0','teal'],['#87CEEB','lblue'],['#F5F5DC','beige'],['#B22222','red']];
+  const res = await p.evaluate(cs => cs.map(([hx]) => { const a = analyse(hex2rgb(hx).map(v => S2L[v])); return [hx, FK[DICT[a.i].f], COLORS[a.i][3]] }), cases);
+  ok(res.every((r, i) => r[1] === cases[i][1]), 'названия 16 известных цветов: ' + res.filter((r, i) => r[1] !== cases[i][1]).map(r => r.join(' ')).join('; '));
   ok(await p.evaluate(() => COLORS.every(c => c.length === 5 && FAM[c[1]] && /^#[0-9A-F]{6}$/.test(c[0]))), 'словарь цветов: формат и группы');
-  ok(await p.evaluate(() => { const k = Object.keys(T.en); return ['uk', 'ru'].every(l => k.every(x => x in T[l])) }), 'тексты: все ключи на uk/ru');
-  await p.screenshot({ path: OUT + '/home.png' });
-  for (const s of ['find', 'dalt', 'mag', 'hist', 'set']) { await p.evaluate(s => go(s), s); await p.waitForTimeout(1500); await p.screenshot({ path: OUT + '/' + s + '.png' }); await p.evaluate(() => home()) }
-  await p.evaluate(() => go('find')); await p.waitForFunction(() => FIND.lut, null, { timeout: 60000 }); await p.waitForTimeout(800); await p.screenshot({ path: OUT + '/find2.png' });
-  ok(/%/.test(await p.textContent('#fSt')), 'найти цвет: ' + await p.textContent('#fSt'));
-  await p.evaluate(() => home()); await p.click('#hlp'); await p.screenshot({ path: OUT + '/help.png' }); await p.click('#hlp');
+  ok(await p.evaluate(() => { const miss = []; const walk = (a, b, pre) => { for (const k in a) { if (!(k in b)) miss.push(pre + k); else if (a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) walk(a[k], b[k], pre + k + '.'); else if (Array.isArray(a[k]) && a[k].length !== b[k].length) miss.push(pre + k + '[]') } }; ['uk', 'ru'].forEach(l => walk(T.en, T[l], l + ':')); return miss.length ? miss : true }) === true, 'тексты: все ключи на uk/ru');
+  ok(await p.evaluate(() => ['uk', 'ru', 'en'].every(l => HELP[l].length === HELP_KEYS.length)), 'справка: все пункты на трёх языках');
+  // 3. Таблицы теста: для «своего» типа дальтонизма цифра сливается с фоном, для нормального зрения — видна
+  const pl = await p.evaluate(() => { const lab = (M, c) => lin2lab(...M.map(r => r.reduce((s, v, k) => s + v * c[k], 0)).map(v => Math.min(1, Math.max(0, v)))); const out = [];
+    for (const ty of ['prot', 'deu', 'tri']) for (const st of [0, 1, 2]) { const pt = makePlate(ty, st, 5, 1234 + st); const { B, F } = pt.cols; const LMS = [[17.8824,43.5161,4.11935],[3.45565,27.1554,3.86714],[0.0299566,0.184309,1.46709]], lm = c => LMS.slice(0, 2).map(r => r.reduce((s, v, k) => s + v * c[k], 0)); const blind = ty === 'tri' ? Math.max(...lm(B).map((v, i) => Math.abs(v - lm(F)[i]) / v)) * 100 : de2000(lab(SIM[ty], B), lab(SIM[ty], F)); out.push([ty, st, de2000(lin2lab(...B), lin2lab(...F)).toFixed(1), blind.toFixed(2), pt.dots.length]) } return out });
+  pl.forEach(r => ok(+r[2] > 10 && +r[3] < 1.5 && r[4] > 500, 'таблица ' + r[0] + '/' + r[1] + ': ΔE обычное ' + r[2] + ', для дальтоника ' + r[3] + ', кружков ' + r[4]));
+  // 4. Прохождение теста: «как дейтеран» (не видит красно-зелёных таблиц) → результат и применение фильтра
+  await p.evaluate(() => go('test')); await p.screenshot({ path: OUT + '/test-intro.png' }); await p.click('#tStart');
+  await p.screenshot({ path: OUT + '/test-plate.png' });
+  for (let i = 0; i < 9; i++) { const pt = await p.evaluate(() => { const x = TEST.plates[TEST.i]; return [x.type, x.str, x.d] }); const see = pt[0] === 'ctrl' || pt[0] === 'tri' || (pt[0] === 'prot' && pt[1] === 2); if (see) await p.click('.tkeys button:text-is("' + pt[2] + '")'); else await p.click('.tno') }
+  const tr = await p.textContent('.tres'); ok(/дейтеран/.test(tr) && /сильное/.test(tr), 'тест: ' + tr); await p.screenshot({ path: OUT + '/test-res.png' });
+  await p.click('text=Применить'); await p.waitForTimeout(400); ok(await p.evaluate(() => scr === 'dalt' && settings.dzType === 'deu' && settings.dzK === 2), 'тест: фильтр «дейтеран, сильно» применён');
+  // 5. Настройки и справка — окна, «Назад» закрывает окно
+  await p.click('#setBtn'); ok(await p.isVisible('#sett'), 'настройки открыты (группа экрана)'); await p.screenshot({ path: OUT + '/settings.png' });
+  await p.click('#sett .sgh:has-text("Основное")'); await p.screenshot({ path: OUT + '/settings-main.png' });
+  await p.goBack(); await p.waitForTimeout(200); ok(!(await p.isVisible('#sett')) && await p.evaluate(() => scr === 'dalt'), '«Назад» закрыл настройки, остались на экране');
+  await p.click('#helpBtn'); ok(await p.isVisible('#help details[open]'), 'справка экрана открыта'); await p.screenshot({ path: OUT + '/help.png' });
+  await p.click('.hall'); await p.screenshot({ path: OUT + '/help-all.png' }); await p.click('#help .x'); await p.waitForTimeout(200);
+  ok(!(await p.isVisible('#help')), 'справка закрыта');
+  await p.evaluate(() => home()); for (const s of ['find', 'sig', 'mag', 'hist']) { await p.evaluate(s => go(s), s); await p.waitForTimeout(1200); await p.screenshot({ path: OUT + '/' + s + '.png' }) }
+  await p.evaluate(() => home()); await p.screenshot({ path: OUT + '/home.png' });
   ok(errs.length === 0, 'нет ошибок JS: ' + errs.join('; ')); await b.close();
-  // 2. Камера с известным цветом
+  // 6. Камера с известным цветом; кнопки не двигаются при смене цвета (короткое и длинное название)
   for (const [hx, lang, expFam] of [['#6B8E23', 'ru', 'green'], ['#C04000', 'uk', 'brown'], ['#1E90FF', 'en', 'lblue']]) {
-    const f = path.join(OUT, 'cam.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, hx]);
-    b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', '--use-file-for-fake-video-capture=' + f] });
+    b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + y4m(hx)] });
     p = await b.newPage({ viewport: { width: 400, height: 850 }, deviceScaleFactor: 2 }); const e2 = []; p.on('pageerror', e => e2.push(e.message));
-    await p.goto(URL0); await p.evaluate(l => { localStorage.setItem('sc.set', JSON.stringify({ lang: l })) }, lang); await p.goto(URL0 + '?open=color');
-    await p.waitForTimeout(2500);
-    const fam = await p.evaluate(() => COL.cur && FK[DICT[COL.cur.i].f]), txt = await p.textContent('#rFam') + ' / ' + await p.textContent('#rName') + ' / ' + await p.textContent('#rHex');
+    await p.goto(URL0); await p.evaluate(quiet, lang); await p.goto(URL0 + '?open=color'); await p.waitForTimeout(2500);
+    const fam = await p.evaluate(() => COL.cur && FK[DICT[COL.cur.i].f]), txt = await p.textContent('#rFam') + ' / ' + await p.textContent('#rName');
     ok(fam === expFam, 'камера ' + hx + ' → ' + txt);
     await p.screenshot({ path: OUT + '/color-' + lang + '.png' });
-    if (lang === 'ru') { // сравнение: запомнить и проверить «тот же цвет»
-      await p.click('text=Сравнить'); await p.waitForTimeout(600); ok(/Тот же цвет/.test(await p.textContent('#rCmp')), 'сравнение: ' + await p.textContent('#rCmp'));
-      await p.click('text=Стоп-кадр'); await p.waitForTimeout(300); await p.mouse.click(200, 150); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/color-frozen.png' });
-      await p.click('text=Сохранить'); await p.evaluate(() => go('hist')); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/hist2.png' });
-      await p.evaluate(() => go('dalt')); await p.waitForTimeout(1500); await p.screenshot({ path: OUT + '/dalt2.png' });
+    const pos = () => p.evaluate(() => [...document.querySelectorAll('.bg button')].map(b => Math.round(b.getBoundingClientRect().top)).join(','));
+    const p0 = await pos(); await p.evaluate(() => { const lin = hex2rgb('#FFFACD').map(v => S2L[v]); const a = analyse(lin); a.i = COLORS.findIndex(c => c[2] === 'Medium violet red'); showRes(a) }); const p1 = await pos();
+    ok(p0 === p1, 'кнопки на месте при длинном названии (' + p0.split(',')[0] + ')');
+    if (lang === 'ru') {
+      await p.click('#bPin'); await p.waitForTimeout(600); const cmp = await p.textContent('#rHex'); ok(/Тот же цвет/.test(cmp), 'сравнение: ' + cmp); ok(p0 === await pos(), 'кнопки на месте при сравнении');
+      await p.click('#bTips'); ok(await p.isVisible('#tipsM li'), 'советы открыты'); await p.screenshot({ path: OUT + '/tips.png' }); await p.goBack(); await p.waitForTimeout(300);
+      ok(!(await p.isVisible('#tipsM')) && await p.evaluate(() => settings.tipsSeen), 'советы закрыты «Назад», кнопка больше не мигает');
+      await p.click('#bFr'); await p.waitForTimeout(300); await p.mouse.click(200, 150); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/color-frozen.png' });
     }
     ok(e2.length === 0, 'нет ошибок JS (' + lang + '): ' + e2.join('; ')); await b.close();
+  }
+  // 7. Сигналы: красный и зелёный свет на тёмном фоне (y4m однотонный — яркий цвет на весь кадр)
+  for (const [hx, exp] of [['#FF2A1A', 'red'], ['#20E8A0', 'green'], ['#FFC020', 'yellow'], ['#202020', '']]) {
+    b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + y4m(hx)] });
+    p = await b.newPage({ viewport: { width: 400, height: 850 }, deviceScaleFactor: 2 });
+    await p.goto(URL0); await p.evaluate(quiet, 'ru'); await p.goto(URL0 + '?open=sig'); await p.waitForTimeout(2200);
+    const got = await p.evaluate(() => SIG.shown); ok(got === exp, 'сигнал ' + hx + ' → «' + (await p.textContent('#sgBig')) + '» ' + (await p.textContent('#sgMean')));
+    if (exp === 'red') await p.screenshot({ path: OUT + '/sig-red.png' }); await b.close();
   }
   srv.close(); console.log(fails ? '\nОШИБОК: ' + fails : '\nВсё в порядке'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

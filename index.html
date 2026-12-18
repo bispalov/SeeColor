@@ -9,10 +9,12 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<script src="help.js" defer></script>
 <style>
 /* «Бачу колір» / «Вижу цвет» / «See Color» — набор инструментов для людей с нарушением цветовосприятия и слабым зрением.
-   Оформление как у «Бачу і кажу» (SeeSay): тёмная тема по умолчанию, крупные кнопки, выделение рамкой. */
+   Оформление, окна настроек и справки, обучение по шагам — как у «Бачу і кажу» (SeeSay). */
 :root{--ink:#EEF2F5;--bg:#12181F;--card:#1E293B;--card2:#16202C;--navy:#1E3A8A;--acc:#3B82F6;--line:#334155;--hi:#F2B705;--hit:#FFE27A;--ok:#9BE7BC;--no:#FFB4AB;--mute:#A8B3BF}
+[data-theme="dark"]{color-scheme:dark}
 [data-theme="light"]{color-scheme:light;--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--no:#9B1C13;--mute:#4B5866}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:600 20px/1.25 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
@@ -25,167 +27,273 @@ button.on{border-color:var(--hi);color:var(--hit)}
 :focus-visible{outline:4px solid var(--hi);outline-offset:2px}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:linear-gradient(180deg,#22408F,var(--navy));color:#fff;flex:none;border-bottom:3px solid #F2B705}
-header h1{flex:1;min-width:0;margin:0;font-size:clamp(17px,5.6vw,26px);line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-header h1 .apt{font:800 clamp(21px,7vw,32px)/1.1 Georgia,'Noto Serif','Times New Roman',serif;background:linear-gradient(90deg,#FF8A8A,#FFE27A,#9BE7BC,#BFE3FF,#D9B8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;font-size:clamp(16px,5.4vw,24px);line-height:1.15}
+header h1 .logo{width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px);flex:none;border-radius:9px;box-shadow:0 0 0 2px rgba(242,183,5,.7)}
+header h1 .apt{font:800 clamp(20px,7vw,32px)/1.1 Georgia,'Noto Serif','Times New Roman',serif;background:linear-gradient(90deg,#FF8A8A,#FFE27A,#9BE7BC,#BFE3FF,#D9B8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+header h1 .te{flex:none}header h1 .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;min-width:52px;font-size:24px;padding:4px 8px}
 main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:contain;position:relative}
+main.fix{overflow:hidden;display:flex;flex-direction:column}
 .note{font-size:16px;font-weight:500;color:var(--mute);margin:6px 2px;line-height:1.35}
-.bad{color:var(--no)}
-.help{background:var(--card2);border:2px solid var(--hi);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-size:17px;font-weight:500;line-height:1.4}
-.help p{margin:0 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0B1220;color:#fff;border:2px solid var(--hi);border-radius:14px;padding:10px 14px;z-index:99;font-size:17px;max-width:92vw;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
 /* Главный экран */
 .tg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(140px,40vw)),1fr))}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:128px;padding:10px 6px}
-.tile .e{font-size:44px;line-height:1}.tile .l{font-size:clamp(17px,4.8vw,22px)}.tile .d{font-size:14px;font-weight:500;color:var(--mute)}
-.tile.big{grid-column:1/-1;flex-direction:row;gap:16px;min-height:120px;border-width:4px;border-color:var(--hi)}.tile.big .e{font-size:60px}.tile.big .l{font-size:clamp(22px,7vw,32px)}.tile.big>div{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
-/* Видоискатель */
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:120px;padding:10px 6px}
+.tile .e{font-size:42px;line-height:1}.tile .l{font-size:clamp(17px,4.8vw,22px)}.tile .d{font-size:14px;font-weight:500;color:var(--mute)}
+.tile.big{grid-column:1/-1;flex-direction:row;gap:16px;min-height:112px;border-width:4px;border-color:var(--hi)}.tile.big .e{font-size:58px}.tile.big .l{font-size:clamp(22px,7vw,32px)}.tile.big>div{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+/* Экраны с камерой на всю высоту: видоискатель растягивается, панель снизу не двигается */
+.fixscr{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.side{flex:none;display:flex;flex-direction:column;gap:6px}
 .cw{position:relative;height:calc(100dvh - 520px);min-height:170px;overflow:hidden;border-radius:14px;background:#000;touch-action:manipulation}
+.fixscr>.cw{flex:1 1 0;height:auto;min-height:110px}
 .cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center}.cv.contain{object-fit:contain}
 .hidv{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
 .ring{position:absolute;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #000;transform:translate(-50%,-50%);pointer-events:none}
 .ring::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%)}
+.ring.big::before{display:none}
 .cwmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;text-align:center;pointer-events:none}
 .cwerr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--no)}
-/* Результат */
-.res{display:grid;grid-template-columns:clamp(64px,20vw,96px) 1fr;gap:10px;margin-top:8px;align-items:center}
+/* Результат: строки постоянной высоты — длинное название не сдвигает кнопки */
+.res{display:grid;grid-template-columns:clamp(64px,19vw,92px) 1fr;gap:10px;align-items:center}
 .sw{width:100%;aspect-ratio:1;border-radius:14px;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
-.rk{font-size:15px;color:var(--mute);font-weight:600}
-.rf{font-size:clamp(28px,9vw,44px);font-weight:800;line-height:1.05;color:var(--hit)}
-.rn{font-size:clamp(20px,6vw,28px);font-weight:700;line-height:1.15}.rn .acc{font-size:14px;color:var(--mute);font-weight:600;margin-left:6px;white-space:nowrap}
-.ro{font-size:16px;font-weight:500;color:var(--mute);line-height:1.3}
-.rc{font-size:16px;font-weight:600;margin-top:6px;line-height:1.35}.rc b{color:var(--hit);font-weight:700}
-.rx{font-size:14px;font-weight:500;color:var(--mute);margin-top:2px;line-height:1.35;user-select:text}
-.rcmp{margin-top:6px;padding:8px 10px;border:2px dashed var(--hi);border-radius:12px;font-size:16px;line-height:1.35;display:flex;gap:8px;align-items:center}
-.rcmp .sw{width:40px;flex:none;border-width:2px}
-.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.res>div{min-width:0}
+.l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk{font-size:14px;color:var(--mute);font-weight:600;height:1.25em}
+.rf{font-size:clamp(26px,8.5vw,42px);font-weight:800;line-height:1.12;height:1.12em;color:var(--hit)}
+.rn{font-size:clamp(19px,5.6vw,26px);font-weight:700;line-height:1.2;height:1.2em}.rn .acc{font-size:14px;color:var(--mute);font-weight:600;margin-left:6px}
+.ro{font-size:15px;font-weight:500;color:var(--mute);line-height:1.3;height:1.3em}
+.l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35;height:2.7em}
+.rc{font-size:15px;font-weight:600}.rc b{color:var(--hit);font-weight:700}
+.rx{font-size:14px;font-weight:500;color:var(--mute);user-select:text}
+.rx.cmp{color:var(--ink);font-size:15px;font-weight:600}.rx .ps{display:inline-block;width:1em;height:1em;border-radius:4px;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+.bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .bg button{white-space:nowrap;min-height:56px;padding:2px 3px;font-size:clamp(12px,3.4vw,16px);line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
 .bg button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}.bg button .i{font-size:22px;line-height:1}
-.wbbar{display:flex;gap:6px;margin-top:8px}.wbbar button{flex:1}.wbbar .go{border-color:var(--hi);color:var(--hit)}
+.bg .tipb{border-color:var(--hi);color:var(--hit);background:#2A2410}
+[data-theme="light"] .bg .tipb{background:#FFF6D6}
+.tipb.new{animation:tipp 1.6s ease-in-out infinite}@keyframes tipp{50%{box-shadow:0 0 0 5px rgba(242,183,5,.45)}}
+.wbbar{display:flex;gap:6px}.wbbar button{flex:1}.wbbar .go{border-color:var(--hi);color:var(--hit)}
+.wbh{font-size:16px;font-weight:600;margin:0;line-height:1.3;color:var(--hit)}
 /* Найти цвет */
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{min-height:44px;border-radius:22px;padding:4px 12px 4px 6px;font-size:16px;display:flex;align-items:center;gap:6px}
-.chip .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none}
-.chip.on{border-width:3px}
-.st{font-size:18px;margin:8px 2px 0;color:var(--hit)}
-.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1 1 0;min-height:48px;font-size:clamp(14px,3.9vw,17px);padding:4px;line-height:1.1}
-.lbl{font-size:15px;color:var(--mute);margin:10px 2px 0}
+.chips{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{white-space:nowrap;min-height:44px;border-radius:22px;padding:4px 12px 4px 6px;font-size:16px;display:flex;align-items:center;gap:6px}
+.chip .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none}.chip.on{border-width:3px}
+.st{font-size:18px;color:var(--hit)}
+.seg{display:flex;gap:6px}.seg button{flex:1 1 0;min-height:48px;font-size:clamp(14px,3.9vw,17px);padding:4px;line-height:1.1}
+.lbl{font-size:15px;color:var(--mute);margin:2px 2px 0}
+.scr{display:flex;flex-direction:column;gap:8px}
+/* Сигналы */
+.sigp{border:4px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center;height:7.4em;display:flex;flex-direction:column;justify-content:center}
+.sigb{font-size:clamp(34px,12vw,60px);font-weight:900;line-height:1.05;letter-spacing:1px;text-transform:uppercase}
+.sigm{font-size:clamp(17px,5vw,22px);font-weight:700;color:var(--hit);line-height:1.2;min-height:1.2em}
+.sigw{font-size:14px;font-weight:500;color:var(--mute);margin:0;text-align:center}
+/* Тест */
+.tplate{display:block;margin:0 auto;width:min(86vw,calc(100dvh - 420px),460px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff}
+[data-theme="dark"] .tplate{background:#E9E6DF}
+.tq{text-align:center;font-size:clamp(18px,5.4vw,24px);margin:0}.tn{text-align:center;font-size:15px;color:var(--mute);margin:0}
+.tkeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tkeys button{min-height:54px;font-size:26px;padding:0}
+.tno{grid-column:span 5;font-size:19px!important}
+.tintro p{font-size:17px;font-weight:500;line-height:1.4;margin:0 0 8px}
+.tres{border:3px solid var(--hi);border-radius:16px;padding:10px 12px}.tres p{margin:4px 0;font-size:18px;line-height:1.35}.tres .big{font-size:clamp(20px,6vw,26px);color:var(--hit);font-weight:800}
+.go1{border-color:var(--hi);color:var(--hit);min-height:60px;font-size:21px}
 /* Лупа (из «Бачу і кажу») */
 .mc1{filter:grayscale(1) contrast(1.9)}.mc2{filter:grayscale(1) invert(1) contrast(1.7)}
-.magz{display:grid;grid-template-columns:56px 1fr 56px 56px 56px;gap:6px;align-items:center;margin-top:8px}.magz button{height:52px;min-height:0;font-size:24px;padding:0}.mgzt{text-align:center;font-size:22px;font-weight:700}
-.magbox.fs{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;gap:6px;padding:6px 6px max(6px,env(safe-area-inset-bottom))}.magbox.fs .cw{flex:1;height:auto;min-height:0}
+.magz{display:grid;grid-template-columns:56px 1fr 56px 56px 56px;gap:6px;align-items:center}.magz button{height:52px;min-height:0;font-size:24px;padding:0}.mgzt{text-align:center;font-size:22px;font-weight:700}
+.magbox.fs{position:fixed;inset:0;z-index:70;background:#000;padding:6px 6px max(6px,env(safe-area-inset-bottom))}
 /* Мои цвета */
 .hl{display:flex;flex-direction:column;gap:8px}
 .hi{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
 .hi .sw{width:64px}.hi .n{font-size:19px;font-weight:700}.hi .s{font-size:14px;font-weight:500;color:var(--mute)}
 .hi .a{display:flex;flex-direction:column;gap:4px}.hi .a button{min-height:42px;min-width:48px;padding:2px;font-size:20px}
-/* Настройки */
-.sg{background:var(--card2);border:2px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
-.sg h3{margin:0 0 8px;font-size:18px}
-.sg .seg{margin-top:0}
-.ck{display:flex;align-items:center;gap:10px;min-height:48px;font-size:18px}.ck input{width:28px;height:28px;accent-color:var(--hi)}
-.wide{width:100%;margin-top:8px}
-@media (max-height:640px){.cw{height:calc(100dvh - 440px);min-height:140px}.bg button{min-height:48px}.tile{min-height:100px}}
-@media (orientation:landscape) and (max-height:500px){.cwrap{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cw{height:calc(100dvh - 90px)}}
-@media (prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}
+.wide{width:100%}
+/* Окна настроек и справки — как в «Бачу і кажу» */
+.modal{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top)) 12px 40px}
+.mh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:2}
+.mh h2{flex:1 1 60%;margin:0;font-size:24px}.mh .x{flex:0 0 auto}
+.sg{border:2px solid var(--line);border-radius:14px;margin:8px 0}
+.sgh{width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:12px;background:transparent;gap:2px}
+.sgh .s{font-size:15px;font-weight:500;color:var(--mute)}
+.sg.open{border-color:var(--acc)}
+.sgb{padding:4px 10px 12px;display:flex;flex-direction:column;gap:10px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:17px}
+.fc{display:flex;gap:10px;align-items:center;font-size:17px;min-height:44px}
+.fn{font-size:15px;font-weight:500;color:var(--mute)}
+select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:19px}
+input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--acc)}
+.alink{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
+details.hi2{border:2px solid var(--line);border-radius:14px;margin:8px 0}
+details.hi2>summary{min-height:52px;padding:12px;list-style:none;cursor:pointer;font-size:19px}
+details.hi2>summary::-webkit-details-marker{display:none}
+details.hi2>summary::before{content:"▶ "}details.hi2[open]>summary::before{content:"▼ "}
+details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.4;user-select:text}
+.htour{width:100%;border-color:var(--hi);color:var(--hit);margin:6px 0}.hall,.hexp{width:100%;margin:6px 0}
+.tips li{margin:0 0 12px;font-size:18px;font-weight:500;line-height:1.4}.tips{padding-left:4px;list-style:none;margin:8px 0}
+/* Обучение по шагам */
+#tourHole{position:fixed;z-index:96;border:4px solid #F2B705;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
+#tourBox{position:fixed;z-index:97;left:50%;transform:translateX(-50%);width:min(94vw,520px);background:#151C24;color:#EEF2F5;border:3px solid #F2B705;border-radius:16px;padding:10px}
+#tourBox .tq{font-size:clamp(17px,5vw,21px);margin:4px 0 8px;text-align:left}#tourBox .tn{font-size:14px;color:#A8B3BF;text-align:left}#tourBox button{flex:1 1 0;min-width:0;color:#EEF2F5;background:#1E293B;font-size:clamp(14px,4.4vw,19px);padding:4px 6px}#tourBox button.ok{border-color:#F2B705;color:#FFE27A}
+/* Первый запуск */
+#setup{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 30px;display:flex;flex-direction:column;gap:10px}
+#setup h2{margin:6px 0;font-size:clamp(22px,7vw,30px)}#setup .step{color:var(--mute);font-size:15px}
+#setup .opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:68px;font-size:clamp(18px,5.4vw,22px)}#setup .opt .e{font-size:34px}#setup .opt.ok{border-color:var(--hi)}
+@media (max-height:640px){.cw{height:calc(100dvh - 440px);min-height:140px}.bg button{min-height:48px}.tile{min-height:96px}.sigp{height:6em}}
+@media (orientation:landscape) and (max-height:520px){.fixscr{flex-direction:row}.fixscr>.cw{flex:1 1 50%}.side{flex:1 1 50%;overflow-y:auto}.cw{height:calc(100dvh - 90px)}}
+@media (prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}.tipb.new{animation:none}}
 </style>
 </head>
 <body>
 <header>
-  <button id="back" aria-label="Назад" hidden>◀</button>
+  <button id="homeBtn" aria-label="🏠" hidden>🏠</button>
   <h1 id="ttl"></h1>
-  <button id="hlp" aria-label="?">?</button>
-  <button id="cfg" aria-label="⚙">⚙️</button>
+  <button id="setBtn" aria-label="⚙️">⚙️</button>
+  <button id="helpBtn" aria-label="❓">❓</button>
 </header>
 <main id="main"></main>
-<!-- Фильтр «Различить цвета»: матрица в линейном RGB (feColorMatrix по умолчанию работает в linearRGB) -->
+<!-- Фильтр «Различить цвета»: матрица в линейном RGB -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="dz" color-interpolation-filters="linearRGB"><feColorMatrix id="dzm" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 1 0"/></filter></svg>
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=1;
+const APP_VERSION=2;
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}
+const closeEl=s=>{const e=$(s);if(e)e.remove()};
 const LS={get(k,d){try{const v=localStorage.getItem('sc.'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('sc.'+k,JSON.stringify(v))}catch(_){}}};
 const defLang=(()=>{const l=(navigator.language||'uk').slice(0,2).toLowerCase();return l==='ru'?'ru':l==='en'?'en':'uk'})();
-const settings=Object.assign({lang:defLang,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,magZ:2,magC:0,magFs:false},LS.get('set',{}));
+const DEFAULTS={lang:defLang,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
+const settings=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),LS.get('set',{}));
 function saveSettings(){LS.set('set',settings)}
 
 /* ======================= Тексты: uk, ru, en ======================= */
 const T={
-uk:{app:'Бачу колір',back:'Назад',t_color:'Який це колір?',d_color:'Назва кольору камерою',t_find:'Знайти колір',d_find:'Підсвітити один колір у кадрі',t_dalt:'Розрізнити кольори',d_dalt:'Фільтр для дальтоніків',t_mag:'Лупа',d_mag:'Збільшити дрібний текст',t_hist:'Мої кольори',d_hist:'Збережені й порівняння',t_set:'Налаштування',
+uk:{app:'Бачу колір',home:'Головна',set:'Налаштування',help:'Довідка',close:'✕ Закрити',on:'увімк.',off:'вимк.',
+ t_color:'Який це колір?',d_color:'Назва кольору камерою',t_find:'Знайти колір',d_find:'Підсвітити один колір',t_dalt:'Розрізнити кольори',d_dalt:'Фільтр для дальтоніків',t_sig:'Сигнали',d_sig:'Світлофор і лампочки',t_test:'Тест',d_test:'Перевірити кольоросприйняття',t_mag:'Лупа',d_mag:'Збільшити дрібний текст',t_hist:'Мої кольори',d_hist:'Збережені й порівняння',
  basic:'Основний колір',exact:'точно',approx:'приблизно',near:'найближчий',k_light:'Світлота',k_sat:'Насиченість',k_tone:'Тон',k_sim:'Схожі',
  L:['дуже темний','темний','середній','світлий','дуже світлий'],C:['без кольору','приглушений','помірний','насичений','яскравий'],tone:['теплий','холодний','нейтральний'],
- fr:'Стоп-кадр',live:'Камера',say:'Сказати',pin:'Порівняти',unpin:'Без порівн.',save:'Зберегти',photo:'Фото',spot:'Область',spotN:['мала','середня','велика'],wb:'Білий',wbOff:'Скинути',torch:'Ліхтарик',
- wbHint:'Наведіть кружечок на білий аркуш паперу при цьому ж освітленні й натисніть «✔ Це білий».',wbGo:'✔ Це білий',cancel:'Скасувати',wbDone:'Баланс білого налаштовано',wbOn:'⚪ увімкнено баланс білого',
- tapHint:'Торкніться зображення — назву колір у цьому місці',dark:'Замало світла — увімкніть ліхтарик, кольори неточні',
- cmpTo:'Цей порівняно з 📌',same:'Той самий колір',vsim:'Дуже схожі',sim:'Схожі',diff:'Різні кольори',
+ fr:'Стоп-кадр',live:'Камера',say:'Сказати',pin:'Порівняти',unpin:'Не порівн.',save:'Зберегти',photo:'Фото',wb:'Білий',wbOff:'Скинути',torch:'Ліхтарик',tips:'Поради',
+ wbHint:'Наведіть кружечок на білий аркуш паперу при цьому ж освітленні й натисніть «✔ Це білий».',wbGo:'✔ Це білий',cancel:'Скасувати',wbDone:'Баланс білого налаштовано',
+ tapHint:'Торкніться зображення — назву колір у цьому місці',dark:'Замало світла — увімкніть ліхтарик',
+ cmpTo:'Порівняно з',same:'Той самий колір',vsim:'Дуже схожі',sim:'Схожі',diff:'Різні кольори',
  dir:{lighter:'світліший',darker:'темніший',redder:'червоніший',greener:'зеленіший',yellower:'жовтіший',bluer:'синіший',vivid:'яскравіший',dull:'блідіший'},
  pinned:'📌 Запам’ятала цей колір — наведіть на інший',saved:'Збережено в «Мої кольори»',
  nocam:'Камери не знайдено або вона зайнята.',deny:'Немає дозволу на камеру — дозвольте в налаштуваннях браузера.',
+ tipsT:'💡 Як визначити колір точніше',
+ tipsL:['☀️ Найточніше — денне світло біля вікна. Лампи роблять кольори жовтішими, тінь — синішою.','⚪ При лампах натисніть «Білий» і наведіть кружечок на білий аркуш паперу — це найбільше підвищує точність.','✨ Уникайте відблисків на глянцевих речах — нахиліть предмет.','📏 Підійдіть ближче, щоб кружечок був цілком на одному кольорі. Для дрібного візерунка — мала область (⚙️).','🐢 Рухайте телефон повільно: назва змінюється, коли колір тримається близько пів секунди.','📺 Кольори на екранах телевізора й монітора камера передає гірше.','🌑 Дуже темні кольори розрізняються погано — увімкніть ліхтарик (він трохи змінює колір).','🎯 Більше довіряйте «Основному кольору». «Приблизно» означає, що точного збігу серед 179 відтінків немає.','📌 Щоб підібрати одяг, порівнюйте дві речі при однаковому світлі — порівняння точніше за назви.'],
  prep:'Готую підсвітку…',found:'Знайдено',ofFrame:'кадру',tapFind:'Торкніться предмета — підсвічу такий самий колір',fm:['Решта — сіра','Смужки'],
  dzQ:'Які кольори вам важче розрізнити?',dzT:{prot:'Червоні (протан)',deu:'Зелені (дейтеран)',tri:'Сині й жовті (тритан)'},dzM:{fix:'Підсилити різницю',sim:'Як бачить дальтонік'},dzK:'Сила',dzKN:['слабо','середньо','сильно'],orig:'Оригінал',origHint:'утримуйте',
+ sgMode:{tl:'🚦 Світлофор',ind:'💡 Індикатор'},sgNone:'Наведіть коло на світлофор або лампочку',sgNoneS:'—',
+ sgC:{red:'Червоний',yellow:'Жовтий',orange:'Помаранчевий',green:'Зелений',blue:'Синій',purple:'Фіолетовий',white:'Білий'},
+ sgTL:{red:'Стійте',yellow:'Увага — чекайте',green:'Можна йти — але роззирніться',blue:'Це не світлофор?',purple:'Це не світлофор?',white:'Білий світ — це не сигнал світлофора',orange:'Увага — чекайте'},
+ sgInd:{red:'Зазвичай: помилка, низький заряд, запис',orange:'Зазвичай: заряджається, очікування',yellow:'Зазвичай: попередження',green:'Зазвичай: готово, заряджено, увімкнено',blue:'Зазвичай: Bluetooth, зв’язок, увімкнено',purple:'Рідкісний колір — дивіться інструкцію',white:'Біле світло, без кольору'},
+ sgWarn:'⚠️ Переходячи дорогу, не покладайтеся лише на телефон.',sgSpeak:'Голос',sgVib:'Вібрація',
+ tsIntro:['9 таблиць з кольорових кружечків. У кожній — цифра. Натискайте цифру, яку бачите, або «Не бачу числа». Не вгадуйте — дивіться не довше 5 секунд.','Для точності: яскравість екрана на максимум, без нічного режиму й фільтра синього світла, денне світло, телефон на відстані витягнутої руки.','Це не медичний діагноз — лише підказка, як налаштувати фільтр.'],
+ tsStart:'▶ Почати тест',tsQ:'Яке число ви бачите?',tsNo:'Не бачу числа',tsOf:'Таблиця {i} з {n}',tsRes:'Результат тесту',tsApply:'👓 Застосувати у «Розрізнити кольори»',tsAgain:'🔄 Пройти ще раз',tsLast:'Останній результат',tsApplied:'Фільтр «Розрізнити кольори» налаштовано',
+ rNorm:'Червоно-зелене розрізнення в нормі',rProt:'Схоже на протан-порушення (червоний колір)',rDeu:'Схоже на дейтеран-порушення (зелений колір)',rRG:'Порушення червоно-зеленого розрізнення (тип точно не визначено)',rSev:'Сила',sev:['слабке','середнє','сильне'],rTri:'Можливе порушення синьо-жовтого розрізнення (тритан)',rTriOk:'Синьо-жовте розрізнення в нормі',rCtrl:'⚠️ Контрольну таблицю не прочитано — перевірте яскравість екрана й освітлення: результат недостовірний.',rDisc:'Для точного діагнозу зверніться до офтальмолога.',
  mgc:['Звичайно','Чітко','Біле на чорному'],mgFs:'На весь екран',
- histEmpty:'Тут будуть ваші кольори: натисніть ⭐ на екрані «Який це колір?».',clear:'Очистити все',clearQ:'Видалити всі збережені кольори?',del:'Видалити',
- s_lang:'Мова меню',s_names:'Назви кольорів мовами',s_theme:'Тема',th:{dark:'Темна',light:'Світла'},s_auto:'Казати колір уголос при стоп-кадрі',s_spot:'Розмір області виміру',s_wb:'Баланс білого',wbReset:'Скинути баланс білого',wbNone:'не налаштовано',s_about:'Про застосунок',
- about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Фото й кадри нікуди не надсилаються — усе рахується на телефоні.',
- tip:'Камера бачить колір по-різному при різному світлі. Найточніше — при денному світлі; для точності натисніть «⚪ Білий» і наведіть на білий папір.',
- help:{home:['Набір інструментів для тих, кому важко розрізняти кольори.','🎯 «Який це колір?» — наведіть камеру, побачите назву кольору трьома мовами, світлоту, насиченість і тон.','🎨 «Знайти колір» — підсвічує в кадрі лише потрібний колір (наприклад, усі червоні ягоди).','👓 «Розрізнити кольори» — фільтр, що робить червоне й зелене (або синє й жовте) помітно різними.','🔍 «Лупа» — збільшення дрібного тексту.'],
-  color:['Наведіть кружечок на предмет. Унизу — основний колір (великими літерами) і точна назва відтінку.','«⏸ Стоп-кадр» — зупинити, потім торкніться будь-якого місця кадру.','«📌 Порівняти» — запам’ятати колір і навести на інший: застосунок скаже, однакові вони чи ні і чим відрізняються (світліший, червоніший…). Зручно підбирати одяг.','«⚪ Білий» — навести на білий папір, щоб прибрати жовтизну чи синяву освітлення.','«🖼 Фото» — визначити кольори на фото з галереї.'],
-  find:['Виберіть колір кнопкою або торкніться предмета на екрані.','Усе інше стає сірим, а потрібний колір лишається кольоровим або вкривається смужками.','Приклади: стиглі ягоди серед листя, червоні дроти, позначки на карті.'],
-  dalt:['Виберіть, які кольори вам важче розрізняти.','«Підсилити різницю» — переносить різницю між червоним і зеленим на синій/жовтий, які ви бачите краще.','«Як бачить дальтонік» — покажіть рідним, як ви бачите світ.','«👁 Оригінал» — утримуйте, щоб порівняти.'],
-  mag:['Наведіть камеру на текст.','− / + — менше або більше; контраст: звичайно, чітко або біле на чорному.','Стоп-кадр — зручно роздивитися.'],
-  hist:['Збережені кольори з назвами. 🔊 — прочитати назву, 📌 — порівнювати з ним на екрані «Який це колір?».'],
-  set:['Мова меню і мови, якими показувати назви кольорів.']}},
-ru:{app:'Вижу цвет',back:'Назад',t_color:'Какой это цвет?',d_color:'Название цвета камерой',t_find:'Найти цвет',d_find:'Подсветить один цвет в кадре',t_dalt:'Различить цвета',d_dalt:'Фильтр для дальтоников',t_mag:'Лупа',d_mag:'Увеличить мелкий текст',t_hist:'Мои цвета',d_hist:'Сохранённые и сравнение',t_set:'Настройки',
+ histEmpty:'Тут будуть ваші кольори: натисніть ⭐ на екрані «Який це колір?».',clear:'🗑 Очистити все',clearQ:'Видалити всі збережені кольори?',del:'Видалити',
+ g:{main:'Основне',color:'🎯 Який це колір?',find:'🎨 Знайти колір',dalt:'👓 Розрізнити кольори',sig:'🚦 Сигнали',test:'🧪 Тест',data:'💾 Дані',about:'ℹ️ Про застосунок'},
+ s_lang:'Мова меню',s_names:'Назви кольорів мовами',s_theme:'Тема',th:{dark:'Темна',light:'Світла'},s_tour:'Пропонувати навчання по кроках на кожному екрані',s_tourRe:'🎓 Показати навчання знову',tr_reset:'Навчання по кроках буде запропоновано знову',s_setup:'🔄 Перший запуск знову',
+ s_auto:'Казати колір уголос при стоп-кадрі',s_change:'Казати колір уголос при кожній зміні',s_spot:'Розмір області виміру',spotN:['мала','середня','велика'],s_wb:'Баланс білого',wbReset:'Скинути баланс білого',wbSet:'налаштовано',wbNone:'не налаштовано',
+ s_fm:'Як підсвічувати',s_dzT:'Які кольори важче розрізнити',s_dzM:'Режим',s_dzK:'Сила фільтра',s_sgMode:'Режим',s_sgSpeak:'Казати колір уголос',s_sgVib:'Вібрація своїм ритмом',
+ s_testNone:'Тест ще не пройдено',s_testGo:'🧪 Пройти тест',s_hist:'Збережених кольорів',s_reset:'↺ Скинути всі налаштування',resetQ:'Скинути всі налаштування? Збережені кольори лишаться.',
+ about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Кадри й фото нікуди не надсилаються — усе рахується на телефоні.',aboutSee:'👂 «Бачу і кажу» — для тих, хто погано чує або не може говорити',
+ hlp_t:'❓ Довідка',hlp_all:'📖 Уся довідка',hlp_exp:'Розгорнути все',hlp_col:'Згорнути все',hlp_toc:'Натисніть на пункт, щоб прочитати.',hlp_na:'Довідка недоступна.',tr_help:'🎓 Показати по кроках',
+ tr_offer:'Показати по кроках, що тут є?',tr_yes:'Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
+ su_step:'Крок {i} з 2',su_lang:'Мова',su_q:'Які кольори вам важче розрізняти?',su:{rg:'🔴🟢 Червоний і зелений',by:'🔵🟡 Синій і жовтий',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустити'},su_back:'◀ Назад',su_note:'Усе можна змінити пізніше в ⚙️.',
+ tr:{home:['Головний інструмент: наведіть камеру — дізнаєтеся назву кольору.','Інші інструменти: знайти колір, розрізнити кольори, сигнали, тест, лупа, мої кольори.','⚙️ Налаштування: мова, назви кольорів, тема.','❓ Довідка до кожного екрана.'],
+  color:['Наведіть кружечок на предмет.','Тут — основний колір великими літерами, точна назва відтінку й назви іншими мовами.','Стоп-кадр: зупиніть і торкніться будь-якого місця кадру.','Порівняти: запам’ятайте колір і наведіть на інший.','Білий: налаштуйте по білому аркушу при штучному світлі.','💡 Поради — як визначити колір точніше.'],
+  find:['Тут усе сіре, крім вибраного кольору. Торкніться предмета — підсвічу його колір.','Виберіть колір кнопкою.','Як показувати: решта сірим або смужки на потрібному кольорі.'],
+  dalt:['Картинка камери з фільтром.','Які кольори вам важче розрізняти.','Підсилити різницю або показати, як бачить дальтонік.','Утримуйте «Оригінал», щоб порівняти.'],
+  sig:['Наведіть коло на світлофор або лампочку.','Тут великими літерами — колір світла і що він означає.','Режим: світлофор або індикатор на техніці.'],
+  test:['Як проходити тест — прочитайте тут.','Почати: 9 таблиць, натискайте цифру, яку бачите.'],
+  mag:['Наведіть камеру на текст.','− / + — менше або більше, 🔦 ліхтарик, ⛶ на весь екран.','Контраст і стоп-кадр.'],
+  hist:['Збережені кольори: 🔊 прочитати, 📌 порівняти, 🗑 видалити.']}},
+ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:'Справка',close:'✕ Закрыть',on:'вкл.',off:'выкл.',
+ t_color:'Какой это цвет?',d_color:'Название цвета камерой',t_find:'Найти цвет',d_find:'Подсветить один цвет',t_dalt:'Различить цвета',d_dalt:'Фильтр для дальтоников',t_sig:'Сигналы',d_sig:'Светофор и лампочки',t_test:'Тест',d_test:'Проверить цветовосприятие',t_mag:'Лупа',d_mag:'Увеличить мелкий текст',t_hist:'Мои цвета',d_hist:'Сохранённые и сравнение',
  basic:'Основной цвет',exact:'точно',approx:'примерно',near:'ближайший',k_light:'Светлота',k_sat:'Насыщенность',k_tone:'Тон',k_sim:'Похожие',
  L:['очень тёмный','тёмный','средний','светлый','очень светлый'],C:['бесцветный','приглушённый','умеренный','насыщенный','яркий'],tone:['тёплый','холодный','нейтральный'],
- fr:'Стоп-кадр',live:'Камера',say:'Сказать',pin:'Сравнить',unpin:'Без сравн.',save:'Сохранить',photo:'Фото',spot:'Область',spotN:['малая','средняя','большая'],wb:'Белый',wbOff:'Сбросить',torch:'Фонарик',
- wbHint:'Наведите кружок на белый лист бумаги при этом же освещении и нажмите «✔ Это белый».',wbGo:'✔ Это белый',cancel:'Отмена',wbDone:'Баланс белого настроен',wbOn:'⚪ включён баланс белого',
- tapHint:'Коснитесь изображения — назову цвет в этом месте',dark:'Мало света — включите фонарик, цвета неточные',
- cmpTo:'Этот по сравнению с 📌',same:'Тот же цвет',vsim:'Очень похожи',sim:'Похожи',diff:'Разные цвета',
+ fr:'Стоп-кадр',live:'Камера',say:'Сказать',pin:'Сравнить',unpin:'Не сравн.',save:'Сохранить',photo:'Фото',wb:'Белый',wbOff:'Сбросить',torch:'Фонарик',tips:'Советы',
+ wbHint:'Наведите кружок на белый лист бумаги при этом же освещении и нажмите «✔ Это белый».',wbGo:'✔ Это белый',cancel:'Отмена',wbDone:'Баланс белого настроен',
+ tapHint:'Коснитесь изображения — назову цвет в этом месте',dark:'Мало света — включите фонарик',
+ cmpTo:'По сравнению с',same:'Тот же цвет',vsim:'Очень похожи',sim:'Похожи',diff:'Разные цвета',
  dir:{lighter:'светлее',darker:'темнее',redder:'краснее',greener:'зеленее',yellower:'желтее',bluer:'синее',vivid:'ярче',dull:'бледнее'},
  pinned:'📌 Запомнила этот цвет — наведите на другой',saved:'Сохранено в «Мои цвета»',
  nocam:'Камера не найдена или занята.',deny:'Нет разрешения на камеру — разрешите в настройках браузера.',
+ tipsT:'💡 Как определить цвет точнее',
+ tipsL:['☀️ Точнее всего — дневной свет у окна. Лампы делают цвета желтее, тень — синее.','⚪ При лампах нажмите «Белый» и наведите кружок на белый лист бумаги — это сильнее всего повышает точность.','✨ Избегайте бликов на глянцевых вещах — наклоните предмет.','📏 Подойдите ближе, чтобы кружок целиком был на одном цвете. Для мелкого узора — малая область (⚙️).','🐢 Двигайте телефон медленно: название меняется, когда цвет держится около полсекунды.','📺 Цвета на экранах телевизора и монитора камера передаёт хуже.','🌑 Очень тёмные цвета различаются плохо — включите фонарик (он немного меняет цвет).','🎯 Больше доверяйте «Основному цвету». «Примерно» значит, что точного совпадения среди 179 оттенков нет.','📌 Чтобы подобрать одежду, сравнивайте две вещи при одном свете — сравнение точнее названий.'],
  prep:'Готовлю подсветку…',found:'Найдено',ofFrame:'кадра',tapFind:'Коснитесь предмета — подсвечу такой же цвет',fm:['Остальное — серым','Полоски'],
  dzQ:'Какие цвета вам труднее различать?',dzT:{prot:'Красные (протан)',deu:'Зелёные (дейтеран)',tri:'Синие и жёлтые (тритан)'},dzM:{fix:'Усилить различие',sim:'Как видит дальтоник'},dzK:'Сила',dzKN:['слабо','средне','сильно'],orig:'Оригинал',origHint:'удерживайте',
+ sgMode:{tl:'🚦 Светофор',ind:'💡 Индикатор'},sgNone:'Наведите круг на светофор или лампочку',sgNoneS:'—',
+ sgC:{red:'Красный',yellow:'Жёлтый',orange:'Оранжевый',green:'Зелёный',blue:'Синий',purple:'Фиолетовый',white:'Белый'},
+ sgTL:{red:'Стойте',yellow:'Внимание — ждите',green:'Можно идти — но осмотритесь',blue:'Это не светофор?',purple:'Это не светофор?',white:'Белый свет — это не сигнал светофора',orange:'Внимание — ждите'},
+ sgInd:{red:'Обычно: ошибка, низкий заряд, запись',orange:'Обычно: заряжается, ожидание',yellow:'Обычно: предупреждение',green:'Обычно: готово, заряжено, включено',blue:'Обычно: Bluetooth, связь, включено',purple:'Редкий цвет — смотрите инструкцию',white:'Белый свет, без цвета'},
+ sgWarn:'⚠️ При переходе дороги не полагайтесь только на телефон.',sgSpeak:'Голос',sgVib:'Вибрация',
+ tsIntro:['9 таблиц из цветных кружков. В каждой — цифра. Нажимайте цифру, которую видите, или «Не вижу числа». Не угадывайте — смотрите не дольше 5 секунд.','Для точности: яркость экрана на максимум, без ночного режима и фильтра синего света, дневной свет, телефон на расстоянии вытянутой руки.','Это не медицинский диагноз — только подсказка, как настроить фильтр.'],
+ tsStart:'▶ Начать тест',tsQ:'Какое число вы видите?',tsNo:'Не вижу числа',tsOf:'Таблица {i} из {n}',tsRes:'Результат теста',tsApply:'👓 Применить в «Различить цвета»',tsAgain:'🔄 Пройти ещё раз',tsLast:'Последний результат',tsApplied:'Фильтр «Различить цвета» настроен',
+ rNorm:'Красно-зелёное различение в норме',rProt:'Похоже на протан-нарушение (красный цвет)',rDeu:'Похоже на дейтеран-нарушение (зелёный цвет)',rRG:'Нарушение красно-зелёного различения (тип точно не определён)',rSev:'Сила',sev:['слабое','среднее','сильное'],rTri:'Возможно нарушение сине-жёлтого различения (тритан)',rTriOk:'Сине-жёлтое различение в норме',rCtrl:'⚠️ Контрольная таблица не прочитана — проверьте яркость экрана и освещение: результат недостоверен.',rDisc:'Для точного диагноза обратитесь к офтальмологу.',
  mgc:['Обычно','Чётко','Белое на чёрном'],mgFs:'На весь экран',
- histEmpty:'Здесь будут ваши цвета: нажмите ⭐ на экране «Какой это цвет?».',clear:'Очистить всё',clearQ:'Удалить все сохранённые цвета?',del:'Удалить',
- s_lang:'Язык меню',s_names:'Названия цветов на языках',s_theme:'Тема',th:{dark:'Тёмная',light:'Светлая'},s_auto:'Называть цвет вслух при стоп-кадре',s_spot:'Размер области замера',s_wb:'Баланс белого',wbReset:'Сбросить баланс белого',wbNone:'не настроен',s_about:'О приложении',
- about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Фото и кадры никуда не отправляются — всё считается на телефоне.',
- tip:'Камера видит цвет по-разному при разном свете. Точнее всего — при дневном свете; для точности нажмите «⚪ Белый» и наведите на белую бумагу.',
- help:{home:['Набор инструментов для тех, кому трудно различать цвета.','🎯 «Какой это цвет?» — наведите камеру и увидите название цвета на трёх языках, светлоту, насыщенность и тон.','🎨 «Найти цвет» — подсвечивает в кадре только нужный цвет (например, все красные ягоды).','👓 «Различить цвета» — фильтр, который делает красное и зелёное (или синее и жёлтое) заметно разными.','🔍 «Лупа» — увеличение мелкого текста.'],
-  color:['Наведите кружок на предмет. Внизу — основной цвет (крупно) и точное название оттенка.','«⏸ Стоп-кадр» — остановить, затем коснитесь любого места кадра.','«📌 Сравнить» — запомнить цвет и навести на другой: приложение скажет, одинаковые ли они и чем отличаются (светлее, краснее…). Удобно подбирать одежду.','«⚪ Белый» — навести на белую бумагу, чтобы убрать желтизну или синеву освещения.','«🖼 Фото» — определить цвета на фото из галереи.'],
-  find:['Выберите цвет кнопкой или коснитесь предмета на экране.','Всё остальное становится серым, а нужный цвет остаётся цветным или покрывается полосками.','Примеры: спелые ягоды среди листьев, красные провода, отметки на карте.'],
-  dalt:['Выберите, какие цвета вам труднее различать.','«Усилить различие» — переносит разницу между красным и зелёным на синий/жёлтый, которые вы видите лучше.','«Как видит дальтоник» — покажите близким, как вы видите мир.','«👁 Оригинал» — удерживайте, чтобы сравнить.'],
-  mag:['Наведите камеру на текст.','− / + — меньше или больше; контраст: обычно, чётко или белое на чёрном.','Стоп-кадр — удобно рассмотреть.'],
-  hist:['Сохранённые цвета с названиями. 🔊 — прочитать название, 📌 — сравнивать с ним на экране «Какой это цвет?».'],
-  set:['Язык меню и языки, на которых показывать названия цветов.']}},
-en:{app:'See Color',back:'Back',t_color:'What colour is it?',d_color:'Name a colour with the camera',t_find:'Find a colour',d_find:'Highlight one colour in view',t_dalt:'Tell colours apart',d_dalt:'Colour-blindness filter',t_mag:'Magnifier',d_mag:'Enlarge small text',t_hist:'My colours',d_hist:'Saved and compare',t_set:'Settings',
+ histEmpty:'Здесь будут ваши цвета: нажмите ⭐ на экране «Какой это цвет?».',clear:'🗑 Очистить всё',clearQ:'Удалить все сохранённые цвета?',del:'Удалить',
+ g:{main:'Основное',color:'🎯 Какой это цвет?',find:'🎨 Найти цвет',dalt:'👓 Различить цвета',sig:'🚦 Сигналы',test:'🧪 Тест',data:'💾 Данные',about:'ℹ️ О приложении'},
+ s_lang:'Язык меню',s_names:'Названия цветов на языках',s_theme:'Тема',th:{dark:'Тёмная',light:'Светлая'},s_tour:'Предлагать обучение по шагам на каждом экране',s_tourRe:'🎓 Показать обучение снова',tr_reset:'Обучение по шагам будет предложено снова',s_setup:'🔄 Первый запуск заново',
+ s_auto:'Называть цвет вслух при стоп-кадре',s_change:'Называть цвет вслух при каждой смене',s_spot:'Размер области замера',spotN:['малая','средняя','большая'],s_wb:'Баланс белого',wbReset:'Сбросить баланс белого',wbSet:'настроен',wbNone:'не настроен',
+ s_fm:'Как подсвечивать',s_dzT:'Какие цвета труднее различать',s_dzM:'Режим',s_dzK:'Сила фильтра',s_sgMode:'Режим',s_sgSpeak:'Называть цвет вслух',s_sgVib:'Вибрация своим ритмом',
+ s_testNone:'Тест ещё не пройден',s_testGo:'🧪 Пройти тест',s_hist:'Сохранённых цветов',s_reset:'↺ Сбросить все настройки',resetQ:'Сбросить все настройки? Сохранённые цвета останутся.',
+ about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Кадры и фото никуда не отправляются — всё считается на телефоне.',aboutSee:'👂 «Вижу и говорю» — для тех, кто плохо слышит или не может говорить',
+ hlp_t:'❓ Справка',hlp_all:'📖 Вся справка',hlp_exp:'Развернуть всё',hlp_col:'Свернуть всё',hlp_toc:'Нажмите на пункт, чтобы прочитать.',hlp_na:'Справка недоступна.',tr_help:'🎓 Показать по шагам',
+ tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
+ su_step:'Шаг {i} из 2',su_lang:'Язык',su_q:'Какие цвета вам труднее различать?',su:{rg:'🔴🟢 Красный и зелёный',by:'🔵🟡 Синий и жёлтый',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустить'},su_back:'◀ Назад',su_note:'Всё можно изменить позже в ⚙️.',
+ tr:{home:['Главный инструмент: наведите камеру — узнаете название цвета.','Другие инструменты: найти цвет, различить цвета, сигналы, тест, лупа, мои цвета.','⚙️ Настройки: язык, названия цветов, тема.','❓ Справка по каждому экрану.'],
+  color:['Наведите кружок на предмет.','Здесь — основной цвет крупно, точное название оттенка и названия на других языках.','Стоп-кадр: остановите и коснитесь любого места кадра.','Сравнить: запомните цвет и наведите на другой.','Белый: настройте по белому листу при искусственном свете.','💡 Советы — как определить цвет точнее.'],
+  find:['Здесь всё серое, кроме выбранного цвета. Коснитесь предмета — подсвечу его цвет.','Выберите цвет кнопкой.','Как показывать: остальное серым или полоски на нужном цвете.'],
+  dalt:['Картинка камеры с фильтром.','Какие цвета вам труднее различать.','Усилить различие или показать, как видит дальтоник.','Удерживайте «Оригинал», чтобы сравнить.'],
+  sig:['Наведите круг на светофор или лампочку.','Здесь крупно — цвет света и что он значит.','Режим: светофор или индикатор на технике.'],
+  test:['Как проходить тест — прочитайте здесь.','Начать: 9 таблиц, нажимайте цифру, которую видите.'],
+  mag:['Наведите камеру на текст.','− / + — меньше или больше, 🔦 фонарик, ⛶ на весь экран.','Контраст и стоп-кадр.'],
+  hist:['Сохранённые цвета: 🔊 прочитать, 📌 сравнить, 🗑 удалить.']}},
+en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:'on',off:'off',
+ t_color:'What colour is it?',d_color:'Name a colour with the camera',t_find:'Find a colour',d_find:'Highlight one colour',t_dalt:'Tell colours apart',d_dalt:'Colour-blindness filter',t_sig:'Signals',d_sig:'Traffic lights and lamps',t_test:'Test',d_test:'Check colour vision',t_mag:'Magnifier',d_mag:'Enlarge small text',t_hist:'My colours',d_hist:'Saved and compare',
  basic:'Basic colour',exact:'exact',approx:'approximately',near:'nearest',k_light:'Lightness',k_sat:'Saturation',k_tone:'Tone',k_sim:'Similar',
  L:['very dark','dark','medium','light','very light'],C:['no colour','muted','moderate','saturated','vivid'],tone:['warm','cool','neutral'],
- fr:'Freeze',live:'Camera',say:'Speak',pin:'Compare',unpin:'No compare',save:'Save',photo:'Photo',spot:'Area',spotN:['small','medium','large'],wb:'White',wbOff:'Reset',torch:'Torch',
- wbHint:'Point the circle at a sheet of white paper in the same light and press “✔ This is white”.',wbGo:'✔ This is white',cancel:'Cancel',wbDone:'White balance set',wbOn:'⚪ white balance on',
- tapHint:'Touch the picture — I will name the colour there',dark:'Too dark — turn on the torch, colours are inaccurate',
- cmpTo:'This one vs 📌',same:'Same colour',vsim:'Very similar',sim:'Similar',diff:'Different colours',
+ fr:'Freeze',live:'Camera',say:'Speak',pin:'Compare',unpin:'Stop comp.',save:'Save',photo:'Photo',wb:'White',wbOff:'Reset',torch:'Torch',tips:'Tips',
+ wbHint:'Point the circle at a sheet of white paper in the same light and press “✔ This is white”.',wbGo:'✔ This is white',cancel:'Cancel',wbDone:'White balance set',
+ tapHint:'Touch the picture — I will name the colour there',dark:'Too dark — turn on the torch',
+ cmpTo:'Compared with',same:'Same colour',vsim:'Very similar',sim:'Similar',diff:'Different colours',
  dir:{lighter:'lighter',darker:'darker',redder:'redder',greener:'greener',yellower:'yellower',bluer:'bluer',vivid:'more vivid',dull:'duller'},
  pinned:'📌 Colour remembered — now point at another one',saved:'Saved to “My colours”',
  nocam:'No camera found or it is busy.',deny:'No camera permission — allow it in the browser settings.',
+ tipsT:'💡 Getting a more accurate colour',
+ tipsL:['☀️ Daylight near a window is most accurate. Lamps make colours yellower, shade makes them bluer.','⚪ Under lamps press “White” and point the circle at white paper — this improves accuracy the most.','✨ Avoid glare on glossy things — tilt the object.','📏 Come closer so the circle covers one colour only. For a fine pattern use the small area (⚙️).','🐢 Move the phone slowly: the name changes when a colour holds for about half a second.','📺 A camera captures colours on TV and computer screens less well.','🌑 Very dark colours are hard to tell — turn on the torch (it changes the colour slightly).','🎯 Trust the “Basic colour” more. “approximately” means there is no exact match among the 179 shades.','📌 To match clothes, compare two items in the same light — comparing is more accurate than names.'],
  prep:'Preparing…',found:'Found',ofFrame:'of the view',tapFind:'Touch an object — I will highlight the same colour',fm:['Rest in grey','Stripes'],
  dzQ:'Which colours are hard for you?',dzT:{prot:'Reds (protan)',deu:'Greens (deutan)',tri:'Blues & yellows (tritan)'},dzM:{fix:'Boost the difference',sim:'Simulate'},dzK:'Strength',dzKN:['low','medium','high'],orig:'Original',origHint:'hold',
+ sgMode:{tl:'🚦 Traffic light',ind:'💡 Indicator'},sgNone:'Point the circle at a traffic light or a lamp',sgNoneS:'—',
+ sgC:{red:'Red',yellow:'Yellow',orange:'Orange',green:'Green',blue:'Blue',purple:'Purple',white:'White'},
+ sgTL:{red:'Stop',yellow:'Attention — wait',green:'You may go — but look around',blue:'Not a traffic light?',purple:'Not a traffic light?',white:'White light is not a traffic signal',orange:'Attention — wait'},
+ sgInd:{red:'Usually: error, low battery, recording',orange:'Usually: charging, waiting',yellow:'Usually: warning',green:'Usually: ready, charged, on',blue:'Usually: Bluetooth, connected, on',purple:'Unusual colour — see the manual',white:'White light, no colour'},
+ sgWarn:'⚠️ Do not rely on the phone alone when crossing the road.',sgSpeak:'Voice',sgVib:'Vibration',
+ tsIntro:['9 plates of coloured dots, each hiding a digit. Tap the digit you see or “I see no number”. Do not guess — look for no longer than 5 seconds.','For accuracy: screen brightness at maximum, no night mode or blue-light filter, daylight, phone at arm’s length.','This is not a medical diagnosis — only a hint for setting up the filter.'],
+ tsStart:'▶ Start the test',tsQ:'What number do you see?',tsNo:'I see no number',tsOf:'Plate {i} of {n}',tsRes:'Test result',tsApply:'👓 Apply in “Tell colours apart”',tsAgain:'🔄 Take it again',tsLast:'Last result',tsApplied:'“Tell colours apart” filter set up',
+ rNorm:'Red–green discrimination is normal',rProt:'Looks like a protan deficiency (red)',rDeu:'Looks like a deutan deficiency (green)',rRG:'Red–green deficiency (type not clear)',rSev:'Strength',sev:['mild','moderate','strong'],rTri:'Possible blue–yellow deficiency (tritan)',rTriOk:'Blue–yellow discrimination is normal',rCtrl:'⚠️ The control plate was not read — check screen brightness and lighting: the result is unreliable.',rDisc:'See an eye doctor for an accurate diagnosis.',
  mgc:['Normal','Sharp','White on black'],mgFs:'Full screen',
- histEmpty:'Your colours will be here: press ⭐ on the “What colour is it?” screen.',clear:'Clear all',clearQ:'Delete all saved colours?',del:'Delete',
- s_lang:'Menu language',s_names:'Colour names in',s_theme:'Theme',th:{dark:'Dark',light:'Light'},s_auto:'Speak the colour on freeze',s_spot:'Measuring area size',s_wb:'White balance',wbReset:'Reset white balance',wbNone:'not set',s_about:'About',
- about:'Free, no ads, no sign-up. Works offline. Photos and frames are never sent anywhere — everything is computed on the phone.',
- tip:'A camera sees colour differently in different light. Daylight is most accurate; for accuracy press “⚪ White” and point at white paper.',
- help:{home:['Tools for people who find colours hard to tell apart.','🎯 “What colour is it?” — point the camera to see the colour name in three languages, lightness, saturation and tone.','🎨 “Find a colour” — highlights only one colour in view (e.g. all the red berries).','👓 “Tell colours apart” — a filter that makes red and green (or blue and yellow) clearly different.','🔍 “Magnifier” — enlarges small text.'],
-  color:['Point the circle at an object. Below: the basic colour (large) and the exact shade name.','“⏸ Freeze” — stop, then touch any spot of the picture.','“📌 Compare” — remember a colour and point at another: the app tells whether they match and how they differ (lighter, redder…). Handy for matching clothes.','“⚪ White” — point at white paper to remove the yellow or blue cast of the light.','“🖼 Photo” — name colours in a photo from the gallery.'],
-  find:['Choose a colour with a button or touch an object on the screen.','Everything else turns grey; the chosen colour stays in colour or gets stripes.','Examples: ripe berries among leaves, red wires, marks on a map.'],
-  dalt:['Choose which colours are hard for you.','“Boost the difference” moves the red–green difference onto blue/yellow, which you see better.','“Simulate” — show your family how you see the world.','“👁 Original” — hold to compare.'],
-  mag:['Point the camera at text.','− / + — smaller or larger; contrast: normal, sharp or white on black.','Freeze the frame to look closely.'],
-  hist:['Saved colours with names. 🔊 — read the name, 📌 — compare with it on “What colour is it?”.'],
-  set:['Menu language and the languages for colour names.']}}
+ histEmpty:'Your colours will be here: press ⭐ on the “What colour is it?” screen.',clear:'🗑 Clear all',clearQ:'Delete all saved colours?',del:'Delete',
+ g:{main:'Main',color:'🎯 What colour is it?',find:'🎨 Find a colour',dalt:'👓 Tell colours apart',sig:'🚦 Signals',test:'🧪 Test',data:'💾 Data',about:'ℹ️ About'},
+ s_lang:'Menu language',s_names:'Colour names in',s_theme:'Theme',th:{dark:'Dark',light:'Light'},s_tour:'Offer a step-by-step tour on each screen',s_tourRe:'🎓 Offer the tour again',tr_reset:'The step-by-step tour will be offered again',s_setup:'🔄 First launch again',
+ s_auto:'Speak the colour on freeze',s_change:'Speak the colour on every change',s_spot:'Measuring area size',spotN:['small','medium','large'],s_wb:'White balance',wbReset:'Reset white balance',wbSet:'set',wbNone:'not set',
+ s_fm:'How to highlight',s_dzT:'Colours that are hard for you',s_dzM:'Mode',s_dzK:'Filter strength',s_sgMode:'Mode',s_sgSpeak:'Speak the colour',s_sgVib:'Vibrate in its own rhythm',
+ s_testNone:'Test not taken yet',s_testGo:'🧪 Take the test',s_hist:'Saved colours',s_reset:'↺ Reset all settings',resetQ:'Reset all settings? Saved colours stay.',
+ about:'Free, no ads, no sign-up. Works offline. Frames and photos are never sent anywhere — everything is computed on the phone.',aboutSee:'👂 “See & Say” — for people who are hard of hearing or cannot speak',
+ hlp_t:'❓ Help',hlp_all:'📖 All help',hlp_exp:'Expand all',hlp_col:'Collapse all',hlp_toc:'Tap an item to read it.',hlp_na:'Help is not available.',tr_help:'🎓 Show step by step',
+ tr_offer:'Show step by step what is here?',tr_yes:'Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
+ su_step:'Step {i} of 2',su_lang:'Language',su_q:'Which colours are hard for you?',su:{rg:'🔴🟢 Red and green',by:'🔵🟡 Blue and yellow',test:'🧪 Not sure — take the test',skip:'👀 Skip'},su_back:'◀ Back',su_note:'You can change everything later in ⚙️.',
+ tr:{home:['The main tool: point the camera to learn the colour name.','Other tools: find a colour, tell colours apart, signals, test, magnifier, my colours.','⚙️ Settings: language, colour names, theme.','❓ Help for each screen.'],
+  color:['Point the circle at an object.','Here — the basic colour in large type, the exact shade and names in other languages.','Freeze: stop and touch any spot of the picture.','Compare: remember a colour and point at another one.','White: set it with white paper under artificial light.','💡 Tips — how to get a more accurate colour.'],
+  find:['Everything is grey except the chosen colour. Touch an object to highlight its colour.','Choose a colour with a button.','How to show it: the rest in grey or stripes on the colour.'],
+  dalt:['The camera picture with the filter.','Which colours are hard for you.','Boost the difference or simulate colour blindness.','Hold “Original” to compare.'],
+  sig:['Point the circle at a traffic light or a lamp.','Here — the colour of the light in large type and what it means.','Mode: traffic light or an indicator on a device.'],
+  test:['How to take the test — read here.','Start: 9 plates, tap the digit you see.'],
+  mag:['Point the camera at text.','− / + — smaller or larger, 🔦 torch, ⛶ full screen.','Contrast and freeze.'],
+  hist:['Saved colours: 🔊 read, 📌 compare, 🗑 delete.']}}
 };
 const t=k=>{const v=T[settings.lang][k];return v==null?T.en[k]:v};
 const LANGS=['uk','ru','en'],LI={en:0,ru:1,uk:2},LNAME={uk:'Українська',ru:'Русский',en:'English'},VOICE={uk:'uk-UA',ru:'ru-RU',en:'en-US'};
@@ -232,13 +340,14 @@ function analyse(lin){
 }
 const accW=d=>d<4?t('exact'):d<10?t('approx'):t('near');
 
-/* ======================= Речь ======================= */
+/* ======================= Речь и вибрация ======================= */
 function speak(txt,lang){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=VOICE[lang||settings.lang];const v=s.getVoices().find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;u.rate=0.95;s.speak(u)}catch(_){}}
 function speakColor(a){const l=settings.lang,T_=T[l];speak(colName(a.i,l)+'. '+T_.basic+': '+famName(FK[DICT[a.i].f],l)+'. '+T_.L[a.li]+', '+T_.C[a.ci]+'.',l)}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 
 /* ======================= Камера (общая для всех экранов) ======================= */
 const CAM={st:null,busy:false,err:'',torch:false};
-const CAM_SCR=['color','find','dalt','mag'];
+const CAM_SCR=['color','find','dalt','sig','mag'];
 const camTrack=()=>CAM.st&&CAM.st.getVideoTracks()[0];
 const camCap=()=>{try{return camTrack().getCapabilities()||{}}catch(_){return{}}};
 async function camOn(){
@@ -255,15 +364,11 @@ function camOff(){if(CAM.st){CAM.st.getTracks().forEach(x=>{try{x.stop()}catch(_
 function setTorch(on){CAM.torch=on;const tr=camTrack();if(tr&&camCap().torch)tr.applyConstraints({advanced:[{torch:on}]}).catch(()=>{})}
 function camVideo(cls,id){const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else camOn();return v}
 function camErr(w){if(CAM.err){w.append(h('div','cwerr',t(CAM.err)));return true}return false}
-const torchBtn=()=>{const b=bb('🔦',t('torch'),()=>{setTorch(!CAM.torch);b.classList.toggle('on',CAM.torch)});b.classList.toggle('on',CAM.torch);if(!(CAM.st&&camCap().torch))b.disabled=true;return b};
-function bb(i,l,on,cls){const b=h('button',cls||'',null,on);b.append(h('span','i',i),h('span','',l));return b}
-// Снимок текущего кадра в холст
+function bb(i,l,on,cls,id){const b=h('button',cls||'',null,on);b.append(h('span','i',i),h('span','',l));if(id)b.id=id;return b}
+const torchBtn=()=>{const b=bb('🔦',t('torch'),()=>{setTorch(!CAM.torch);b.classList.toggle('on',CAM.torch)},'','bTorch');b.classList.toggle('on',CAM.torch);if(!(CAM.st&&camCap().torch))b.disabled=true;return b};
 function snapVideo(v){if(!v||!v.videoWidth)return null;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return c}
-// Соответствие точки экрана и точки изображения (object-fit: cover / contain)
 function fitMap(el,sw,sh){const r=el.getBoundingClientRect(),contain=getComputedStyle(el).objectFit==='contain',s=contain?Math.min(r.width/sw,r.height/sh):Math.max(r.width/sw,r.height/sh);return{r,s,ox:(r.width-sw*s)/2,oy:(r.height-sh*s)/2}}
 const srcSize=el=>el.tagName==='VIDEO'?[el.videoWidth,el.videoHeight]:[el.width,el.height];
-
-/* Баланс белого: множители по каналам (в линейном RGB) */
 const wbApply=lin=>settings.wb?lin.map((v,i)=>Math.min(1,v*settings.wb[i])):lin;
 let WBM=null;function wbMaps(){const g=settings.wb||[1,1,1];WBM=g.map(k=>Uint8Array.from({length:256},(_,i)=>l2s(S2L[i]*k)))}
 
@@ -276,44 +381,51 @@ function loopStop(){loopFn=null;if(loopId)cancelAnimationFrame(loopId);loopId=0}
 /* ======================= 🎯 Какой это цвет ======================= */
 const SPOT=[0.02,0.045,0.09];
 const SC=document.createElement('canvas');SC.width=SC.height=24;const SX=SC.getContext('2d',{willReadFrequently:true});
-function sample(src,nx,ny){
-  const[sw,sh]=srcSize(src);if(!sw)return null;const sz=Math.max(2,SPOT[settings.spot]*Math.min(sw,sh));
+function sample(src,nx,ny,frac){
+  const[sw,sh]=srcSize(src);if(!sw)return null;const sz=Math.max(2,(frac||SPOT[settings.spot])*Math.min(sw,sh));
   const x=Math.max(0,Math.min(sw-sz,nx*sw-sz/2)),y=Math.max(0,Math.min(sh-sz,ny*sh-sz/2)),n=Math.max(1,Math.min(24,Math.round(sz)));
   SX.imageSmoothingQuality='high';SX.clearRect(0,0,24,24);SX.drawImage(src,x,y,sz,sz,0,0,n,n);
   const d=SX.getImageData(0,0,n,n).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=S2L[d[i]];g+=S2L[d[i+1]];b+=S2L[d[i+2]]}const N=n*n;
   return[r/N,g/N,b/N];
 }
-const COL={fr:false,snap:null,photo:null,pt:[.5,.5],ema:null,cur:null,shown:-1,cand:-1,candN:0,pin:null,wbMode:false};
+const COL={fr:false,snap:null,photo:null,pt:[.5,.5],ema:null,cur:null,shown:-1,cand:-1,candN:0,pin:null,wbMode:false,spoke:0,spokeI:-1};
 function drawColor(m){
-  const wrap=h('div','cwrap'),w=h('div','cw'),left=h('div',''),right=h('div','');let el;
+  m.classList.add('fix');
+  const scrEl=h('div','fixscr'),w=h('div','cw'),side=h('div','side');let el;
   if(COL.fr&&(COL.photo||COL.snap)){el=COL.photo||COL.snap;el.className='cv'+(COL.photo?' contain':'');el.id='cV';el.onclick=colTap}
   else{COL.fr=false;COL.snap=null;COL.photo=null;COL.pt=[.5,.5];el=camVideo('cv','cV')}
   w.append(el);
   if(!(el.tagName==='VIDEO'&&camErr(w))){const ring=h('div','ring');ring.id='cR';w.append(ring)}
-  const msg=h('div','cwmsg');msg.id='cMsg';msg.hidden=true;w.append(msg);left.append(w);
-  // Результат
+  const msg=h('div','cwmsg');msg.id='cMsg';msg.hidden=true;w.append(msg);
+  // Результат: все строки постоянной высоты
   const res=h('div','res'),sw=h('div','sw');sw.id='rSw';const tx=h('div','');
-  const rk=h('div','rk',t('basic'));const rf=h('div','rf','—');rf.id='rFam';const rn=h('div','rn','');rn.id='rName';const ro=h('div','ro','');ro.id='rOther';
-  tx.append(rk,rf,rn,ro);res.append(sw,tx);
-  const rc=h('div','rc');rc.id='rChar';const rx=h('div','rx');rx.id='rHex';const cmp=h('div','rcmp');cmp.id='rCmp';cmp.hidden=true;
-  right.append(res,rc,rx,cmp);
-  if(COL.wbMode){const wb=h('div','wbbar');wb.append(h('button','go',t('wbGo'),wbTake),h('button','',t('cancel'),()=>{COL.wbMode=false;render()}));right.append(h('p','note',t('wbHint')),wb)}
+  const rf=h('div','rf l1','—');rf.id='rFam';const rn=h('div','rn l1','');rn.id='rName';const ro=h('div','ro l1','');ro.id='rOther';
+  tx.append(h('div','rk l1',t('basic')),rf,rn,ro);res.append(sw,tx);
+  const rc=h('div','rc l2');rc.id='rChar';const rx=h('div','rx l2');rx.id='rHex';
+  side.append(res,rc,rx);
+  if(COL.wbMode){const wb=h('div','wbbar');wb.append(h('button','go',t('wbGo'),wbTake),h('button','',t('cancel'),()=>{COL.wbMode=false;render()}));side.append(h('p','wbh',t('wbHint')),wb)}
   else{
     const g=h('div','bg');
-    g.append(bb(COL.fr?'▶':'⏸',COL.fr?t('live'):t('fr'),colFreeze,COL.fr?'on':''));
-    g.append(bb('🔊',t('say'),()=>{if(COL.cur)speakColor(COL.cur)}));
-    g.append(bb('📌',COL.pin?t('unpin'):t('pin'),()=>{if(COL.pin)COL.pin=null;else if(COL.cur){COL.pin=COL.cur;toast(t('pinned'))}render()},COL.pin?'on':''));
-    g.append(bb('⭐',t('save'),colSave));
-    const ph=bb('🖼',t('photo'),()=>fi.click());const fi=h('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.onchange=()=>{if(fi.files[0])loadPhoto(fi.files[0])};ph.append(fi);g.append(ph);
-    g.append(bb(['◦','○','◯'][settings.spot],t('spotN')[settings.spot],()=>{settings.spot=(settings.spot+1)%3;saveSettings();render()}));
-    g.append(bb('⚪',settings.wb?t('wbOff'):t('wb'),()=>{if(settings.wb){settings.wb=null;saveSettings();COL.ema=null;render()}else{COL.wbMode=true;if(COL.fr&&COL.snap){COL.fr=false}render()}},settings.wb?'on':''));
+    g.append(bb(COL.fr?'▶':'⏸',COL.fr?t('live'):t('fr'),colFreeze,COL.fr?'on':'','bFr'));
+    g.append(bb('🔊',t('say'),()=>{if(COL.cur)speakColor(COL.cur)},'','bSay'));
+    g.append(bb('📌',COL.pin?t('unpin'):t('pin'),()=>{if(COL.pin)COL.pin=null;else if(COL.cur){COL.pin=COL.cur;toast(t('pinned'))}render()},COL.pin?'on':'','bPin'));
+    g.append(bb('⭐',t('save'),colSave,'','bSave'));
+    const fi=h('input');fi.type='file';fi.accept='image/*';fi.hidden=true;fi.onchange=()=>{if(fi.files[0])loadPhoto(fi.files[0])};
+    const ph=bb('🖼',t('photo'),()=>fi.click(),'','bPhoto');ph.append(fi);g.append(ph);
+    g.append(bb('⚪',settings.wb?t('wbOff'):t('wb'),()=>{if(settings.wb){settings.wb=null;saveSettings();wbMaps();COL.ema=null;render()}else{COL.wbMode=true;if(COL.snap)COL.fr=false;render()}},settings.wb?'on':'','bWb'));
     g.append(torchBtn());
-    right.append(g,h('p','note',(settings.wb?t('wbOn')+'. ':'')+t('tip')));
+    g.append(bb('💡',t('tips'),tipsOpen,'tipb'+(settings.tipsSeen?'':' new'),'bTips'));
+    side.append(g);
   }
-  wrap.append(left,right);m.append(wrap);
+  scrEl.append(w,side);m.append(scrEl);
   requestAnimationFrame(placeRing);
   if(COL.fr){if(COL.cur)showRes(COL.cur);msgShow(t('tapHint'))}
   else loopStart(colTick,110);
+}
+function tipsOpen(){
+  if(!settings.tipsSeen){settings.tipsSeen=true;saveSettings();const b=$('#bTips');if(b)b.classList.remove('new')}
+  const d=modalOpen('tipsM');const hd=h('div','mh');hd.append(h('h2',null,t('tipsT')),h('button','x',t('close'),modalBack));d.append(hd);
+  const ul=h('ul','tips');t('tipsL').forEach(x=>ul.append(h('li',null,x)));d.append(ul,h('button','wide',t('close'),modalBack));
 }
 function placeRing(){
   const el=$('#cV'),r=$('#cR');if(!el||!r)return;const[sw,sh]=srcSize(el);if(!sw){r.hidden=true;return}r.hidden=false;
@@ -331,6 +443,8 @@ function colTick(){
   if(a.i!==COL.shown){const nn=nearest(a.lab).find(x=>x.i===COL.shown);a.i=COL.shown;a.d=nn?nn.d:a.d}
   COL.cur=a;showRes(a);
   msgShow(a.L<8&&!COL.wbMode?t('dark'):'');
+  // Голосом при каждой смене (настройка): не чаще раза в 1,5 с
+  if(settings.speakChange&&!COL.wbMode&&a.i!==COL.spokeI&&performance.now()-COL.spoke>1500&&!speechSynthesis.speaking){COL.spokeI=a.i;COL.spoke=performance.now();speakColor(a)}
 }
 function showRes(a){
   const ls=nameLangs(),p=ls[0],f=FK[DICT[a.i].f],TT=T[settings.lang];
@@ -341,14 +455,15 @@ function showRes(a){
   const rc=$('#rChar');rc.textContent='';
   const kv=(k,v)=>{rc.append(k+': ');rc.append(h('b','',v))};
   kv(TT.k_light,TT.L[a.li]+' ('+Math.round(a.L)+'%)');rc.append(' · ');kv(TT.k_sat,TT.C[a.ci]);rc.append(' · ');kv(TT.k_tone,TT.tone[a.tone]);
-  $('#rHex').textContent=a.hex+' · RGB '+a.s.join(', ')+' · '+TT.k_sim+': '+a.alts.map(i=>colName(i,p)).join(', ');
-  const c=$('#rCmp');if(COL.pin&&c){c.hidden=false;c.textContent='';const s2=h('div','sw');s2.style.background=COL.pin.hex;c.append(s2,h('div','',cmpText(COL.pin,a)))}else if(c)c.hidden=true;
+  const rx=$('#rHex');rx.textContent='';
+  if(COL.pin){rx.className='rx l2 cmp';const ps=h('span','ps');ps.style.background=COL.pin.hex;rx.append('📌 ',ps,cmpText(COL.pin,a))}
+  else{rx.className='rx l2';rx.textContent=a.hex+' · RGB '+a.s.join(', ')+' · '+TT.k_sim+': '+a.alts.map(i=>colName(i,p)).join(', ')}
 }
 function cmpText(pin,a){
   const TT=T[settings.lang],d=de2000(pin.lab,a.lab),lvl=d<2.3?TT.same:d<5?TT.vsim:d<10?TT.sim:TT.diff;
   const dirs=[],dL=a.lab[0]-pin.lab[0],da=a.lab[1]-pin.lab[1],db=a.lab[2]-pin.lab[2],dC=a.C-pin.C;
   if(d>=2.3){if(dL>3)dirs.push(TT.dir.lighter);else if(dL<-3)dirs.push(TT.dir.darker);if(da>3)dirs.push(TT.dir.redder);else if(da<-3)dirs.push(TT.dir.greener);if(db>3)dirs.push(TT.dir.yellower);else if(db<-3)dirs.push(TT.dir.bluer);if(dC>4)dirs.push(TT.dir.vivid);else if(dC<-4)dirs.push(TT.dir.dull)}
-  return TT.cmpTo+' ('+colName(pin.i,settings.lang)+'): '+lvl+(dirs.length?' — '+dirs.join(', '):'')+'.';
+  return lvl+(dirs.length?': '+dirs.join(', '):'')+' ('+TT.cmpTo.toLowerCase()+' «'+colName(pin.i,settings.lang)+'»)';
 }
 function colFreeze(){
   if(COL.fr){COL.fr=false;COL.snap=null;COL.photo=null;COL.ema=null;render();return}
@@ -370,9 +485,7 @@ function wbTake(){
   const el=$('#cV');const raw=el&&sample(el,COL.pt[0],COL.pt[1]);if(!raw)return;const m=(raw[0]+raw[1]+raw[2])/3;
   if(m<0.02){toast(t('dark'));return}settings.wb=raw.map(v=>Math.min(4,m/Math.max(v,1e-4)));saveSettings();wbMaps();COL.wbMode=false;COL.ema=null;toast(t('wbDone'));render();
 }
-function colSave(){
-  if(!COL.cur)return;const hs=LS.get('hist',[]);hs.unshift({hex:COL.cur.hex,i:COL.cur.i,ts:Date.now()});LS.set('hist',hs.slice(0,300));toast(t('saved'));
-}
+function colSave(){if(!COL.cur)return;const hs=LS.get('hist',[]);hs.unshift({hex:COL.cur.hex,i:COL.cur.i,ts:Date.now()});LS.set('hist',hs.slice(0,300));toast(t('saved'))}
 
 /* ======================= 🎨 Найти цвет ======================= */
 const FIND={lut:null,building:false,fr:false,orig:null,g:null,out:null};
@@ -386,25 +499,23 @@ function buildLut(){
   step();
 }
 function drawFind(m){
-  if(!WBM)wbMaps();buildLut();
-  const wrap=h('div','cwrap'),left=h('div',''),right=h('div',''),w=h('div','cw');
+  if(!WBM)wbMaps();buildLut();m.classList.add('fix');
+  const scrEl=h('div','fixscr'),side=h('div','side'),w=h('div','cw');
   const c=h('canvas','cv');c.id='fC';c.onclick=findTap;w.append(c);
   if(!FIND.fr){const v=camVideo('hidv','fV');w.append(v);camErr(w)}
-  left.append(w);
-  const st=h('div','st',FIND.lut?'':t('prep'));st.id='fSt';right.append(st);
+  const st=h('div','st l1',FIND.lut?'':t('prep'));st.id='fSt';
   const ch=h('div','chips');
   for(const f of FK){const b=h('button','chip'+(settings.findFam===f?' on':''),null,()=>{settings.findFam=f;saveSettings();render()});const d=h('span','dot');d.style.background=FAM[f][0];b.append(d,famName(f,settings.lang));ch.append(b)}
-  right.append(ch);
-  const sg=h('div','seg');t('fm').forEach((x,i)=>sg.append(h('button',settings.findMode===i?'on':'',x,()=>{settings.findMode=i;saveSettings();render()})));right.append(sg);
+  const sg=h('div','seg');sg.id='fMode';t('fm').forEach((x,i)=>sg.append(h('button',settings.findMode===i?'on':'',x,()=>{settings.findMode=i;saveSettings();render()})));
   const g=h('div','bg');g.style.gridTemplateColumns='1fr 1fr';
   g.append(bb(FIND.fr?'▶':'⏸',FIND.fr?t('live'):t('fr'),()=>{FIND.fr=!FIND.fr;if(FIND.fr){loopStop();camOff()}render()},FIND.fr?'on':''),torchBtn());
-  right.append(g,h('p','note',t('tapFind')));
-  wrap.append(left,right);m.append(wrap);
+  side.append(st,ch,sg,g);scrEl.append(w,side);m.append(scrEl);
+  const on=ch.querySelector('.on');if(on)ch.scrollLeft=Math.max(0,on.offsetLeft-ch.clientWidth/2+on.offsetWidth/2);
   if(FIND.fr)requestAnimationFrame(findPaint);else loopStart(()=>{findGrab();findPaint()},70);
 }
 function findGrab(){
   const v=$('#fV');if(!v||!v.videoWidth)return;const W=Math.min(480,v.videoWidth),H=Math.round(W*v.videoHeight/v.videoWidth);
-  if(!FIND.g){FIND.g=document.createElement('canvas')}const g=FIND.g;if(g.width!==W||g.height!==H){g.width=W;g.height=H}
+  if(!FIND.g)FIND.g=document.createElement('canvas');const g=FIND.g;if(g.width!==W||g.height!==H){g.width=W;g.height=H}
   const x=g.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,W,H);FIND.orig=x.getImageData(0,0,W,H);
 }
 function findPaint(){
@@ -424,7 +535,6 @@ function findPaint(){
 function findTap(e){
   const o=FIND.orig;if(!o||!FIND.lut)return;const c=e.currentTarget,f=fitMap(c,o.width,o.height);
   const px=Math.floor((e.clientX-f.r.left-f.ox)/f.s),py=Math.floor((e.clientY-f.r.top-f.oy)/f.s);if(px<0||py<0||px>=o.width||py>=o.height)return;
-  // средний цвет 5×5 вокруг точки
   let r=0,g=0,b=0,n=0;for(let y=Math.max(0,py-2);y<=Math.min(o.height-1,py+2);y++)for(let x=Math.max(0,px-2);x<=Math.min(o.width-1,px+2);x++){const i=(y*o.width+x)*4;r+=S2L[o.data[i]];g+=S2L[o.data[i+1]];b+=S2L[o.data[i+2]];n++}
   const a=analyse(wbApply([r/n,g/n,b/n]));settings.findFam=FK[DICT[a.i].f];saveSettings();
   toast(famName(settings.findFam,settings.lang)+' · '+colName(a.i,settings.lang));render();
@@ -448,21 +558,160 @@ function dzMatrix(){
 function dzApply(){const M=dzMatrix();$('#dzm').setAttribute('values',M.map(r=>r.map(v=>v.toFixed(5)).join(' ')+' 0 0').join(' ')+' 0 0 0 1 0')}
 const DZ={fr:false,snap:null};
 function drawDalt(m){
-  dzApply();
-  const wrap=h('div','cwrap'),left=h('div',''),right=h('div',''),w=h('div','cw');let el;
+  dzApply();m.classList.add('fix');
+  const scrEl=h('div','fixscr'),side=h('div','side'),w=h('div','cw');let el;
   if(DZ.fr&&DZ.snap){el=DZ.snap;el.className='cv';el.id='dV'}else{DZ.fr=false;el=camVideo('cv','dV')}
-  el.style.filter='url(#dz)';w.append(el);if(el.tagName==='VIDEO')camErr(w);left.append(w);
+  el.style.filter='url(#dz)';w.append(el);if(el.tagName==='VIDEO')camErr(w);
   const TT=T[settings.lang];
-  right.append(h('div','lbl',TT.dzQ));
-  const s1=h('div','seg');for(const k of ['prot','deu','tri'])s1.append(h('button',settings.dzType===k?'on':'',TT.dzT[k],()=>{settings.dzType=k;saveSettings();render()}));right.append(s1);
-  const s2=h('div','seg');for(const k of ['fix','sim'])s2.append(h('button',settings.dzMode===k?'on':'',TT.dzM[k],()=>{settings.dzMode=k;saveSettings();render()}));right.append(s2);
-  if(settings.dzMode==='fix'){right.append(h('div','lbl',TT.dzK));const s3=h('div','seg');TT.dzKN.forEach((x,i)=>s3.append(h('button',settings.dzK===i?'on':'',x,()=>{settings.dzK=i;saveSettings();dzApply();render()})));right.append(s3)}
+  const s1=h('div','seg');s1.id='dzT';for(const k of ['prot','deu','tri'])s1.append(h('button',settings.dzType===k?'on':'',TT.dzT[k],()=>{settings.dzType=k;saveSettings();render()}));
+  const s2=h('div','seg');s2.id='dzM';for(const k of ['fix','sim'])s2.append(h('button',settings.dzMode===k?'on':'',TT.dzM[k],()=>{settings.dzMode=k;saveSettings();render()}));
+  side.append(h('div','lbl',TT.dzQ),s1,s2);
+  if(settings.dzMode==='fix'){const s3=h('div','seg');TT.dzKN.forEach((x,i)=>s3.append(h('button',settings.dzK===i?'on':'',TT.dzK+': '+x,()=>{settings.dzK=i;saveSettings();dzApply();render()})));side.append(s3)}
   const g=h('div','bg');g.style.gridTemplateColumns='1fr 1fr 1fr';
-  const ob=bb('👁',TT.orig+' ('+TT.origHint+')',null);
+  const ob=bb('👁',TT.orig+' ('+TT.origHint+')',null,'','bOrig');
   const off=()=>{const v=$('#dV');if(v)v.style.filter='none'},on=()=>{const v=$('#dV');if(v)v.style.filter='url(#dz)'};
   ob.addEventListener('pointerdown',e=>{e.preventDefault();off()});['pointerup','pointercancel','pointerleave'].forEach(x=>ob.addEventListener(x,on));ob.oncontextmenu=e=>e.preventDefault();
   g.append(bb(DZ.fr?'▶':'⏸',DZ.fr?TT.live:TT.fr,()=>{if(DZ.fr){DZ.fr=false;DZ.snap=null}else{const c=snapVideo($('#dV'));if(!c)return;DZ.snap=c;DZ.fr=true;camOff()}render()},DZ.fr?'on':''),ob,torchBtn());
-  right.append(g);wrap.append(left,right);m.append(wrap);
+  side.append(g);scrEl.append(w,side);m.append(scrEl);
+}
+
+/* ======================= 🚦 Сигналы и светофор =======================
+   Большая область в центре; берём яркие насыщенные точки (свет лампы и её ореол), по оттенку — группа цвета.
+   Новый цвет показываем, если он держится 3 замера подряд; голос и вибрация — при смене. */
+const SIG={cur:'',cand:'',n:0,shown:''};
+const SGC=document.createElement('canvas');SGC.width=SGC.height=48;const SGX=SGC.getContext('2d',{willReadFrequently:true});
+const SG_VIB={red:[700],yellow:[160,110,160],orange:[160,110,160],green:[110,80,110,80,110],blue:[60,60,60,60,60,60,60],purple:[60],white:[60]};
+const SG_COL={red:'#E5484D',yellow:'#F2D600',orange:'#FF8C00',green:'#2FBF71',blue:'#3B82F6',purple:'#A855F7',white:'#FFFFFF'};
+function sigDetect(v){
+  const[sw,sh]=srcSize(v);if(!sw)return null;const sz=0.42*Math.min(sw,sh);
+  SGX.drawImage(v,(sw-sz)/2,(sh-sz)/2,sz,sz,0,0,48,48);const d=SGX.getImageData(0,0,48,48).data;
+  const W={red:0,yellow:0,orange:0,green:0,blue:0,purple:0,white:0};let lit=0;
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),V=mx/255;if(V<0.5)continue;
+    const S=mx?(mx-mn)/mx:0;
+    if(S<0.22){if(V>0.9){W.white+=V*V*0.35;lit++}continue}
+    lit++;let hh;const c=mx-mn;if(mx===r)hh=((g-b)/c+6)%6;else if(mx===g)hh=(b-r)/c+2;else hh=(r-g)/c+4;hh*=60;
+    const w=V*V*S;
+    if(hh<15||hh>=335)W.red+=w;else if(hh<38)W.orange+=w;else if(hh<70)W.yellow+=w;else if(hh<185)W.green+=w;else if(hh<255)W.blue+=w;else W.purple+=w;
+  }
+  if(lit<48*48*0.012)return'';
+  if(settings.sgMode==='tl'){W.yellow+=W.orange;W.orange=0}
+  let best='',bw=0;for(const k in W)if(W[k]>bw){bw=W[k];best=k}
+  return best;
+}
+function drawSig(m){
+  m.classList.add('fix');SIG.shown='';SIG.cand='';
+  const scrEl=h('div','fixscr'),side=h('div','side'),w=h('div','cw');
+  const v=camVideo('cv','sV');w.append(v);if(!camErr(w)){const r=h('div','ring big');r.id='sR';w.append(r)}
+  const p=h('div','sigp'),b=h('div','sigb l1',t('sgNoneS')),mn=h('div','sigm l2',t('sgNone'));b.id='sgBig';mn.id='sgMean';p.append(b,mn);
+  const s1=h('div','seg');s1.id='sgM';for(const k of ['tl','ind'])s1.append(h('button',settings.sgMode===k?'on':'',t('sgMode')[k],()=>{settings.sgMode=k;saveSettings();render()}));
+  const g=h('div','bg');g.style.gridTemplateColumns='1fr 1fr 1fr';
+  g.append(bb('🔊',t('sgSpeak'),()=>{settings.sgSpeak=!settings.sgSpeak;saveSettings();render()},settings.sgSpeak?'on':''),bb('📳',t('sgVib'),()=>{settings.sgVib=!settings.sgVib;saveSettings();render()},settings.sgVib?'on':''),torchBtn());
+  side.append(p,s1,g,h('p','sigw',t('sgWarn')));scrEl.append(w,side);m.append(scrEl);
+  requestAnimationFrame(sigRing);loopStart(sigTick,150);
+}
+function sigRing(){const v=$('#sV'),r=$('#sR');if(!v||!r||!v.videoWidth)return;const f=fitMap(v,v.videoWidth,v.videoHeight),d=0.42*Math.min(v.videoWidth,v.videoHeight)*f.s;r.style.width=r.style.height=d+'px';r.style.left=(f.ox+v.videoWidth*f.s/2)+'px';r.style.top=(f.oy+v.videoHeight*f.s/2)+'px'}
+function sigTick(){
+  const v=$('#sV');if(!v||!v.videoWidth)return;sigRing();const c=sigDetect(v);if(c==null)return;
+  if(c===SIG.cand)SIG.n++;else{SIG.cand=c;SIG.n=1}
+  if(SIG.n<3||c===SIG.shown)return;SIG.shown=c;sigShow(c);
+  if(c){if(settings.sgVib)vib(SG_VIB[c]);if(settings.sgSpeak)speak(T[settings.lang].sgC[c]+'. '+(settings.sgMode==='tl'?T[settings.lang].sgTL[c]:''))}
+}
+function sigShow(c){
+  const b=$('#sgBig'),mn=$('#sgMean'),p=$('.sigp');if(!b)return;
+  b.textContent=c?t('sgC')[c]:t('sgNoneS');mn.textContent=c?(settings.sgMode==='tl'?t('sgTL'):t('sgInd'))[c]:t('sgNone');
+  p.style.borderColor=c?SG_COL[c]:'';
+}
+
+/* ======================= 🧪 Тест цветовосприятия =======================
+   Таблицы из кружков создаются здесь же. Цифра и фон отличаются только вдоль «линии смешения» выбранного типа:
+   направление n — нуль-вектор матрицы симуляции (S·n≈0), поэтому для протана/дейтерана/тритана цифра исчезает.
+   Яркость каждого кружка случайно меняется (±20 %), чтобы цифру нельзя было найти по яркости. Сила — ΔE2000 цифра/фон. */
+// prot, deu — нуль-векторы матриц Machado; tri — меняется только S-колбочка (LMS Viénot 1999), L и M те же
+const NV={prot:[-1,0.1453,0.003],deu:[1,-0.4187,0.0308],tri:[0.1683,-0.1638,1]};
+const TBASE={prot:[[186,160,112],[172,156,118]],deu:[[186,160,112],[176,152,104]],tri:[[156,168,150],[164,162,140]]};
+const TDE=[30,19,12];
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+function plateColors(type,str,R){
+  const base=TBASE[type][Math.floor(R()*2)].map(v=>S2L[v]),lab0=lin2lab(...base),n=NV[type];
+  let best=null;
+  for(const sg of R()<0.5?[1,-1]:[-1,1]){
+    let tmax=1;for(let i=0;i<3;i++){if(n[i]*sg>0)tmax=Math.min(tmax,(0.97-base[i])/(n[i]*sg));else if(n[i]*sg<0)tmax=Math.min(tmax,(base[i]-0.02)/(-n[i]*sg))}
+    const col=t_=>base.map((v,i)=>v+sg*t_*n[i]),de=t_=>de2000(lab0,lin2lab(...col(t_)));
+    if(de(tmax)>=TDE[str]){let a=0,b=tmax;for(let k=0;k<30;k++){const mid=(a+b)/2;if(de(mid)<TDE[str])a=mid;else b=mid}return{B:base,F:col(b)}}
+    if(!best||de(tmax)>best.d)best={B:base,F:col(tmax),d:de(tmax)};
+  }
+  return best;
+}
+function makePlate(type,str,digit,seed){
+  const R=rng(seed),cols=type==='ctrl'?(()=>{const B=TBASE.prot[0].map(v=>S2L[v]);return{B,F:B.map(v=>v*0.28)}})():plateColors(type,str,R);
+  // кружки: случайная упаковка в круг
+  const W=560,cx=W/2,RR=W/2-6,dots=[],cell=14,grid=new Map(),radii=[5,6,7,7,8,9,10,12,14];
+  const key=(x,y)=>(x/cell|0)+','+(y/cell|0);
+  for(let k=0;k<9000&&dots.length<1400;k++){
+    const r=radii[Math.floor(R()*radii.length)],a=R()*2*Math.PI,q=Math.sqrt(R())*(RR-r),x=cx+q*Math.cos(a),y=cx+q*Math.sin(a);
+    let ok=true;const gx=x/cell|0,gy=y/cell|0;
+    for(let i=-2;i<=2&&ok;i++)for(let j=-2;j<=2&&ok;j++){const L=grid.get((gx+i)+','+(gy+j));if(L)for(const o of L)if(Math.hypot(o.x-x,o.y-y)<o.r+r+1.6){ok=false;break}}
+    if(!ok)continue;const dd={x,y,r,k:0.8+R()*0.4};dots.push(dd);const kk=key(x,y);if(!grid.has(kk))grid.set(kk,[]);grid.get(kk).push(dd);
+  }
+  return{type,str,d:digit,cols,dots};
+}
+function drawPlate(c,p){
+  const W=560;c.width=c.height=W;const x=c.getContext('2d');x.clearRect(0,0,W,W);
+  const m=document.createElement('canvas');m.width=m.height=W;const mx=m.getContext('2d',{willReadFrequently:true});
+  mx.fillStyle='#000';mx.font='900 '+Math.round(W*0.64)+'px Arial,Helvetica,system-ui,sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText(String(p.d),W/2,W/2+W*0.04);
+  const md=mx.getImageData(0,0,W,W).data;
+  for(const o of p.dots){
+    const inside=md[((o.y|0)*W+(o.x|0))*4+3]>127,c0=inside?p.cols.F:p.cols.B;
+    x.fillStyle='rgb('+c0.map(v=>l2s(v*o.k)).join(',')+')';x.beginPath();x.arc(o.x,o.y,o.r,0,7);x.fill();
+  }
+}
+const TEST={st:'intro',plates:[],i:0,ans:[],res:null};
+function testNew(){
+  const s0=(Date.now()^(Math.random()*1e9))>>>0,R=rng(s0),dg=()=>1+Math.floor(R()*9);
+  const list=[['prot',0],['prot',1],['prot',2],['deu',0],['deu',1],['deu',2],['tri',0],['tri',1]];
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  list.unshift(['ctrl',0]);
+  TEST.plates=list.map(([ty,st],k)=>makePlate(ty,st,dg(),s0+k*7919));TEST.i=0;TEST.ans=[];TEST.st='run';
+}
+function testEval(){
+  const by={};TEST.plates.forEach((p,k)=>{(by[p.type]=by[p.type]||[]).push({str:p.str,ok:TEST.ans[k]===p.d})});
+  const fails=ty=>by[ty].filter(x=>!x.ok),pf=fails('prot'),df=fails('deu'),tf=fails('tri');
+  const sevOf=fl=>fl.some(x=>x.str===0)?2:fl.some(x=>x.str===1)?1:0;
+  let rg='none',sev=0;if(pf.length+df.length>=2){rg=pf.length>df.length?'prot':df.length>pf.length?'deu':'rg';sev=sevOf(rg==='prot'?pf:rg==='deu'?df:pf.concat(df))}
+  return{ts:Date.now(),ctrl:by.ctrl[0].ok,rg,sev,tri:tf.length?sevOf(tf)+1:0};
+}
+function testText(r){
+  const TT=T[settings.lang],a=[];
+  if(!r.ctrl)a.push(TT.rCtrl);
+  a.push(r.rg==='none'?TT.rNorm:(r.rg==='prot'?TT.rProt:r.rg==='deu'?TT.rDeu:TT.rRG)+'. '+TT.rSev+': '+TT.sev[r.sev]+'.');
+  a.push(r.tri?TT.rTri+'.':TT.rTriOk+'.');
+  return a;
+}
+function testApply(r){
+  if(r.rg!=='none'){settings.dzType=r.rg==='prot'?'prot':'deu';settings.dzK=r.sev}else if(r.tri){settings.dzType='tri';settings.dzK=Math.max(0,r.tri-1)}
+  settings.dzMode='fix';saveSettings();toast(t('tsApplied'));
+}
+function drawTest(m){
+  const TT=T[settings.lang],box=h('div','scr');
+  if(TEST.st==='intro'){
+    const it=h('div','tintro');TT.tsIntro.forEach(p=>it.append(h('p','',p)));box.append(it);
+    const sb=h('button','go1 wide',TT.tsStart,()=>{testNew();render()});sb.id='tStart';box.append(sb);
+    if(settings.test){const r=h('div','tres');r.append(h('p','',TT.tsLast+' ('+new Date(settings.test.ts).toLocaleDateString(VOICE[settings.lang])+'):'));testText(settings.test).forEach(x=>r.append(h('p','',x)));box.append(r)}
+  }else if(TEST.st==='run'){
+    m.classList.add('fix');const p=TEST.plates[TEST.i];
+    box.append(h('p','tn',TT.tsOf.replace('{i}',TEST.i+1).replace('{n}',TEST.plates.length)));
+    const c=h('canvas','tplate');c.id='tPlate';drawPlate(c,p);box.append(c,h('p','tq',TT.tsQ));
+    const k=h('div','tkeys');
+    const ans=v=>{TEST.ans[TEST.i]=v;if(TEST.i<TEST.plates.length-1){TEST.i++;render()}else{TEST.res=testEval();settings.test=TEST.res;saveSettings();TEST.st='res';render()}};
+    for(let d=1;d<=9;d++)k.append(h('button','',String(d),()=>ans(d)));
+    k.append(h('button','',String(0),()=>ans(0)),h('button','tno',TT.tsNo,()=>ans(-1)));box.append(k);
+  }else{
+    const r=TEST.res,rb=h('div','tres');rb.append(h('p','big',TT.tsRes));testText(r).forEach(x=>rb.append(h('p','',x)));rb.append(h('p','note',TT.rDisc));box.append(rb);
+    const ap=h('button','go1 wide',TT.tsApply,()=>{testApply(r);go('dalt')});ap.disabled=r.rg==='none'&&!r.tri;box.append(ap);
+    box.append(h('button','wide',TT.tsAgain,()=>{TEST.st='intro';render()}));
+  }
+  m.append(box);
 }
 
 /* ======================= 🔍 Лупа (из «Бачу і кажу» v20) ======================= */
@@ -474,12 +723,13 @@ function magZoom(){
   else v.style.transform='scale('+z+')';
 }
 function drawMag(m){
-  const box=h('div','magbox'+(settings.magFs?' fs':'')),w=h('div','cw');let v;
+  m.classList.add('fix');
+  const box=h('div','fixscr magbox'+(settings.magFs?' fs':'')),w=h('div','cw'),side=h('div','side');let v;
   if(MAG.fr&&MAG.snap){v=MAG.snap;v.id='magV';v.className='cv mc'+settings.magC}
   else{MAG.fr=false;v=camVideo('cv mc'+settings.magC,'magV');v.addEventListener('playing',()=>setTimeout(magZoom,150),{once:true})}
-  w.append(v);if(v.tagName==='VIDEO')camErr(w);box.append(w);
+  w.append(v);if(v.tagName==='VIDEO')camErr(w);
   const zl=h('div','magz'),zt=h('span','mgzt',settings.magZ+'×');
-  const zb=(s,d)=>{const b=h('button','',s,()=>{settings.magZ=Math.max(1,Math.min(8,settings.magZ+d));saveSettings();zt.textContent=settings.magZ+'×';magZoom();zm.disabled=settings.magZ<=1;zp.disabled=settings.magZ>=8});return b};
+  const zb=(s,d)=>h('button','',s,()=>{settings.magZ=Math.max(1,Math.min(8,settings.magZ+d));saveSettings();zt.textContent=settings.magZ+'×';magZoom();zm.disabled=settings.magZ<=1;zp.disabled=settings.magZ>=8});
   const zm=zb('−',-1),zp=zb('+',1);zm.disabled=settings.magZ<=1;zp.disabled=settings.magZ>=8;
   const tb=h('button',CAM.torch?'on':'','🔦',()=>{setTorch(!CAM.torch);tb.classList.toggle('on',CAM.torch)});if(!(CAM.st&&camCap().torch))tb.disabled=true;
   const fs=h('button',settings.magFs?'on':'',settings.magFs?'⤡':'⛶',()=>{settings.magFs=!settings.magFs;saveSettings();render()});fs.setAttribute('aria-label',t('mgFs'));
@@ -487,67 +737,234 @@ function drawMag(m){
   const sg=h('div','seg');
   sg.append(h('button','',['◐','◑','●'][settings.magC]+' '+t('mgc')[settings.magC],()=>{settings.magC=(settings.magC+1)%3;saveSettings();render()}));
   sg.append(h('button',MAG.fr?'on':'',MAG.fr?'▶ '+t('live'):'⏸ '+t('fr'),()=>{if(MAG.fr){MAG.fr=false;MAG.snap=null}else{const c=snapVideo($('#magV'));if(!c)return;MAG.snap=c;const hz=camCap().zoom;MAG.zf=hz&&hz.max>hz.min?settings.magZ:1;MAG.fr=true;camOff()}render()}));
-  box.append(zl,sg);m.append(box);if(CAM.st||MAG.fr)setTimeout(magZoom,0);
+  side.append(zl,sg);box.append(w,side);m.append(box);if(CAM.st||MAG.fr)setTimeout(magZoom,0);
 }
 
 /* ======================= 📒 Мои цвета ======================= */
 function drawHist(m){
-  const hs=LS.get('hist',[]);if(!hs.length){m.append(h('p','note',t('histEmpty')));return}
+  const hs=LS.get('hist',[]);if(!hs.length){m.append(h('p','note hl',t('histEmpty')));return}
   const l=h('div','hl'),ls=nameLangs();
   hs.forEach((x,k)=>{
     const it=h('div','hi'),sw=h('div','sw');sw.style.background=x.hex;const tx=h('div','');
     tx.append(h('div','n',colName(x.i,ls[0])+' · '+famName(FK[DICT[x.i].f],ls[0]).toLowerCase()),h('div','s',ls.slice(1).map(L=>colName(x.i,L)).join(' · ')),h('div','s',x.hex+' · '+new Date(x.ts).toLocaleString(VOICE[settings.lang],{dateStyle:'short',timeStyle:'short'})));
-    const a=h('div','a');
-    a.append(h('button','','🔊',()=>{const rgb=hex2rgb(x.hex);speakColor(analyse(rgb.map(v=>S2L[v])))}));
-    a.append(h('button','','📌',()=>{const rgb=hex2rgb(x.hex);COL.pin=analyse(rgb.map(v=>S2L[v]));go('color')}));
+    const a=h('div','a'),lin=()=>hex2rgb(x.hex).map(v=>S2L[v]);
+    a.append(h('button','','🔊',()=>speakColor(analyse(lin()))));
+    a.append(h('button','','📌',()=>{COL.pin=analyse(lin());go('color')}));
     const d=h('button','','🗑',()=>{const n=LS.get('hist',[]);n.splice(k,1);LS.set('hist',n);render()});d.setAttribute('aria-label',t('del'));a.append(d);
     it.append(sw,tx,a);l.append(it);
   });
   m.append(l,h('button','wide',t('clear'),()=>{if(confirm(t('clearQ'))){LS.set('hist',[]);render()}}));
+  m.lastChild.style.marginTop='10px';
 }
 
-/* ======================= ⚙️ Настройки ======================= */
-function drawSet(m){
-  const TT=T[settings.lang],grp=(title,...els)=>{const g=h('div','sg');g.append(h('h3','',title),...els);m.append(g)};
-  const s1=h('div','seg');LANGS.forEach(l=>s1.append(h('button',settings.lang===l?'on':'',LNAME[l],()=>{settings.lang=l;saveSettings();render()})));grp(TT.s_lang,s1);
-  const nm=h('div','');LANGS.forEach(l=>{const lb=h('label','ck'),c=h('input');c.type='checkbox';c.checked=!!settings.names[l];c.onchange=()=>{settings.names[l]=c.checked;saveSettings()};lb.append(c,LNAME[l]);nm.append(lb)});grp(TT.s_names,nm);
-  const s2=h('div','seg');['dark','light'].forEach(k=>s2.append(h('button',settings.theme===k?'on':'',TT.th[k],()=>{settings.theme=k;saveSettings();applyTheme();render()})));grp(TT.s_theme,s2);
-  const lb=h('label','ck'),c=h('input');c.type='checkbox';c.checked=settings.auto;c.onchange=()=>{settings.auto=c.checked;saveSettings()};lb.append(c,TT.s_auto);grp('🔊',lb);
-  const s3=h('div','seg');TT.spotN.forEach((x,i)=>s3.append(h('button',settings.spot===i?'on':'',x,()=>{settings.spot=i;saveSettings();render()})));grp(TT.s_spot,s3);
-  const wb=h('button','wide',TT.wbReset,()=>{settings.wb=null;saveSettings();wbMaps();render()});wb.disabled=!settings.wb;grp(TT.s_wb+': '+(settings.wb?'✔':TT.wbNone),wb);
-  grp(TT.s_about,h('p','note',TT.app+' · v'+APP_VERSION+'. '+TT.about));
+/* ======================= Окна (настройки, справка, советы): «Назад» телефона закрывает окно ======================= */
+function modalOpen(id){closeEl('#'+id);const d=h('div','modal');d.id=id;d.setAttribute('role','dialog');document.body.append(d);if(!(history.state&&history.state.m===id))history.pushState({m:id,s:scr},'');return d}
+function modalBack(){if(history.state&&history.state.m)history.back();else document.querySelectorAll('.modal').forEach(x=>x.remove())}
+
+/* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (как в «Бачу і кажу») ======================= */
+const SG=['main','color','find','dalt','sig','test','data','about'];
+let settG='main';
+const yn=v=>v?t('on'):t('off');
+function settSum(g){
+  const s=settings,TT=T[s.lang];
+  if(g==='main')return LNAME[s.lang]+' · '+LANGS.filter(l=>s.names[l]).map(l=>l.toUpperCase()).join('+')+' · '+TT.th[s.theme]+(s.tourOffer?' · 🎓':'');
+  if(g==='color')return '🔊 '+yn(s.auto)+' · '+TT.spotN[s.spot]+' · ⚪ '+(s.wb?TT.wbSet:TT.wbNone);
+  if(g==='find')return TT.fm[s.findMode];
+  if(g==='dalt')return TT.dzT[s.dzType]+' · '+TT.dzM[s.dzMode]+(s.dzMode==='fix'?' · '+TT.dzKN[s.dzK]:'');
+  if(g==='sig')return TT.sgMode[s.sgMode]+' · 🔊 '+yn(s.sgSpeak)+' · 📳 '+yn(s.sgVib);
+  if(g==='test')return s.test?new Date(s.test.ts).toLocaleDateString(VOICE[s.lang]):TT.s_testNone;
+  if(g==='data')return TT.s_hist+': '+LS.get('hist',[]).length;
+  if(g==='about')return TT.app+' · v'+APP_VERSION;
+  return '';
+}
+function settOpen(g){if(g)settG=g;modalOpen('sett');settDraw()}
+function settDraw(keep){
+  const d=$('#sett');if(!d)return;const sc=keep?d.scrollTop:0;d.textContent='';
+  const hd=h('div','mh');hd.append(h('h2',null,'⚙️ '+t('set')),h('button','x',t('close'),modalBack));d.append(hd);
+  SG.forEach(g=>{
+    const box=h('div','sg'+(settG===g?' open':''));box.dataset.g=g;
+    const hb=h('button','sgh',null,()=>{settG=settG===g?'':g;settDraw(true);const b=$('#sett .sg[data-g="'+g+'"]');if(b&&settG===g)b.scrollIntoView({block:'nearest'})});
+    hb.append(h('span','n',(settG===g?'▼ ':'▶ ')+t('g')[g]),h('span','s',settSum(g)));box.append(hb);
+    if(settG===g){const b=h('div','sgb');SB[g](b);box.append(b)}
+    d.append(box);
+  });
+  d.scrollTop=sc;
+}
+function settHeads(){document.querySelectorAll('#sett .sg').forEach(b=>{const s=b.querySelector('.sgh .s');const x=settSum(b.dataset.g);if(s&&s.textContent!==x)s.textContent=x})}
+function changed(redraw){saveSettings();settHeads();if(redraw)settDraw(true)}
+const F={
+  sel(b,id,label,opts,get,set){const l=h('label','fl'),s=h('select');s.id=id;opts.forEach(([v,x])=>{const o=h('option',null,x);o.value=String(v);s.append(o)});s.value=String(get());s.addEventListener('change',()=>set(s.value));l.append(h('span',null,label),s);b.append(l);return s},
+  chk(b,id,label,get,set){const l=h('label','fc'),c=h('input');c.type='checkbox';c.id=id;c.checked=!!get();c.addEventListener('change',()=>set(c.checked));l.append(c,h('span',null,label));b.append(l);return c},
+  btn(b,id,label,on,cls){const x=h('button',cls||null,label,on);x.id=id;b.append(x);return x}
+};
+const SB={
+  main(b){
+    const TT=T[settings.lang];
+    F.sel(b,'setLang',TT.s_lang,LANGS.map(l=>[l,LNAME[l]]),()=>settings.lang,v=>{settings.lang=v;changed(true);render()});
+    b.append(h('span','fn',TT.s_names));
+    LANGS.forEach(l=>F.chk(b,'setN'+l,LNAME[l],()=>settings.names[l],v=>{settings.names[l]=v;changed()}));
+    F.sel(b,'setTheme',TT.s_theme,['dark','light'].map(k=>[k,TT.th[k]]),()=>settings.theme,v=>{settings.theme=v;applyTheme();changed()});
+    F.chk(b,'setTour',TT.s_tour,()=>settings.tourOffer,v=>{settings.tourOffer=v;changed()});
+    F.btn(b,'tourReset',TT.s_tourRe,()=>{LS.set('tour',{});settings.tourOffer=true;changed(true);toast(TT.tr_reset)});
+    F.btn(b,'setupAgain',TT.s_setup,()=>{modalBack();setTimeout(setupOpen,150)});
+  },
+  color(b){
+    const TT=T[settings.lang];
+    F.chk(b,'setAuto',TT.s_auto,()=>settings.auto,v=>{settings.auto=v;changed()});
+    F.chk(b,'setChange',TT.s_change,()=>settings.speakChange,v=>{settings.speakChange=v;changed()});
+    F.sel(b,'setSpot',TT.s_spot,TT.spotN.map((x,i)=>[i,x]),()=>settings.spot,v=>{settings.spot=+v;changed()});
+    b.append(h('span','fn',TT.s_wb+': '+(settings.wb?TT.wbSet:TT.wbNone)));
+    const wb=F.btn(b,'wbReset',TT.wbReset,()=>{settings.wb=null;wbMaps();changed(true)});wb.disabled=!settings.wb;
+  },
+  find(b){const TT=T[settings.lang];F.sel(b,'setFm',TT.s_fm,TT.fm.map((x,i)=>[i,x]),()=>settings.findMode,v=>{settings.findMode=+v;changed()})},
+  dalt(b){
+    const TT=T[settings.lang];
+    F.sel(b,'setDzT',TT.s_dzT,['prot','deu','tri'].map(k=>[k,TT.dzT[k]]),()=>settings.dzType,v=>{settings.dzType=v;changed()});
+    F.sel(b,'setDzM',TT.s_dzM,['fix','sim'].map(k=>[k,TT.dzM[k]]),()=>settings.dzMode,v=>{settings.dzMode=v;changed()});
+    F.sel(b,'setDzK',TT.s_dzK,TT.dzKN.map((x,i)=>[i,x]),()=>settings.dzK,v=>{settings.dzK=+v;changed()});
+  },
+  sig(b){
+    const TT=T[settings.lang];
+    F.sel(b,'setSgM',TT.s_sgMode,['tl','ind'].map(k=>[k,TT.sgMode[k]]),()=>settings.sgMode,v=>{settings.sgMode=v;changed()});
+    F.chk(b,'setSgS',TT.s_sgSpeak,()=>settings.sgSpeak,v=>{settings.sgSpeak=v;changed()});
+    F.chk(b,'setSgV',TT.s_sgVib,()=>settings.sgVib,v=>{settings.sgVib=v;changed()});
+  },
+  test(b){
+    const TT=T[settings.lang];
+    if(settings.test){testText(settings.test).forEach(x=>b.append(h('p','fn',x)))}else b.append(h('p','fn',TT.s_testNone));
+    F.btn(b,'testGo',TT.s_testGo,()=>{modalBack();TEST.st='intro';setTimeout(()=>go('test'),150)});
+  },
+  data(b){
+    const TT=T[settings.lang];
+    F.btn(b,'histClear',TT.clear,()=>{if(confirm(TT.clearQ)){LS.set('hist',[]);changed(true);if(scr==='hist')render()}});
+    F.btn(b,'setReset',TT.s_reset,()=>{if(!confirm(TT.resetQ))return;const keep={lang:settings.lang,test:settings.test};Object.keys(settings).forEach(k=>delete settings[k]);Object.assign(settings,JSON.parse(JSON.stringify(DEFAULTS)),keep);wbMaps();applyTheme();changed(true);render()});
+  },
+  about(b){
+    const TT=T[settings.lang];b.append(h('p','fn',TT.app+' · v'+APP_VERSION+'. '+TT.about));
+    const a=h('a','alink',TT.aboutSee);a.href='https://bispalov.github.io/SeeSay/';a.target='_blank';a.rel='noopener';b.append(a);
+  }
+};
+
+/* ======================= ❓ Справка: по экрану и вся (как в «Бачу і кажу») ======================= */
+const helpOk=()=>typeof HELP!=='undefined'&&typeof HELP_CTX!=='undefined';
+function helpOpen(){drawHelp(helpOk()&&HELP_CTX[scr]?scr:null)}
+function drawHelp(ctx){
+  const d=modalOpen('help');d.textContent='';
+  const hd=h('div','mh');hd.append(h('h2',null,t('hlp_t')+(ctx?': '+t('t_'+ctx):'')),h('button','x',t('close'),modalBack));d.append(hd);
+  if(!helpOk()){d.append(h('p','note',t('hlp_na')));return}
+  const ts=TOUR_S[scr]?scr:null;if(ts)d.append(h('button','htour',t('tr_help')+': '+(ts==='home'?t('app'):t('t_'+ts)),()=>{modalBack();setTimeout(()=>tourStart(ts),200)}));
+  const L=HELP[settings.lang],keys=ctx?HELP_CTX[ctx]:HELP_KEYS;
+  if(!ctx){d.append(h('p','note',t('hlp_toc')));const ex=h('button','hexp',t('hlp_exp'),()=>{const all=[...d.querySelectorAll('details.hi2')];const op=!all.every(x=>x.open);all.forEach(x=>x.open=op);ex.textContent=op?t('hlp_col'):t('hlp_exp')});d.append(ex)}
+  keys.forEach(k=>{const it=L[HELP_KEYS.indexOf(k)];if(!it)return;const det=h('details','hi2');if(ctx)det.open=true;det.append(h('summary',null,it[0]));it.slice(1).forEach(p=>det.append(h('p',null,p)));d.append(det)});
+  if(ctx)d.append(h('button','hall',t('hlp_all'),()=>drawHelp(null)));
+}
+
+/* ======================= 🎓 Обучение по шагам (как в «Бачу і кажу» v12) ======================= */
+const TOUR_S={home:[['.tile.big',0],['.tg',1],['#setBtn',2],['#helpBtn',3]],
+  color:[['.cw',0],['.res',1],['#bFr',2],['#bPin',3],['#bWb',4],['#bTips',5]],
+  find:[['.cw',0],['.chips',1],['#fMode',2]],dalt:[['.cw',0],['#dzT',1],['#dzM',2],['#bOrig',3]],
+  sig:[['.cw',0],['.sigp',1],['#sgM',2]],test:[['.tintro',0],['#tStart',1]],mag:[['.cw',0],['.magz',1],['.magbox .seg',2]],hist:[['.hl',0]]};
+let TOUR=null,tourT=null;
+const tvis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.closest('[hidden]')};
+function tourUI(){closeEl('#tourHole');closeEl('#tourBox');const ho=h('div');ho.id='tourHole';const bx=h('div');bx.id='tourBox';bx.setAttribute('role','dialog');document.body.append(ho,bx);return bx}
+function tourSeen(s){const o=LS.get('tour',{});o[s]=1;LS.set('tour',o)}
+function tourOffer(s){
+  const bx=tourUI();TOUR={s,offer:1};$('#tourHole').hidden=true;
+  bx.append(h('p','tq','🎓 '+t('tr_offer')));const r=h('div','row');
+  r.append(h('button','tno2',t('tr_no'),()=>{tourSeen(s);tourEnd()}),h('button','ok tyes',t('tr_yes'),()=>{tourSeen(s);tourStart(s)}));bx.append(r);tourPlace();
+}
+function tourStart(s){
+  const st=(TOUR_S[s]||[]).map(([q,i])=>[[...document.querySelectorAll(q)].find(tvis),i]).filter(x=>x[0]);
+  tourEnd();if(!st.length)return;TOUR={s,st,i:0};tourUI();tourStep();
+  const f=()=>{if(!TOUR)return;tourPlace();TOUR.raf=requestAnimationFrame(f)};TOUR.raf=requestAnimationFrame(f);
+}
+function tourStep(){
+  const T_=TOUR,[e,i]=T_.st[T_.i],bx=$('#tourBox'),txt=t('tr')[T_.s][i];bx.textContent='';
+  bx.append(h('div','tn','🎓 '+(T_.i+1)+' / '+T_.st.length),h('p','tq',txt));
+  const r=h('div','row');r.append(h('button','tend',t('tr_end'),tourEnd),h('button','ok tnext',T_.i<T_.st.length-1?t('tr_next'):t('tr_done'),()=>{if(T_.i<T_.st.length-1){T_.i++;tourStep()}else tourEnd()}));bx.append(r);
+  try{e.scrollIntoView({block:'nearest',inline:'nearest'})}catch(_){}
+  speak(txt);tourPlace();
+}
+function tourPlace(){
+  const T_=TOUR,bx=$('#tourBox'),ho=$('#tourHole');if(!T_||!bx)return;
+  const W=innerWidth,H=innerHeight,bh=bx.offsetHeight,g=8;
+  if(T_.offer){bx.style.top=Math.max(g,(H-bh)/2)+'px';return}
+  const e=T_.st[T_.i][0];if(!e.isConnected){tourEnd();return}
+  const r=e.getBoundingClientRect(),tp=Math.max(0,r.top-6),bt=Math.min(H,r.bottom+6);
+  Object.assign(ho.style,{left:Math.max(0,r.left-6)+'px',top:tp+'px',width:Math.min(W,r.right+6)-Math.max(0,r.left-6)+'px',height:Math.max(0,bt-tp)+'px'});
+  let y;if(H-bt>=bh+g)y=bt+g;else if(tp>=bh+g)y=tp-bh-g;else y=H-bh-g;
+  bx.style.top=Math.max(g,Math.min(H-bh-g,y))+'px';
+}
+function tourEnd(){if(TOUR&&TOUR.raf)cancelAnimationFrame(TOUR.raf);const had=!!TOUR;TOUR=null;closeEl('#tourHole');closeEl('#tourBox');if(had)try{speechSynthesis.cancel()}catch(_){}return had}
+addEventListener('click',e=>{if(TOUR&&!e.target.closest('#tourBox')){e.stopPropagation();e.preventDefault()}},true);
+addEventListener('pointerdown',e=>{if(TOUR&&!e.target.closest('#tourBox'))e.stopPropagation()},true);
+function tourSchedule(){
+  clearTimeout(tourT);if(!settings.tourOffer)return;
+  tourT=setTimeout(()=>{const s=TOUR_S[scr]?scr:null;if(!s||TOUR||document.hidden||$('.modal,#setup'))return;if(LS.get('tour',{})[s])return;tourOffer(s)},900);
+}
+
+/* ======================= 🚀 Первый запуск ======================= */
+const SU={step:1};
+function setupOpen(){SU.step=1;closeEl('#setup');const d=h('div');d.id='setup';d.setAttribute('role','dialog');document.body.append(d);setupDraw()}
+function setupDraw(){
+  const d=$('#setup');if(!d)return;d.textContent='';const TT=T[settings.lang];
+  d.append(h('div','step',TT.su_step.replace('{i}',SU.step)));
+  if(SU.step===1){
+    d.append(h('h2',null,'🌐 '+TT.su_lang));
+    LANGS.forEach(l=>{const b=h('button','opt'+(l===settings.lang?' ok':''),null,()=>{settings.lang=l;saveSettings();SU.step=2;render();setupDraw()});b.append(h('span','e',{uk:'🇺🇦',ru:'🗣',en:'🇬🇧'}[l]),h('span',null,LNAME[l]));d.append(b)});
+  }else{
+    d.append(h('h2',null,TT.su_q));
+    const done=next=>{LS.set('setup',1);closeEl('#setup');if(next)go(next);else{render();tourSchedule()}};
+    [['rg',()=>{settings.dzType='deu';saveSettings();done('dalt')}],['by',()=>{settings.dzType='tri';saveSettings();done('dalt')}],['test',()=>{TEST.st='intro';done('test')}],['skip',()=>done(null)]].forEach(([k,f])=>{const b=h('button','opt',TT.su[k],f);d.append(b)});
+    d.append(h('button','',TT.su_back,()=>{SU.step=1;setupDraw()}));
+  }
+  d.append(h('p','note',TT.su_note));
 }
 
 /* ======================= Главный экран и навигация ======================= */
-const TOOLS=[['color','🎯',true],['find','🎨'],['dalt','👓'],['mag','🔍'],['hist','📒']];
+const TOOLS=[['color','🎯',true],['find','🎨'],['dalt','👓'],['sig','🚦'],['test','🧪'],['mag','🔍'],['hist','📒']];
 function drawHome(m){
   const g=h('div','tg');
   for(const[k,e,big]of TOOLS){const b=h('button','tile'+(big?' big':''),null,()=>go(k)),tx=h('div','');b.append(h('span','e',e));tx.append(h('span','l',t('t_'+k)),h('span','d',t('d_'+k)));if(big)b.append(tx);else b.append(...tx.childNodes);g.append(b)}
-  m.append(g,h('p','note',t('tip')));
+  m.append(g);
 }
-let scr='home',showHelp=false;
-const DRAW={home:drawHome,color:drawColor,find:drawFind,dalt:drawDalt,mag:drawMag,hist:drawHist,set:drawSet};
+let scr='home';
+const DRAW={home:drawHome,color:drawColor,find:drawFind,dalt:drawDalt,sig:drawSig,test:drawTest,mag:drawMag,hist:drawHist};
+const TOOL_E=Object.fromEntries(TOOLS.map(x=>[x[0],x[1]]));
 function render(){
-  loopStop();const m=$('#main');m.textContent='';document.documentElement.lang=settings.lang;
-  $('#back').hidden=scr==='home';$('#back').setAttribute('aria-label',t('back'));$('#cfg').hidden=scr!=='home';
-  const tt=$('#ttl');tt.textContent='';if(scr==='home')tt.append(h('span','apt',t('app')));else tt.textContent=t('t_'+scr);document.title=t('app');
+  loopStop();const m=$('#main');m.textContent='';m.className='';document.documentElement.lang=settings.lang;
+  $('#homeBtn').hidden=scr==='home';$('#homeBtn').setAttribute('aria-label',t('home'));$('#setBtn').setAttribute('aria-label',t('set'));$('#helpBtn').setAttribute('aria-label',t('help'));
+  const tt=$('#ttl');tt.textContent='';
+  if(scr==='home'){const lg=h('img','logo');lg.src='icon-192.png';lg.alt='';tt.append(lg,h('span','apt',t('app')))}
+  else tt.append(h('span','te',TOOL_E[scr]),h('span','tt',t('t_'+scr)));
+  document.title=t('app');
   if(!CAM_SCR.includes(scr))camOff();
-  if(showHelp){const hp=h('div','help');(T[settings.lang].help[scr]||[]).forEach(p=>hp.append(h('p','',p)));hp.onclick=()=>{showHelp=false;render()};m.append(hp)}
   DRAW[scr](m);
 }
-function go(s){if(s!=='home'&&scr==='home')history.pushState({s},'');else if(s!=='home')history.replaceState({s},'');scr=s;showHelp=false;render()}
-function home(){scr='home';showHelp=false;COL.fr=false;COL.snap=null;COL.photo=null;COL.wbMode=false;FIND.fr=false;DZ.fr=false;DZ.snap=null;MAG.fr=false;MAG.snap=null;render()}
-window.addEventListener('popstate',home);
-$('#back').onclick=()=>{if(history.state&&history.state.s)history.back();else home()};
-$('#hlp').onclick=()=>{showHelp=!showHelp;render();$('#main').scrollTop=0};
-$('#cfg').onclick=()=>go('set');
-// Ушли в другое приложение — отпускаем камеру; вернулись — открываем снова (стоп-кадр сохраняется)
-document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else render()});
-window.addEventListener('resize',()=>{if(scr==='color')placeRing()});
-function applyTheme(){document.documentElement.dataset.theme=settings.theme;const c=settings.theme==='light'?'#EEF2F5':'#12181F';document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F';document.body.style.background=c}
+function go(s){
+  tourEnd();
+  if(s!=='home'&&scr==='home')history.pushState({s},'');else if(s!=='home')history.replaceState({s},'');
+  if(s==='test'&&TEST.st==='run'&&scr!=='test')TEST.st='intro';
+  scr=s;render();tourSchedule();
+}
+function home(){scr='home';COL.fr=false;COL.snap=null;COL.photo=null;COL.wbMode=false;FIND.fr=false;DZ.fr=false;DZ.snap=null;MAG.fr=false;MAG.snap=null;render();tourSchedule()}
+// «Назад» телефона: сначала закрывает окно (справка, настройки, советы), потом обучение, потом — на главный экран
+window.addEventListener('popstate',e=>{
+  const mods=[...document.querySelectorAll('.modal')];
+  if(mods.length){mods.forEach(x=>x.remove());render();return}
+  if(tourEnd())return;
+  if(e.state&&e.state.s){if(e.state.s!==scr){scr=e.state.s;render()}return}
+  if(scr!=='home')home();
+});
+$('#homeBtn').onclick=()=>{tourEnd();if(history.state&&history.state.s)history.back();else home()};
+$('#setBtn').onclick=()=>settOpen(SB[scr]?scr:null);
+$('#helpBtn').onclick=helpOpen;
+document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else if(!$('.modal'))render()});
+window.addEventListener('resize',()=>{if(scr==='color')placeRing();if(scr==='sig')sigRing()});
+function applyTheme(){document.documentElement.dataset.theme=settings.theme;document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F'}
 applyTheme();wbMaps();
 const q=new URLSearchParams(location.search).get('open');
-if(q&&DRAW[q]&&q!=='home'){history.replaceState(null,'');go(q)}else render();
+if(q&&DRAW[q]&&q!=='home'){history.replaceState(null,'');go(q)}else{render();if(!LS.get('setup',0))setupOpen();else tourSchedule()}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
