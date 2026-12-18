@@ -23,6 +23,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   ok(await p.isVisible('#tourBox'), 'обучение по шагам предложено'); await p.click('.tyes'); await p.waitForTimeout(300);
   ok(/1 \/ 4/.test(await p.textContent('#tourBox')), 'обучение: шаг 1 из 4'); await p.screenshot({ path: OUT + '/tour.png' });
   await p.click('.tend');
+  await p.evaluate(() => { settings.tourOffer = false; saveSettings() });
   // 2. Названия известных цветов
   const cases = [['#FF0000','red'],['#00A000','green'],['#0000FF','blue'],['#FFFF00','yellow'],['#FFA500','orange'],['#808000','green'],['#7F7F7F','gray'],['#F8F8F8','white'],['#101010','black'],['#8B4513','brown'],['#FFC0CB','pink'],['#800080','purple'],['#40E0D0','teal'],['#87CEEB','lblue'],['#F5F5DC','beige'],['#B22222','red']];
   const res = await p.evaluate(cs => cs.map(([hx]) => { const a = analyse(hex2rgb(hx).map(v => S2L[v])); return [hx, FK[DICT[a.i].f], COLORS[a.i][3]] }), cases);
@@ -35,15 +36,37 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     for (const ty of ['prot', 'deu', 'tri']) for (const st of [0, 1, 2]) { const pt = makePlate(ty, st, 5, 1234 + st); const { B, F } = pt.cols; const LMS = [[17.8824,43.5161,4.11935],[3.45565,27.1554,3.86714],[0.0299566,0.184309,1.46709]], lm = c => LMS.slice(0, 2).map(r => r.reduce((s, v, k) => s + v * c[k], 0)); const blind = ty === 'tri' ? Math.max(...lm(B).map((v, i) => Math.abs(v - lm(F)[i]) / v)) * 100 : de2000(lab(SIM[ty], B), lab(SIM[ty], F)); out.push([ty, st, de2000(lin2lab(...B), lin2lab(...F)).toFixed(1), blind.toFixed(2), pt.dots.length]) } return out });
   pl.forEach(r => ok(+r[2] > 10 && +r[3] < 1.5 && r[4] > 500, 'таблица ' + r[0] + '/' + r[1] + ': ΔE обычное ' + r[2] + ', для дальтоника ' + r[3] + ', кружков ' + r[4]));
   // 4. Прохождение теста: «как дейтеран» (не видит красно-зелёных таблиц) → результат и применение фильтра
-  await p.evaluate(() => go('test')); await p.screenshot({ path: OUT + '/test-intro.png' }); await p.click('#tStart');
+  await p.evaluate(() => go('test')); await p.screenshot({ path: OUT + '/test-intro.png' }); await p.click('#tStartP');
   await p.screenshot({ path: OUT + '/test-plate.png' });
   for (let i = 0; i < 9; i++) { const pt = await p.evaluate(() => { const x = TEST.plates[TEST.i]; return [x.type, x.str, x.d] }); const see = pt[0] === 'ctrl' || pt[0] === 'tri' || (pt[0] === 'prot' && pt[1] === 2); if (see) await p.click('.tkeys button:text-is("' + pt[2] + '")'); else await p.click('.tno') }
   const tr = await p.textContent('.tres'); ok(/дейтеран/.test(tr) && /сильное/.test(tr), 'тест: ' + tr); await p.screenshot({ path: OUT + '/test-res.png' });
   await p.click('text=Применить'); await p.waitForTimeout(400); ok(await p.evaluate(() => scr === 'dalt' && settings.dzType === 'deu' && settings.dzK === 2), 'тест: фильтр «дейтеран, сильно» применён');
+  // 4б. Все цветные таблицы не видны (как при катаракте) → без диагноза, совет — крупные поля
+  await p.evaluate(() => { TEST.st = 'intro'; go('test') }); await p.click('#tStartP');
+  for (let i = 0; i < 9; i++) { const pt = await p.evaluate(() => { const x = TEST.plates[TEST.i]; return [x.type, x.d] }); if (pt[0] === 'ctrl') await p.click('.tkeys button:text-is("' + pt[1] + '")'); else await p.click('.tno') }
+  let tr2 = await p.textContent('.tres'); ok(/ни одной цветной таблицы/.test(tr2) && !/дейтеран-нарушение/.test(tr2) && await p.isVisible('text=Тест крупными полями'), 'таблицы не видны → без диагноза, совет «крупные поля»');
+  await p.screenshot({ path: OUT + '/test-allfail.png' });
+  // 4в. Контроль не пройден → ничего о цветовосприятии
+  await p.evaluate(() => { TEST.st = 'intro'; go('test') }); await p.click('#tStartP'); for (let i = 0; i < 9; i++) await p.click('.tno');
+  tr2 = await p.textContent('.tres'); ok(/Контрольное задание/.test(tr2) && !/норме|нарушение \(/.test(tr2), 'контроль не пройден → без выводов');
+  // 4г. Крупные поля, «катаракта»: отвечает как дейтеран + видит синее/жёлтое → дейтеран; поля одного цвета, кроме одного
+  await p.evaluate(() => { TEST.st = 'intro'; go('test') }); await p.click('#tVis button:nth-child(2)'); await p.screenshot({ path: OUT + '/test-intro-cat.png' });
+  ok(await p.evaluate(() => document.querySelector('.scr .go1').id === 'tStartF'), 'при «катаракте» первым предложены крупные поля');
+  await p.click('#tStartF'); await p.screenshot({ path: OUT + '/test-fields.png' });
+  ok(await p.evaluate(() => { const b = [...document.querySelectorAll('.tf')].map(x => x.style.background); return new Set(b).size === 2 && document.querySelectorAll('.tf').length === 3 }), 'поля: три квадрата, один отличается');
+  for (let i = 0; i < 10; i++) { const pt = await p.evaluate(() => { const x = TEST.plates[TEST.i]; return [x.type, x.str, x.odd] }); const see = pt[0] === 'ctrl' || pt[0] === 'tri' || (pt[0] === 'prot' && pt[1] === 2); if (see) await p.click('.tf >> nth=' + pt[2]); else await p.click('.tno') }
+  tr2 = await p.textContent('.tres'); ok(/Крупные поля/.test(tr2) && /дейтеран/.test(tr2), 'поля: ' + tr2); await p.screenshot({ path: OUT + '/test-fields-res.png' });
+  // 4д. Катаракта + тритан-результат → пояснение про хрусталик
+  await p.evaluate(() => { TEST.st = 'intro'; go('test') }); await p.click('#tStartF');
+  for (let i = 0; i < 10; i++) { const pt = await p.evaluate(() => { const x = TEST.plates[TEST.i]; return [x.type, x.odd] }); if (pt[0] !== 'tri') await p.click('.tf >> nth=' + pt[1]); else await p.click('.tno') }
+  tr2 = await p.textContent('.tres'); ok(/хрусталик/.test(tr2) && /тритан/.test(tr2), 'катаракта + тритан → пояснение про хрусталик');
+  // 4е. Масштабирование двумя пальцами: по умолчанию выключено, в ⚙️ можно включить
+  ok(await p.evaluate(() => /user-scalable=no/.test(document.querySelector('meta[name=viewport]').content) && document.documentElement.classList.contains('nozoom')), 'масштабирование жестом выключено');
+  ok(await p.evaluate(() => { settings.zoom = true; applyZoom(); const on = /user-scalable=yes/.test(document.querySelector('meta[name=viewport]').content) && !document.documentElement.classList.contains('nozoom'); settings.zoom = false; applyZoom(); return on }), 'масштабирование включается настройкой');
   // 5. Настройки и справка — окна, «Назад» закрывает окно
-  await p.click('#setBtn'); ok(await p.isVisible('#sett'), 'настройки открыты (группа экрана)'); await p.screenshot({ path: OUT + '/settings.png' });
+  const scr0 = await p.evaluate(() => scr); await p.click('#setBtn'); ok(await p.isVisible('#sett'), 'настройки открыты (группа экрана)'); await p.screenshot({ path: OUT + '/settings.png' });
   await p.click('#sett .sgh:has-text("Основное")'); await p.screenshot({ path: OUT + '/settings-main.png' });
-  await p.goBack(); await p.waitForTimeout(200); ok(!(await p.isVisible('#sett')) && await p.evaluate(() => scr === 'dalt'), '«Назад» закрыл настройки, остались на экране');
+  await p.goBack(); await p.waitForTimeout(200); ok(!(await p.isVisible('#sett')) && await p.evaluate(s0 => scr === s0, scr0), '«Назад» закрыл настройки, остались на экране');
   await p.click('#helpBtn'); ok(await p.isVisible('#help details[open]'), 'справка экрана открыта'); await p.screenshot({ path: OUT + '/help.png' });
   await p.click('.hall'); await p.screenshot({ path: OUT + '/help-all.png' }); await p.click('#help .x'); await p.waitForTimeout(200);
   ok(!(await p.isVisible('#help')), 'справка закрыта');
