@@ -138,6 +138,27 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       await p.click('#ciPic', { position: { x: 20, y: 20 } }); await p.waitForTimeout(200); ok(await p.evaluate(() => COL.pt[0] < 0.2), 'всё о цвете: касание картинки — другое место');
       await p.goBack(); await p.waitForTimeout(300); ok(!(await p.isVisible('#colInfo')) && await p.evaluate(() => scr === 'color' && COL.fr), '«Назад» закрыл, остался стоп-кадр');
       await p.screenshot({ path: OUT + '/color-after-info.png' }); await p.click('#bFr'); await p.waitForTimeout(500);
+      // Увеличение стоп-кадра: кнопки ＋/−, два пальца, сдвиг; касание выбирает правильное место; интерфейс не масштабируется
+      await p.click('#bFr'); await p.waitForTimeout(400); ok(await p.isVisible('#zIn'), 'стоп-кадр: кнопки увеличения');
+      const ringXY = () => p.evaluate(() => { const r = $('#cR').getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2), Math.round(r.width)] });
+      const r0 = await ringXY(); await p.click('#zIn'); await p.click('#zIn'); const r1 = await ringXY(); const z1 = await p.evaluate(() => COL.z);
+      ok(Math.abs(z1 - 2.56) < 0.01 && Math.abs(r0[0] - r1[0]) < 3 && Math.abs(r0[1] - r1[1]) < 3 && Math.abs(r0[2] - r1[2]) < 3, '＋ увеличивает вокруг кружка, кружок того же размера: ' + z1 + ' ' + r0 + ' → ' + r1);
+      ok(/2\.6×/.test(await p.textContent('#zLvl')), 'показан уровень увеличения');
+      const tapChk = await p.evaluate(() => { const el = $('#cV'), b = el.parentNode.getBoundingClientRect(), [sw, sh] = srcSize(el), x = b.left + 30, y = b.top + 40;
+        const ev = (t, id, X, Y) => el.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: X, clientY: Y, bubbles: true }));
+        ev('pointerdown', 1, x, y); ev('pointerup', 1, x, y);
+        const f0 = Math.max(b.width / sw, b.height / sh), ex = ((30 - COL.tx) / COL.z - (b.width - sw * f0) / 2) / (sw * f0), ey = ((40 - COL.ty) / COL.z - (b.height - sh * f0) / 2) / (sh * f0);
+        const r = $('#cR').getBoundingClientRect(); return [Math.abs(COL.pt[0] - ex) < 0.005 && Math.abs(COL.pt[1] - ey) < 0.005, Math.abs(r.left + r.width / 2 - x) < 2 && Math.abs(r.top + r.height / 2 - y) < 2] });
+      ok(tapChk[0] && tapChk[1], 'касание при увеличении: верное место, кружок под пальцем ' + tapChk);
+      const pin = await p.evaluate(() => { const el = $('#cV'), b = el.parentNode.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+        const ev = (t, id, X, Y) => el.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: X, clientY: Y, bubbles: true }));
+        zSet(1); ev('pointerdown', 1, cx - 30, cy); ev('pointerdown', 2, cx + 30, cy); ev('pointermove', 1, cx - 90, cy); ev('pointermove', 2, cx + 90, cy); ev('pointerup', 1, cx - 90, cy); ev('pointerup', 2, cx + 90, cy);
+        const zp = COL.z, pt = COL.pt.slice(); ev('pointerdown', 3, cx, cy); ev('pointermove', 3, cx + 60, cy); ev('pointerup', 3, cx + 60, cy);
+        return [zp, COL.tx, pt.join() === COL.pt.join(), visualViewport.scale] });
+      ok(Math.abs(pin[0] - 3) < 0.05 && pin[2] && pin[3] === 1, 'два пальца на картинке: ×3; сдвиг пальцем не выбирает место; страница не масштабирована ' + pin);
+      await p.screenshot({ path: OUT + '/color-zoom.png' });
+      await p.click('#zLvl'); ok(await p.evaluate(() => COL.z === 1 && $('#cV').style.transform === ''), 'кнопка «1×» — без увеличения');
+      await p.click('#bFr'); await p.waitForTimeout(800);
       await p.click('#bFr'); await p.waitForTimeout(300); await p.mouse.click(200, 150); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/color-frozen.png' });
     }
     ok(e2.length === 0, 'нет ошибок JS (' + lang + '): ' + e2.join('; ')); await b.close();

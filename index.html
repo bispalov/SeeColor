@@ -70,6 +70,7 @@ main.fix{overflow:hidden;display:flex;flex-direction:column}
 .ring{position:absolute;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #000;transform:translate(-50%,-50%);pointer-events:none}
 .ring::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%)}
 .ring.big::before{display:none}
+.zbar{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}.zb{min-width:52px;min-height:52px;padding:0 6px;font-size:26px;font-weight:800;background:rgba(0,0,0,.72);color:#fff;border:2px solid #fff;border-radius:12px}.zb.zl{font-size:18px;min-width:60px}.zb:disabled{opacity:.4}
 .cwmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;text-align:center;pointer-events:none}
 .cwerr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--no)}
 /* Результат: строки постоянной высоты — длинное название не сдвигает кнопки */
@@ -182,7 +183,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=6;
+const APP_VERSION=7;
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}
@@ -201,7 +202,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  L:['дуже темний','темний','середній','світлий','дуже світлий'],C:['без кольору','приглушений','помірний','насичений','яскравий'],tone:['теплий','холодний','нейтральний'],
  fr:'Стоп-кадр',live:'Камера',say:'Сказати',pin:'Порівняти',unpin:'Не порівн.',save:'Зберегти',photo:'Фото',wb:'Білий',wbOff:'Скинути',torch:'Ліхтарик',tips:'Поради',
  wbHint:'Наведіть кружечок на білий аркуш паперу при цьому ж освітленні й натисніть «✔ Це білий».',wbGo:'✔ Це білий',cancel:'Скасувати',wbDone:'Баланс білого налаштовано',
- tapHint:'Торкніться зображення — назву колір у цьому місці',dark:'Замало світла — увімкніть ліхтарик',
+ tapHint:'Торкніться зображення — назву колір у цьому місці',zHint:'＋ або два пальці на картинці — збільшити',zIn:'Збільшити',zOut:'Зменшити',z1:'Без збільшення',dark:'Замало світла — увімкніть ліхтарик',
  cmpTo:'Порівняно з',same:'Той самий колір',vsim:'Дуже схожі',sim:'Схожі',diff:'Різні кольори',
  dir:{lighter:'світліший',darker:'темніший',redder:'червоніший',greener:'зеленіший',yellower:'жовтіший',bluer:'синіший',vivid:'яскравіший',dull:'блідіший'},
  pinned:'📌 Запам’ятала цей колір — наведіть на інший',saved:'Збережено в «Мої кольори»',
@@ -243,7 +244,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  L:['очень тёмный','тёмный','средний','светлый','очень светлый'],C:['бесцветный','приглушённый','умеренный','насыщенный','яркий'],tone:['тёплый','холодный','нейтральный'],
  fr:'Стоп-кадр',live:'Камера',say:'Сказать',pin:'Сравнить',unpin:'Не сравн.',save:'Сохранить',photo:'Фото',wb:'Белый',wbOff:'Сбросить',torch:'Фонарик',tips:'Советы',
  wbHint:'Наведите кружок на белый лист бумаги при этом же освещении и нажмите «✔ Это белый».',wbGo:'✔ Это белый',cancel:'Отмена',wbDone:'Баланс белого настроен',
- tapHint:'Коснитесь изображения — назову цвет в этом месте',dark:'Мало света — включите фонарик',
+ tapHint:'Коснитесь изображения — назову цвет в этом месте',zHint:'＋ или два пальца на картинке — увеличить',zIn:'Увеличить',zOut:'Уменьшить',z1:'Без увеличения',dark:'Мало света — включите фонарик',
  cmpTo:'По сравнению с',same:'Тот же цвет',vsim:'Очень похожи',sim:'Похожи',diff:'Разные цвета',
  dir:{lighter:'светлее',darker:'темнее',redder:'краснее',greener:'зеленее',yellower:'желтее',bluer:'синее',vivid:'ярче',dull:'бледнее'},
  pinned:'📌 Запомнила этот цвет — наведите на другой',saved:'Сохранено в «Мои цвета»',
@@ -285,7 +286,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  L:['very dark','dark','medium','light','very light'],C:['no colour','muted','moderate','saturated','vivid'],tone:['warm','cool','neutral'],
  fr:'Freeze',live:'Camera',say:'Speak',pin:'Compare',unpin:'Stop comp.',save:'Save',photo:'Photo',wb:'White',wbOff:'Reset',torch:'Torch',tips:'Tips',
  wbHint:'Point the circle at a sheet of white paper in the same light and press “✔ This is white”.',wbGo:'✔ This is white',cancel:'Cancel',wbDone:'White balance set',
- tapHint:'Touch the picture — I will name the colour there',dark:'Too dark — turn on the torch',
+ tapHint:'Touch the picture — I will name the colour there',zHint:'＋ or two fingers on the picture — zoom in',zIn:'Zoom in',zOut:'Zoom out',z1:'No zoom',dark:'Too dark — turn on the torch',
  cmpTo:'Compared with',same:'Same colour',vsim:'Very similar',sim:'Similar',diff:'Different colours',
  dir:{lighter:'lighter',darker:'darker',redder:'redder',greener:'greener',yellower:'yellower',bluer:'bluer',vivid:'more vivid',dull:'duller'},
  pinned:'📌 Colour remembered — now point at another one',saved:'Saved to “My colours”',
@@ -415,13 +416,18 @@ function sample(src,nx,ny,frac){
   const d=SX.getImageData(0,0,n,n).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=S2L[d[i]];g+=S2L[d[i+1]];b+=S2L[d[i+2]]}const N=n*n;
   return[r/N,g/N,b/N];
 }
-const COL={fr:false,snap:null,photo:null,pt:[.5,.5],ema:null,cur:null,shown:-1,cand:-1,candN:0,pin:null,wbMode:false,spoke:0,spokeI:-1};
+const COL={z:1,tx:0,ty:0,fr:false,snap:null,photo:null,pt:[.5,.5],ema:null,cur:null,shown:-1,cand:-1,candN:0,pin:null,wbMode:false,spoke:0,spokeI:-1};
 function drawColor(m){
   m.classList.add('fix');
   const scrEl=h('div','fixscr'),w=h('div','cw'),side=h('div','side');let el;
-  if(COL.fr&&(COL.photo||COL.snap)){el=COL.photo||COL.snap;el.className='cv'+(COL.photo?' contain':'');el.id='cV';el.onclick=colTap}
-  else{COL.fr=false;COL.snap=null;COL.photo=null;COL.pt=[.5,.5];el=camVideo('cv','cV')}
+  const still=COL.fr&&(COL.photo||COL.snap);
+  if(still){el=COL.photo||COL.snap;el.className='cv'+(COL.photo?' contain':'');el.id='cV';el.onclick=null;zTouch(el)}
+  else{COL.fr=false;COL.snap=null;COL.photo=null;COL.pt=[.5,.5];COL.z=1;COL.tx=COL.ty=0;el=camVideo('cv','cV')}
   w.append(el);
+  if(still){const zb=h('div','zbar');zb.id='zBar';
+    const zm=h('button','zb','−',()=>zStep(1/1.6)),zl=h('button','zb zl','1×',()=>zSet(1)),zp=h('button','zb','＋',()=>zStep(1.6));
+    zm.id='zOut';zl.id='zLvl';zp.id='zIn';zm.setAttribute('aria-label',t('zOut'));zp.setAttribute('aria-label',t('zIn'));zl.setAttribute('aria-label',t('z1'));
+    zb.append(zm,zl,zp);w.append(zb);requestAnimationFrame(zApply)}
   if(!(el.tagName==='VIDEO'&&camErr(w))){const ring=h('div','ring');ring.id='cR';w.append(ring)}
   const msg=h('div','cwmsg');msg.id='cMsg';msg.hidden=true;w.append(msg);
   // Результат: все строки постоянной высоты
@@ -448,7 +454,7 @@ function drawColor(m){
   }
   scrEl.append(w,side);m.append(scrEl);
   requestAnimationFrame(placeRing);
-  if(COL.fr){if(COL.cur)showRes(COL.cur);msgShow(t('tapHint'))}
+  if(COL.fr){if(COL.cur)showRes(COL.cur);msgShow(t('tapHint')+'. '+t('zHint'))}
   else loopStart(colTick,110);
 }
 function tipsOpen(){
@@ -458,8 +464,36 @@ function tipsOpen(){
 }
 function placeRing(){
   const el=$('#cV'),r=$('#cR');if(!el||!r)return;const[sw,sh]=srcSize(el);if(!sw){r.hidden=true;return}r.hidden=false;
-  const f=fitMap(el,sw,sh),d=Math.max(28,SPOT[settings.spot]*Math.min(sw,sh)*f.s);
-  r.style.width=r.style.height=d+'px';r.style.left=(f.ox+COL.pt[0]*sw*f.s)+'px';r.style.top=(f.oy+COL.pt[1]*sh*f.s)+'px';
+  const f=fitMap(el,sw,sh),z=el.tagName==='VIDEO'?1:COL.z,d=Math.max(28,SPOT[settings.spot]*Math.min(sw,sh)*f.s/z),wr=el.parentNode.getBoundingClientRect();
+  r.style.width=r.style.height=d+'px';r.style.left=(f.r.left-wr.left+f.ox+COL.pt[0]*sw*f.s)+'px';r.style.top=(f.r.top-wr.top+f.oy+COL.pt[1]*sh*f.s)+'px';
+}
+/* Увеличение стоп-кадра и фото — только внутри картинки: кнопки − 1× ＋ и два пальца на самой картинке.
+   Сам интерфейс не масштабируется (жесты страницы по-прежнему выключены). Перетаскивание одним пальцем — сдвиг, касание — выбор места.
+   При увеличении кружок на экране того же размера, а область замера в кадре — во столько же раз меньше: можно прицелиться точнее. */
+function zApply(){
+  const el=$('#cV');if(!el||el.tagName==='VIDEO')return;const w=el.parentNode,W=w.clientWidth,H=w.clientHeight;
+  COL.z=Math.max(1,Math.min(8,COL.z));COL.tx=Math.min(0,Math.max(W-W*COL.z,COL.tx));COL.ty=Math.min(0,Math.max(H-H*COL.z,COL.ty));
+  el.style.transformOrigin='0 0';el.style.transform=COL.z>1.001?'translate('+COL.tx+'px,'+COL.ty+'px) scale('+COL.z+')':'';
+  const zl=$('#zLvl');if(zl)zl.textContent=(Math.round(COL.z*10)/10)+'×';const zo=$('#zOut'),zi=$('#zIn');if(zo)zo.disabled=COL.z<=1.001;if(zi)zi.disabled=COL.z>=7.99;
+  placeRing();
+}
+function zSet(z,px,py){
+  const el=$('#cV');if(!el||el.tagName==='VIDEO')return;const w=el.parentNode;if(px==null){px=w.clientWidth/2;py=w.clientHeight/2}
+  const cx=(px-COL.tx)/COL.z,cy=(py-COL.ty)/COL.z;z=Math.max(1,Math.min(8,z));COL.tx=px-cx*z;COL.ty=py-cy*z;COL.z=z;zApply();
+}
+// Кнопки увеличивают вокруг кружка — место, куда вы целились, остаётся на месте
+function zStep(k){const r=$('#cR');let px,py;if(r&&!r.hidden){px=parseFloat(r.style.left);py=parseFloat(r.style.top)}zSet(COL.z*k,px,py)}
+function zTouch(el){
+  el.style.touchAction='none';const P=new Map();let g=null;
+  const pos=e=>{const b=el.parentNode.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  const start=()=>{const a=[...P.values()];if(a.length>=2){const m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];g={pinch:true,d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,z:COL.z,c:[(m[0]-COL.tx)/COL.z,(m[1]-COL.ty)/COL.z],moved:true}}
+    else if(a.length===1)g={pinch:g&&g.pinch,p0:a[0],t0:[COL.tx,COL.ty],moved:g&&g.pinch}};
+  el.onpointerdown=e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,pos(e));start()};
+  el.onpointermove=e=>{if(!P.has(e.pointerId)||!g)return;P.set(e.pointerId,pos(e));const a=[...P.values()];
+    if(a.length>=2&&g.c){const m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],z=Math.max(1,Math.min(8,g.z*Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/g.d));COL.z=z;COL.tx=m[0]-g.c[0]*z;COL.ty=m[1]-g.c[1]*z;zApply()}
+    else if(a.length===1&&g.p0){const dx=a[0][0]-g.p0[0],dy=a[0][1]-g.p0[1];if(!g.moved&&Math.hypot(dx,dy)>10)g.moved=true;if(g.moved&&COL.z>1){COL.tx=g.t0[0]+dx;COL.ty=g.t0[1]+dy;zApply()}}};
+  const end=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);const tap=g&&!g.moved&&P.size===0&&e.type==='pointerup';if(P.size)start();else{if(tap)colTap({currentTarget:el,clientX:e.clientX,clientY:e.clientY});g=null}};
+  el.onpointerup=end;el.onpointercancel=end;
 }
 function msgShow(s){const m=$('#cMsg');if(!m)return;m.hidden=!s;m.textContent=s||''}
 function colTick(){
@@ -503,7 +537,7 @@ function colInfoDraw(d){
   if(src&&src.width){
     const W=src.width,H=src.height,k=Math.min(1,900/Math.max(W,H)),cv=h('canvas','ciPic');cv.id='ciPic';cv.width=Math.round(W*k);cv.height=Math.round(H*k);
     const g=cv.getContext('2d');g.drawImage(src,0,0,cv.width,cv.height);
-    const x=COL.pt[0]*cv.width,y=COL.pt[1]*cv.height,rr=Math.max(10,SPOT[settings.spot]*Math.min(cv.width,cv.height)/2+4);
+    const x=COL.pt[0]*cv.width,y=COL.pt[1]*cv.height,rr=Math.max(10,SPOT[settings.spot]/COL.z*Math.min(cv.width,cv.height)/2+4);
     g.lineWidth=Math.max(3,cv.width/150);[['#000',rr+g.lineWidth],['#fff',rr]].forEach(([c,R])=>{g.strokeStyle=c;g.beginPath();g.arc(x,y,R,0,7);g.stroke()});
     g.strokeStyle='#fff';[[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(x+dx*rr*1.4,y+dy*rr*1.4);g.lineTo(x+dx*rr*2.4,y+dy*rr*2.4);g.stroke()});
     cv.onclick=e=>{const b=cv.getBoundingClientRect(),nx=(e.clientX-b.left)/b.width,ny=(e.clientY-b.top)/b.height;const raw=sample(src,nx,ny);if(!raw)return;COL.pt=[nx,ny];COL.cur=analyse(wbApply(raw));COL.shown=COL.cur.i;if(settings.auto)speakColor(COL.cur);placeRing();showRes(COL.cur);msgShow('')};
@@ -529,19 +563,19 @@ function cmpText(pin,a){
 }
 function colFreeze(){
   if(COL.fr){COL.fr=false;COL.snap=null;COL.photo=null;COL.ema=null;render();return}
-  const v=$('#cV'),c=snapVideo(v);if(!c)return;COL.snap=c;COL.photo=null;COL.fr=true;COL.pt=[.5,.5];
+  const v=$('#cV'),c=snapVideo(v);if(!c)return;COL.snap=c;COL.photo=null;COL.fr=true;COL.pt=[.5,.5];COL.z=1;COL.tx=COL.ty=0;
   if(COL.cur&&settings.auto)speakColor(COL.cur);
   loopStop();camOff();render();
 }
 function colTap(e){
   const el=e.currentTarget,[sw,sh]=srcSize(el),f=fitMap(el,sw,sh);
   const nx=(e.clientX-f.r.left-f.ox)/(sw*f.s),ny=(e.clientY-f.r.top-f.oy)/(sh*f.s);if(nx<0||ny<0||nx>1||ny>1)return;
-  COL.pt=[nx,ny];const raw=sample(el,nx,ny);if(!raw)return;COL.cur=analyse(wbApply(raw));COL.shown=COL.cur.i;placeRing();showRes(COL.cur);msgShow('');
+  COL.pt=[nx,ny];const raw=sample(el,nx,ny,SPOT[settings.spot]/COL.z);if(!raw)return;COL.cur=analyse(wbApply(raw));COL.shown=COL.cur.i;placeRing();showRes(COL.cur);msgShow('');
   if(settings.auto)speakColor(COL.cur);
 }
 async function loadPhoto(file){
   try{const img=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    COL.photo=c;COL.snap=null;COL.fr=true;COL.pt=[.5,.5];const raw=sample(c,.5,.5);COL.cur=analyse(wbApply(raw));loopStop();camOff();render()}catch(_){toast('⚠️')}
+    COL.photo=c;COL.snap=null;COL.fr=true;COL.pt=[.5,.5];COL.z=1;COL.tx=COL.ty=0;const raw=sample(c,.5,.5);COL.cur=analyse(wbApply(raw));loopStop();camOff();render()}catch(_){toast('⚠️')}
 }
 function wbTake(){
   const el=$('#cV');const raw=el&&sample(el,COL.pt[0],COL.pt[1]);if(!raw)return;const m=(raw[0]+raw[1]+raw[2])/3;
@@ -1110,7 +1144,7 @@ $('#homeBtn').onclick=()=>{tourEnd();if(history.state&&history.state.s)history.b
 $('#setBtn').onclick=()=>settOpen(SB[scr]?scr:null);
 $('#helpBtn').onclick=helpOpen;
 document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else if(!$('.modal'))render()});
-window.addEventListener('resize',()=>{if(scr==='color')placeRing();if(scr==='sig')sigRing();if(scr==='home'&&!TE.on&&settings.size==='fit'){const b=$('#tFit');if(b)fitLayout(b,tileShown())}});
+window.addEventListener('resize',()=>{if(scr==='color'){zApply();placeRing()}if(scr==='sig')sigRing();if(scr==='home'&&!TE.on&&settings.size==='fit'){const b=$('#tFit');if(b)fitLayout(b,tileShown())}});
 function applyTheme(){document.documentElement.dataset.theme=settings.theme;document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F'}
 // Масштаб жестом двумя пальцами: по умолчанию запрещён, чтобы случайно не «разъехался» интерфейс.
 // Android Chrome — meta viewport и touch-action; iPhone (Safari игнорирует user-scalable) — отмена gesturestart; компьютер — Ctrl+колесо.
