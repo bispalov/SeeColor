@@ -103,6 +103,14 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   await p.click('#setBtn'); ok(await p.isVisible('#setSize'), 'настройки: на главном экране ⚙️ открывает группу «Главный экран»');
   await p.selectOption('#setSize', 'fit'); await p.click('#sett .x'); await p.waitForTimeout(300);
   ok(await p.isVisible('#tFit'), 'настройки: размер «На весь экран» применён'); await p.evaluate(() => { settings.size = 'm'; saveSettings(); render() });
+  // 5б. Запуск там, где закончили (по умолчанию включено); «Назад» — на главный; выключено — главный
+  await p.evaluate(() => go('mag')); await p.reload(); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => scr) === 'mag', 'запуск: открылся экран, где закончили (Лупа)');
+  await p.goBack(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home', 'запуск: «Назад» ведёт на главный');
+  await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home', 'запуск: вышли с главного — открылся главный');
+  await p.evaluate(() => go('hist')); await p.evaluate(() => settOpen('main')); await p.uncheck('#setResume'); await p.click('#sett .x');
+  await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home' && await p.evaluate(() => settings.resume === false), 'запуск: настройка выключена — главный экран');
+  await p.evaluate(() => { settings.resume = true; saveSettings() });
   ok(errs.length === 0, 'нет ошибок JS: ' + errs.join('; ')); await b.close();
   // 6. Камера с известным цветом; кнопки не двигаются при смене цвета (короткое и длинное название)
   for (const [hx, lang, expFam] of [['#6B8E23', 'ru', 'green'], ['#C04000', 'uk', 'brown'], ['#1E90FF', 'en', 'lblue']]) {
