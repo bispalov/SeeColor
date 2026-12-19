@@ -151,7 +151,7 @@ table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;bor
 select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:19px}
 input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--acc)}
 .alink{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
-details.hi2{border:2px solid var(--line);border-radius:14px;margin:8px 0}
+details.hi2{border:2px solid var(--line);border-radius:14px;margin:8px 0}details.hi2 a{color:var(--hit);text-decoration:underline;overflow-wrap:anywhere}
 details.hi2>summary{min-height:52px;padding:12px;list-style:none;cursor:pointer;font-size:19px}
 details.hi2>summary::-webkit-details-marker{display:none}
 details.hi2>summary::before{content:"▶ "}details.hi2[open]>summary::before{content:"▼ "}
@@ -184,7 +184,8 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=8;
+const APP_VERSION=9;
+const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}
@@ -227,7 +228,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  s_auto:'Казати колір уголос при стоп-кадрі',s_change:'Казати колір уголос при кожній зміні',s_spot:'Розмір області виміру',spotN:['мала','середня','велика'],s_wb:'Баланс білого',wbReset:'Скинути баланс білого',wbSet:'налаштовано',wbNone:'не налаштовано',
  s_fm:'Як підсвічувати',s_dzT:'Які кольори важче розрізнити',s_dzM:'Режим',s_dzK:'Сила фільтра',s_sgMode:'Режим',s_sgSpeak:'Казати колір уголос',s_sgVib:'Вібрація своїм ритмом',
  s_testNone:'Тест ще не пройдено',s_testGo:'🧪 Пройти тест',s_hist:'Збережених кольорів',s_reset:'↺ Скинути всі налаштування',resetQ:'Скинути всі налаштування? Збережені кольори лишаться.',
- about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Кадри й фото нікуди не надсилаються — усе рахується на телефоні.',aboutSee:'👂 «Бачу і кажу» — для тих, хто погано чує або не може говорити',
+ about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Кадри й фото нікуди не надсилаються — усе рахується на телефоні.',ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Вихідний код і інструкції',ab_lic:'Ліцензія MIT. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора.',aboutSee:'👂 «Бачу і кажу» — для тих, хто погано чує або не може говорити',
  hlp_t:'❓ Довідка',hlp_all:'📖 Уся довідка',hlp_exp:'Розгорнути все',hlp_col:'Згорнути все',hlp_toc:'Натисніть на пункт, щоб прочитати.',hlp_na:'Довідка недоступна.',tr_help:'🎓 Показати по кроках',
  tr_offer:'Показати по кроках, що тут є?',tr_yes:'Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
  su_step:'Крок {i} з 2',su_lang:'Мова',su_q:'Які кольори вам важче розрізняти?',su:{rg:'🔴🟢 Червоний і зелений',by:'🔵🟡 Синій і жовтий',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустити'},su_back:'◀ Назад',su_note:'Усе можна змінити пізніше в ⚙️.',
@@ -269,7 +270,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  s_auto:'Называть цвет вслух при стоп-кадре',s_change:'Называть цвет вслух при каждой смене',s_spot:'Размер области замера',spotN:['малая','средняя','большая'],s_wb:'Баланс белого',wbReset:'Сбросить баланс белого',wbSet:'настроен',wbNone:'не настроен',
  s_fm:'Как подсвечивать',s_dzT:'Какие цвета труднее различать',s_dzM:'Режим',s_dzK:'Сила фильтра',s_sgMode:'Режим',s_sgSpeak:'Называть цвет вслух',s_sgVib:'Вибрация своим ритмом',
  s_testNone:'Тест ещё не пройден',s_testGo:'🧪 Пройти тест',s_hist:'Сохранённых цветов',s_reset:'↺ Сбросить все настройки',resetQ:'Сбросить все настройки? Сохранённые цвета останутся.',
- about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Кадры и фото никуда не отправляются — всё считается на телефоне.',aboutSee:'👂 «Вижу и говорю» — для тех, кто плохо слышит или не может говорить',
+ about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Кадры и фото никуда не отправляются — всё считается на телефоне.',ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Исходный код и инструкции',ab_lic:'Лицензия MIT. Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.',aboutSee:'👂 «Вижу и говорю» — для тех, кто плохо слышит или не может говорить',
  hlp_t:'❓ Справка',hlp_all:'📖 Вся справка',hlp_exp:'Развернуть всё',hlp_col:'Свернуть всё',hlp_toc:'Нажмите на пункт, чтобы прочитать.',hlp_na:'Справка недоступна.',tr_help:'🎓 Показать по шагам',
  tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
  su_step:'Шаг {i} из 2',su_lang:'Язык',su_q:'Какие цвета вам труднее различать?',su:{rg:'🔴🟢 Красный и зелёный',by:'🔵🟡 Синий и жёлтый',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустить'},su_back:'◀ Назад',su_note:'Всё можно изменить позже в ⚙️.',
@@ -311,7 +312,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  s_auto:'Speak the colour on freeze',s_change:'Speak the colour on every change',s_spot:'Measuring area size',spotN:['small','medium','large'],s_wb:'White balance',wbReset:'Reset white balance',wbSet:'set',wbNone:'not set',
  s_fm:'How to highlight',s_dzT:'Colours that are hard for you',s_dzM:'Mode',s_dzK:'Filter strength',s_sgMode:'Mode',s_sgSpeak:'Speak the colour',s_sgVib:'Vibrate in its own rhythm',
  s_testNone:'Test not taken yet',s_testGo:'🧪 Take the test',s_hist:'Saved colours',s_reset:'↺ Reset all settings',resetQ:'Reset all settings? Saved colours stay.',
- about:'Free, no ads, no sign-up. Works offline. Frames and photos are never sent anywhere — everything is computed on the phone.',aboutSee:'👂 “See & Say” — for people who are hard of hearing or cannot speak',
+ about:'Free, no ads, no sign-up. Works offline. Frames and photos are never sent anywhere — everything is computed on the phone.',ab_author:'👤 Author: @{a} on GitHub',ab_src:'📄 Source code and instructions',ab_lic:'MIT licence. The code was written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.',aboutSee:'👂 “See & Say” — for people who are hard of hearing or cannot speak',
  hlp_t:'❓ Help',hlp_all:'📖 All help',hlp_exp:'Expand all',hlp_col:'Collapse all',hlp_toc:'Tap an item to read it.',hlp_na:'Help is not available.',tr_help:'🎓 Show step by step',
  tr_offer:'Show step by step what is here?',tr_yes:'Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
  su_step:'Step {i} of 2',su_lang:'Language',su_q:'Which colours are hard for you?',su:{rg:'🔴🟢 Red and green',by:'🔵🟡 Blue and yellow',test:'🧪 Not sure — take the test',skip:'👀 Skip'},su_back:'◀ Back',su_note:'You can change everything later in ⚙️.',
@@ -910,7 +911,7 @@ function settSum(g){
   if(g==='sig')return TT.sgMode[s.sgMode]+' · 🔊 '+yn(s.sgSpeak)+' · 📳 '+yn(s.sgVib);
   if(g==='test')return s.test?new Date(s.test.ts).toLocaleDateString(VOICE[s.lang]):TT.s_testNone;
   if(g==='data')return TT.s_hist+': '+LS.get('hist',[]).length;
-  if(g==='about')return TT.app+' · v'+APP_VERSION;
+  if(g==='about')return TT.app+' · v'+APP_VERSION+' · @'+APP_AUTHOR_GH;
   return '';
 }
 function settOpen(g){if(g)settG=g;modalOpen('sett');settDraw()}
@@ -985,12 +986,18 @@ const SB={
   },
   about(b){
     const TT=T[settings.lang];b.append(h('p','fn',TT.app+' · v'+APP_VERSION+'. '+TT.about));
-    const a=h('a','alink',TT.aboutSee);a.href='https://bispalov.github.io/SeeSay/';a.target='_blank';a.rel='noopener';b.append(a);
+    const lk=(cls,txt,url)=>{const a=h('a',cls,txt);a.href=url;a.target='_blank';a.rel='noopener';b.append(a);return a};
+    lk('alink',TT.ab_author.replace('{a}',APP_AUTHOR_GH),'https://github.com/'+APP_AUTHOR_GH).id='abAuthor';
+    lk('alink',TT.ab_src,'https://github.com/'+APP_AUTHOR_GH+'/SeeColor').id='abSrc';
+    b.append(h('p','fn',TT.ab_lic));
+    lk('alink',TT.aboutSee,'https://'+APP_AUTHOR_GH+'.github.io/SeeSay/');
   }
 };
 
 /* ======================= ❓ Справка: по экрану и вся (как в «Бачу і кажу») ======================= */
 const helpOk=()=>typeof HELP!=='undefined'&&typeof HELP_CTX!=='undefined';
+// Абзац справки: адреса https://… становятся ссылками
+function linkP(s){const p=h('p');s.split(/(https:\/\/[^\s,;)]+)/).forEach((x,i)=>{if(i%2){const a=h('a',null,x.replace(/^https:\/\//,'').replace(/\.$/,''));a.href=x.replace(/\.$/,'');a.target='_blank';a.rel='noopener';p.append(a);if(/\.$/.test(x))p.append('.')}else if(x)p.append(x)});return p}
 function helpOpen(){drawHelp(helpOk()&&HELP_CTX[scr]?scr:null)}
 function drawHelp(ctx){
   const d=modalOpen('help');d.textContent='';
@@ -999,7 +1006,7 @@ function drawHelp(ctx){
   const ts=TOUR_S[scr]?scr:null;if(ts)d.append(h('button','htour',t('tr_help')+': '+(ts==='home'?t('app'):t('t_'+ts)),()=>{modalBack();setTimeout(()=>tourStart(ts),200)}));
   const L=HELP[settings.lang],keys=ctx?HELP_CTX[ctx]:HELP_KEYS;
   if(!ctx){d.append(h('p','note',t('hlp_toc')));const ex=h('button','hexp',t('hlp_exp'),()=>{const all=[...d.querySelectorAll('details.hi2')];const op=!all.every(x=>x.open);all.forEach(x=>x.open=op);ex.textContent=op?t('hlp_col'):t('hlp_exp')});d.append(ex)}
-  keys.forEach(k=>{const it=L[HELP_KEYS.indexOf(k)];if(!it)return;const det=h('details','hi2');if(ctx)det.open=true;det.append(h('summary',null,it[0]));it.slice(1).forEach(p=>det.append(h('p',null,p)));d.append(det)});
+  keys.forEach(k=>{const it=L[HELP_KEYS.indexOf(k)];if(!it)return;const det=h('details','hi2');if(ctx)det.open=true;det.append(h('summary',null,it[0]));it.slice(1).forEach(p=>det.append(linkP(p)));d.append(det)});
   if(ctx)d.append(h('button','hall',t('hlp_all'),()=>drawHelp(null)));
 }
 

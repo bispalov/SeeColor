@@ -111,6 +111,14 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   await p.evaluate(() => go('hist')); await p.evaluate(() => settOpen('main')); await p.uncheck('#setResume'); await p.click('#sett .x');
   await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home' && await p.evaluate(() => settings.resume === false), 'запуск: настройка выключена — главный экран');
   await p.evaluate(() => { settings.resume = true; saveSettings() });
+  // Автор: ⚙️ → «О приложении» и справка
+  await p.evaluate(() => settOpen('about')); await p.waitForTimeout(200);
+  const au = await p.evaluate(() => [$('#abAuthor') && $('#abAuthor').href, $('#abSrc') && $('#abSrc').href, $('#abAuthor') && $('#abAuthor').textContent]);
+  ok(au[0] === 'https://github.com/bispalov' && au[1] === 'https://github.com/bispalov/SeeColor' && /@bispalov/.test(au[2]), 'о приложении: автор и исходный код ' + au.join(' '));
+  await p.screenshot({ path: OUT + '/about.png' }); await p.goBack(); await p.waitForTimeout(200);
+  await p.evaluate(() => drawHelp(null)); const hl = await p.$$eval('#help details.hi2:first-of-type a', x => x.map(a => a.href));
+  ok(hl.includes('https://github.com/bispalov') && hl.includes('https://github.com/bispalov/SeeColor'), 'справка: ссылки на автора и код ' + hl.join(' '));
+  await p.$eval('#help details.hi2', d => d.open = true); await p.screenshot({ path: OUT + '/help-about.png' }); await p.goBack(); await p.waitForTimeout(200);
   ok(errs.length === 0, 'нет ошибок JS: ' + errs.join('; ')); await b.close();
   // 6. Камера с известным цветом; кнопки не двигаются при смене цвета (короткое и длинное название)
   for (const [hx, lang, expFam] of [['#6B8E23', 'ru', 'green'], ['#C04000', 'uk', 'brown'], ['#1E90FF', 'en', 'lblue']]) {

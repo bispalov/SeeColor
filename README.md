@@ -4,7 +4,7 @@
 
 Набір інструментів для людей з порушенням кольоросприйняття (дальтонізм) і слабким зором. Безкоштовно, без реклами й реєстрації, працює без інтернету; кадри й фото нікуди не надсилаються. Родич застосунку [«Бачу і кажу»](https://bispalov.github.io/SeeSay/).
 
-## Що вміє (версія 8)
+## Що вміє (версія 9)
 - **🎯 Який це колір?** Наведіть кружечок камери на предмет: великими літерами — **основний колір** (червоний, зелений, коричневий…), під ним — **точна назва відтінку** (179 відтінків) українською, російською й англійською, світлота, насиченість, тон (теплий / холодний), HEX і RGB, схожі відтінки. Назва не «мерехтить»: змінюється, коли новий колір утримується кілька замірів.
   - Кнопки внизу **закріплені**: довга чи коротка назва не зсуває їх. **⏸ Стоп-кадр** (потім торкніться будь-якого місця кадру), **🔊 Сказати**, **📌 Порівняти** («Той самий колір / Дуже схожі / Різні — темніший, червоніший…»), **⭐ Зберегти**, **🖼 Фото** з галереї, **⚪ Білий** (баланс білого за аркушем паперу), **🔦 Ліхтарик**, **💡 Поради** — як визначити колір точніше.
   - У ⚙️: казати колір уголос при стоп-кадрі або при кожній зміні, розмір області виміру.
@@ -43,3 +43,6 @@
 
 ## English
 Tools for colour-blind and low-vision users: **🎯 What colour is it?** (basic colour in large type, exact shade name in Ukrainian, Russian and English, lightness, saturation, tone, two-colour comparison, white balance, gallery photos, fixed buttons and 💡 tips), **🎨 Find a colour**, **👓 Tell colours apart**, **🚦 Signals** (traffic lights and lamps), **🧪 Colour vision test**, **🔍 Magnifier**, **📒 My colours**; settings, help and a step-by-step tour as in “See & Say”. Free, offline, frames never leave the phone.
+
+## Автор / Author
+👤 [@bispalov](https://github.com/bispalov) · Ліцензія MIT / MIT licence. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора. / The code was written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.
