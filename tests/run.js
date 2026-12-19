@@ -161,6 +161,17 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       await p.click('#bFr'); await p.waitForTimeout(800);
       await p.click('#bFr'); await p.waitForTimeout(300); await p.mouse.click(200, 150); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/color-frozen.png' });
     }
+    if (lang === 'ru') { // Лупа: стоп-кадр → «Какой здесь цвет?» → тот же кадр, то же увеличение; «Назад» — в Лупу на стоп-кадр
+      await p.evaluate(() => { settings.magZ = 3; settings.magC = 2; saveSettings(); go('mag') }); await p.waitForTimeout(1500);
+      ok(!(await p.isVisible('#magCol')), 'лупа: без стоп-кадра кнопки цвета нет');
+      await p.click('.magbox .seg button:nth-child(2)'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/mag-frozen.png' });
+      await p.click('#magCol'); await p.waitForTimeout(500);
+      const mc = await p.evaluate(() => [scr, COL.fr, !!COL.snap, Math.round(COL.z * 10) / 10, COL.cur && FK[DICT[COL.cur.i].f]]);
+      ok(mc[0] === 'color' && mc[1] && mc[2] && mc[3] === (await p.evaluate(() => Math.max(1, settings.magZ / MAG.zf))) && mc[4] === 'green', 'лупа → «Какой это цвет?»: стоп-кадр, увеличение, цвет настоящий ' + mc);
+      await p.screenshot({ path: OUT + '/mag-to-color.png' });
+      await p.goBack(); await p.waitForTimeout(400); ok(await p.evaluate(() => scr === 'mag' && MAG.fr && !!MAG.snap) && await p.isVisible('#magCol'), '«Назад» — снова Лупа на стоп-кадре');
+      await p.evaluate(() => { settings.magZ = 2; settings.magC = 0; saveSettings() });
+    }
     ok(e2.length === 0, 'нет ошибок JS (' + lang + '): ' + e2.join('; ')); await b.close();
   }
   // 7. Сигналы: красный и зелёный свет на тёмном фоне (y4m однотонный — яркий цвет на весь кадр)
