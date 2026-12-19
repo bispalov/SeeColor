@@ -82,7 +82,13 @@ main.fix{overflow:hidden;display:flex;flex-direction:column}
 .rn{font-size:clamp(19px,5.6vw,26px);font-weight:700;line-height:1.2;height:1.2em}.rn .acc{font-size:14px;color:var(--mute);font-weight:600;margin-left:6px}
 .ro{font-size:15px;font-weight:500;color:var(--mute);line-height:1.3;height:1.3em}
 .l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35;height:2.7em}
-.rc{font-size:15px;font-weight:600}.rc b{color:var(--hit);font-weight:700}
+.rc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rc3>div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:2px 6px;min-width:0;text-align:center}
+.rc3 .k{display:block;font-size:13px;font-weight:600;color:var(--mute);line-height:1.3;height:1.3em}.rc3 b{display:block;font-size:clamp(14px,4.2vw,17px);font-weight:700;color:var(--hit);line-height:1.3;height:1.3em}
+.rinfo{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;min-height:0;width:100%}.rinfo .ri{font-size:26px;flex:none}.rinfo .rx{flex:1;min-width:0}.rinfo .rx b{color:var(--ink)}
+.res.tap{cursor:pointer}
+.ciPic{display:block;max-width:100%;max-height:38vh;margin:4px auto 0;border-radius:12px;cursor:crosshair}
+table.ci{width:100%;border-collapse:collapse;margin:10px 0;font-size:17px}table.ci th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px 6px 0;vertical-align:top;width:38%;font-size:15px}table.ci td{padding:6px 0;font-weight:700;border-bottom:1px solid var(--line)}table.ci th{border-bottom:1px solid var(--line)}
+table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;border:2px solid var(--ink);vertical-align:-3px;margin-right:6px}
 .rx{font-size:14px;font-weight:500;color:var(--mute);user-select:text}
 .rx.cmp{color:var(--ink);font-size:15px;font-weight:600}.rx .ps{display:inline-block;width:1em;height:1em;border-radius:4px;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
 .bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -176,7 +182,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=5;
+const APP_VERSION=6;
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}
@@ -191,7 +197,7 @@ function saveSettings(){LS.set('set',settings)}
 const T={
 uk:{app:'Бачу колір',home:'Головна',set:'Налаштування',help:'Довідка',close:'✕ Закрити',on:'увімк.',off:'вимк.',
  t_color:'Який це колір?',d_color:'Назва кольору камерою',t_find:'Знайти колір',d_find:'Підсвітити один колір',t_dalt:'Розрізнити кольори',d_dalt:'Фільтр для дальтоніків',t_sig:'Сигнали',d_sig:'Світлофор і лампочки',t_test:'Тест',d_test:'Перевірити кольоросприйняття',t_mag:'Лупа',d_mag:'Збільшити дрібний текст',t_hist:'Мої кольори',d_hist:'Збережені й порівняння',
- basic:'Основний колір',exact:'точно',approx:'приблизно',near:'найближчий',k_light:'Світлота',k_sat:'Насиченість',k_tone:'Тон',k_sim:'Схожі',
+ basic:'Основний колір',exact:'точно',approx:'приблизно',near:'найближчий',k_light:'Світлота',k_sat:'Насиченість',k_tone:'Тон',k_sim:'Схожі',info:'Усе про колір',infoT:'Усе про колір',infoTap:'Тут видно, де взято колір. Торкніться картинки — дізнаєтеся колір іншого місця.',
  L:['дуже темний','темний','середній','світлий','дуже світлий'],C:['без кольору','приглушений','помірний','насичений','яскравий'],tone:['теплий','холодний','нейтральний'],
  fr:'Стоп-кадр',live:'Камера',say:'Сказати',pin:'Порівняти',unpin:'Не порівн.',save:'Зберегти',photo:'Фото',wb:'Білий',wbOff:'Скинути',torch:'Ліхтарик',tips:'Поради',
  wbHint:'Наведіть кружечок на білий аркуш паперу при цьому ж освітленні й натисніть «✔ Це білий».',wbGo:'✔ Це білий',cancel:'Скасувати',wbDone:'Баланс білого налаштовано',
@@ -224,7 +230,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  tr_offer:'Показати по кроках, що тут є?',tr_yes:'Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
  su_step:'Крок {i} з 2',su_lang:'Мова',su_q:'Які кольори вам важче розрізняти?',su:{rg:'🔴🟢 Червоний і зелений',by:'🔵🟡 Синій і жовтий',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустити'},su_back:'◀ Назад',su_note:'Усе можна змінити пізніше в ⚙️.',
  tr:{home:['Головний інструмент: наведіть камеру — дізнаєтеся назву кольору.','Інші інструменти: знайти колір, розрізнити кольори, сигнали, тест, лупа, мої кольори.','⚙️ Налаштування: мова, назви кольорів, тема.','❓ Довідка до кожного екрана.','✏️ Налаштувати плитки: порядок, розмір і які показувати. «На весь екран» — плитки точно заповнюють увесь екран.'],
-  color:['Наведіть кружечок на предмет.','Тут — основний колір великими літерами, точна назва відтінку й назви іншими мовами.','Стоп-кадр: зупиніть і торкніться будь-якого місця кадру.','Порівняти: запам’ятайте колір і наведіть на інший.','Білий: налаштуйте по білому аркушу при штучному світлі.','💡 Поради — як визначити колір точніше.'],
+  color:['Наведіть кружечок на предмет.','Тут — основний колір великими літерами, точна назва відтінку й назви іншими мовами.','Стоп-кадр: зупиніть і торкніться будь-якого місця кадру.','Порівняти: запам’ятайте колір і наведіть на інший.','Білий: налаштуйте по білому аркушу при штучному світлі.','💡 Поради — як визначити колір точніше.','ℹ️ Усе про колір: стоп-кадр із позначкою, де взято колір, і вся інформація. Можна й торкнутися назви кольору.'],
   find:['Тут усе сіре, крім вибраного кольору. Торкніться предмета — підсвічу його колір.','Виберіть колір кнопкою.','Як показувати: решта сірим або смужки на потрібному кольорі.'],
   dalt:['Картинка камери з фільтром.','Які кольори вам важче розрізняти.','Підсилити різницю або показати, як бачить дальтонік.','Утримуйте «Оригінал», щоб порівняти.'],
   sig:['Наведіть коло на світлофор або лампочку.','Тут великими літерами — колір світла і що він означає.','Режим: світлофор або індикатор на техніці.'],
@@ -233,7 +239,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
   hist:['Збережені кольори: 🔊 прочитати, 📌 порівняти, 🗑 видалити.']}},
 ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:'Справка',close:'✕ Закрыть',on:'вкл.',off:'выкл.',
  t_color:'Какой это цвет?',d_color:'Название цвета камерой',t_find:'Найти цвет',d_find:'Подсветить один цвет',t_dalt:'Различить цвета',d_dalt:'Фильтр для дальтоников',t_sig:'Сигналы',d_sig:'Светофор и лампочки',t_test:'Тест',d_test:'Проверить цветовосприятие',t_mag:'Лупа',d_mag:'Увеличить мелкий текст',t_hist:'Мои цвета',d_hist:'Сохранённые и сравнение',
- basic:'Основной цвет',exact:'точно',approx:'примерно',near:'ближайший',k_light:'Светлота',k_sat:'Насыщенность',k_tone:'Тон',k_sim:'Похожие',
+ basic:'Основной цвет',exact:'точно',approx:'примерно',near:'ближайший',k_light:'Светлота',k_sat:'Насыщенность',k_tone:'Тон',k_sim:'Похожие',info:'Всё о цвете',infoT:'Всё о цвете',infoTap:'Здесь видно, где взят цвет. Коснитесь картинки — узнаете цвет другого места.',
  L:['очень тёмный','тёмный','средний','светлый','очень светлый'],C:['бесцветный','приглушённый','умеренный','насыщенный','яркий'],tone:['тёплый','холодный','нейтральный'],
  fr:'Стоп-кадр',live:'Камера',say:'Сказать',pin:'Сравнить',unpin:'Не сравн.',save:'Сохранить',photo:'Фото',wb:'Белый',wbOff:'Сбросить',torch:'Фонарик',tips:'Советы',
  wbHint:'Наведите кружок на белый лист бумаги при этом же освещении и нажмите «✔ Это белый».',wbGo:'✔ Это белый',cancel:'Отмена',wbDone:'Баланс белого настроен',
@@ -266,7 +272,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
  su_step:'Шаг {i} из 2',su_lang:'Язык',su_q:'Какие цвета вам труднее различать?',su:{rg:'🔴🟢 Красный и зелёный',by:'🔵🟡 Синий и жёлтый',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустить'},su_back:'◀ Назад',su_note:'Всё можно изменить позже в ⚙️.',
  tr:{home:['Главный инструмент: наведите камеру — узнаете название цвета.','Другие инструменты: найти цвет, различить цвета, сигналы, тест, лупа, мои цвета.','⚙️ Настройки: язык, названия цветов, тема.','❓ Справка по каждому экрану.','✏️ Настроить плитки: порядок, размер и какие показывать. «На весь экран» — плитки точно заполняют весь экран.'],
-  color:['Наведите кружок на предмет.','Здесь — основной цвет крупно, точное название оттенка и названия на других языках.','Стоп-кадр: остановите и коснитесь любого места кадра.','Сравнить: запомните цвет и наведите на другой.','Белый: настройте по белому листу при искусственном свете.','💡 Советы — как определить цвет точнее.'],
+  color:['Наведите кружок на предмет.','Здесь — основной цвет крупно, точное название оттенка и названия на других языках.','Стоп-кадр: остановите и коснитесь любого места кадра.','Сравнить: запомните цвет и наведите на другой.','Белый: настройте по белому листу при искусственном свете.','💡 Советы — как определить цвет точнее.','ℹ️ Всё о цвете: стоп-кадр с отметкой, где взят цвет, и вся информация. Можно и коснуться названия цвета.'],
   find:['Здесь всё серое, кроме выбранного цвета. Коснитесь предмета — подсвечу его цвет.','Выберите цвет кнопкой.','Как показывать: остальное серым или полоски на нужном цвете.'],
   dalt:['Картинка камеры с фильтром.','Какие цвета вам труднее различать.','Усилить различие или показать, как видит дальтоник.','Удерживайте «Оригинал», чтобы сравнить.'],
   sig:['Наведите круг на светофор или лампочку.','Здесь крупно — цвет света и что он значит.','Режим: светофор или индикатор на технике.'],
@@ -275,7 +281,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
   hist:['Сохранённые цвета: 🔊 прочитать, 📌 сравнить, 🗑 удалить.']}},
 en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:'on',off:'off',
  t_color:'What colour is it?',d_color:'Name a colour with the camera',t_find:'Find a colour',d_find:'Highlight one colour',t_dalt:'Tell colours apart',d_dalt:'Colour-blindness filter',t_sig:'Signals',d_sig:'Traffic lights and lamps',t_test:'Test',d_test:'Check colour vision',t_mag:'Magnifier',d_mag:'Enlarge small text',t_hist:'My colours',d_hist:'Saved and compare',
- basic:'Basic colour',exact:'exact',approx:'approximately',near:'nearest',k_light:'Lightness',k_sat:'Saturation',k_tone:'Tone',k_sim:'Similar',
+ basic:'Basic colour',exact:'exact',approx:'approximately',near:'nearest',k_light:'Lightness',k_sat:'Saturation',k_tone:'Tone',k_sim:'Similar',info:'All about the colour',infoT:'All about the colour',infoTap:'This shows where the colour was taken. Touch the picture to check another spot.',
  L:['very dark','dark','medium','light','very light'],C:['no colour','muted','moderate','saturated','vivid'],tone:['warm','cool','neutral'],
  fr:'Freeze',live:'Camera',say:'Speak',pin:'Compare',unpin:'Stop comp.',save:'Save',photo:'Photo',wb:'White',wbOff:'Reset',torch:'Torch',tips:'Tips',
  wbHint:'Point the circle at a sheet of white paper in the same light and press “✔ This is white”.',wbGo:'✔ This is white',cancel:'Cancel',wbDone:'White balance set',
@@ -308,7 +314,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  tr_offer:'Show step by step what is here?',tr_yes:'Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
  su_step:'Step {i} of 2',su_lang:'Language',su_q:'Which colours are hard for you?',su:{rg:'🔴🟢 Red and green',by:'🔵🟡 Blue and yellow',test:'🧪 Not sure — take the test',skip:'👀 Skip'},su_back:'◀ Back',su_note:'You can change everything later in ⚙️.',
  tr:{home:['The main tool: point the camera to learn the colour name.','Other tools: find a colour, tell colours apart, signals, test, magnifier, my colours.','⚙️ Settings: language, colour names, theme.','❓ Help for each screen.','✏️ Arrange tiles: order, size and which to show. “Fill the screen” — the tiles fill the whole screen exactly.'],
-  color:['Point the circle at an object.','Here — the basic colour in large type, the exact shade and names in other languages.','Freeze: stop and touch any spot of the picture.','Compare: remember a colour and point at another one.','White: set it with white paper under artificial light.','💡 Tips — how to get a more accurate colour.'],
+  color:['Point the circle at an object.','Here — the basic colour in large type, the exact shade and names in other languages.','Freeze: stop and touch any spot of the picture.','Compare: remember a colour and point at another one.','White: set it with white paper under artificial light.','💡 Tips — how to get a more accurate colour.','ℹ️ All about the colour: a freeze frame marking where the colour was taken, plus all the details. You can also touch the colour name.'],
   find:['Everything is grey except the chosen colour. Touch an object to highlight its colour.','Choose a colour with a button.','How to show it: the rest in grey or stripes on the colour.'],
   dalt:['The camera picture with the filter.','Which colours are hard for you.','Boost the difference or simulate colour blindness.','Hold “Original” to compare.'],
   sig:['Point the circle at a traffic light or a lamp.','Here — the colour of the light in large type and what it means.','Mode: traffic light or an indicator on a device.'],
@@ -422,7 +428,9 @@ function drawColor(m){
   const res=h('div','res'),sw=h('div','sw');sw.id='rSw';const tx=h('div','');
   const rf=h('div','rf l1','—');rf.id='rFam';const rn=h('div','rn l1','');rn.id='rName';const ro=h('div','ro l1','');ro.id='rOther';
   tx.append(h('div','rk l1',t('basic')),rf,rn,ro);res.append(sw,tx);
-  const rc=h('div','rc l2');rc.id='rChar';const rx=h('div','rx l2');rx.id='rHex';
+  const rc=h('div','rc3');rc.id='rChar';
+  const rx=h('button','rinfo',null,colInfo);rx.id='bInfo';rx.setAttribute('aria-label',t('info'));const rxt=h('span','rx l2');rxt.id='rHex';rx.append(h('span','ri','ℹ️'),rxt);
+  res.classList.add('tap');res.onclick=colInfo;
   side.append(res,rc,rx);
   if(COL.wbMode){const wb=h('div','wbbar');wb.append(h('button','go',t('wbGo'),wbTake),h('button','',t('cancel'),()=>{COL.wbMode=false;render()}));side.append(h('p','wbh',t('wbHint')),wb)}
   else{
@@ -473,12 +481,45 @@ function showRes(a){
   $('#rFam').textContent=famName(f,p);
   const rn=$('#rName');rn.textContent=colName(a.i,p);rn.append(h('span','acc',accW(a.d)));
   $('#rOther').textContent=ls.slice(1).map(l=>colName(a.i,l)+' ('+famName(f,l).toLowerCase()+')').join(' · ');
+  // Светлота, насыщенность, тон — три ячейки постоянного размера: всё видно при любой длине слов
   const rc=$('#rChar');rc.textContent='';
-  const kv=(k,v)=>{rc.append(k+': ');rc.append(h('b','',v))};
-  kv(TT.k_light,TT.L[a.li]+' ('+Math.round(a.L)+'%)');rc.append(' · ');kv(TT.k_sat,TT.C[a.ci]);rc.append(' · ');kv(TT.k_tone,TT.tone[a.tone]);
+  [[TT.k_light,TT.L[a.li]],[TT.k_sat,TT.C[a.ci]],[TT.k_tone,TT.tone[a.tone]]].forEach(([k,v])=>{const c=h('div','');c.append(h('span','k l1',k),h('b','l1',v));rc.append(c)});
+  rc.querySelectorAll('b,.k').forEach(x=>{let fs=parseFloat(getComputedStyle(x).fontSize);while(x.scrollWidth>x.clientWidth+1&&fs>11){fs-=0.5;x.style.fontSize=fs+'px'}});
   const rx=$('#rHex');rx.textContent='';
   if(COL.pin){rx.className='rx l2 cmp';const ps=h('span','ps');ps.style.background=COL.pin.hex;rx.append('📌 ',ps,cmpText(COL.pin,a))}
-  else{rx.className='rx l2';rx.textContent=a.hex+' · RGB '+a.s.join(', ')+' · '+TT.k_sim+': '+a.alts.map(i=>colName(i,p)).join(', ')}
+  else{rx.className='rx l2';rx.append(h('b','',TT.info),' '+a.hex+' · '+TT.k_sim.toLowerCase()+': '+a.alts.map(i=>colName(i,p)).join(', '))}
+  const ci=$('#colInfo');if(ci)colInfoDraw(ci);
+}
+/* «Всё о цвете»: стоп-кадр (видно, где взят цвет) + вся информация. Коснитесь картинки — другой цвет. */
+function colInfo(){
+  if(!COL.cur)return;
+  if(!COL.fr){const v=$('#cV'),c=snapVideo(v);if(c){COL.snap=c;COL.photo=null;COL.fr=true;loopStop();camOff();render()}}
+  const d=modalOpen('colInfo');colInfoDraw(d);
+}
+function colInfoDraw(d){
+  const a=COL.cur,TT=T[settings.lang],p=settings.lang,f=FK[DICT[a.i].f];d.textContent='';
+  const hd=h('div','mh');hd.append(h('h2',null,'ℹ️ '+TT.infoT),h('button','x',t('close'),modalBack));d.append(hd);
+  const src=COL.photo||COL.snap;
+  if(src&&src.width){
+    const W=src.width,H=src.height,k=Math.min(1,900/Math.max(W,H)),cv=h('canvas','ciPic');cv.id='ciPic';cv.width=Math.round(W*k);cv.height=Math.round(H*k);
+    const g=cv.getContext('2d');g.drawImage(src,0,0,cv.width,cv.height);
+    const x=COL.pt[0]*cv.width,y=COL.pt[1]*cv.height,rr=Math.max(10,SPOT[settings.spot]*Math.min(cv.width,cv.height)/2+4);
+    g.lineWidth=Math.max(3,cv.width/150);[['#000',rr+g.lineWidth],['#fff',rr]].forEach(([c,R])=>{g.strokeStyle=c;g.beginPath();g.arc(x,y,R,0,7);g.stroke()});
+    g.strokeStyle='#fff';[[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>{g.beginPath();g.moveTo(x+dx*rr*1.4,y+dy*rr*1.4);g.lineTo(x+dx*rr*2.4,y+dy*rr*2.4);g.stroke()});
+    cv.onclick=e=>{const b=cv.getBoundingClientRect(),nx=(e.clientX-b.left)/b.width,ny=(e.clientY-b.top)/b.height;const raw=sample(src,nx,ny);if(!raw)return;COL.pt=[nx,ny];COL.cur=analyse(wbApply(raw));COL.shown=COL.cur.i;if(settings.auto)speakColor(COL.cur);placeRing();showRes(COL.cur);msgShow('')};
+    d.append(cv,h('p','note',TT.infoTap));
+  }
+  const top=h('div','res');const sw=h('div','sw');sw.style.background=a.hex;const tx=h('div','');
+  tx.append(h('div','rk',TT.basic),h('div','rf',famName(f,p)));const rn=h('div','rn',colName(a.i,p));rn.append(h('span','acc',accW(a.d)));tx.append(rn);top.append(sw,tx);d.append(top);
+  const tb=h('table','ci');const row=(k,v,sw)=>{const tr=h('tr');const td=h('td');if(sw){const q=h('span','ps');q.style.background=sw;td.append(q)}td.append(v);tr.append(h('th',null,k),td);tb.append(tr)};
+  LANGS.forEach(l=>row(LNAME[l],colName(a.i,l)+' ('+famName(f,l).toLowerCase()+')'));
+  row(TT.k_light,TT.L[a.li]+' ('+Math.round(a.L)+'%)');row(TT.k_sat,TT.C[a.ci]);row(TT.k_tone,TT.tone[a.tone]);
+  row('HEX',a.hex);row('RGB',a.s.join(', '));
+  a.alts.forEach((i,n)=>row(n?'':TT.k_sim,colName(i,p),COLORS[i][0]));
+  if(COL.pin)row('📌',cmpText(COL.pin,a),COL.pin.hex);
+  d.append(tb);
+  const br=h('div','row');br.append(h('button','',t('say'),()=>speakColor(COL.cur)),h('button','',t('save'),colSave),h('button','',t('close'),modalBack));
+  br.firstChild.prepend('🔊 ');br.children[1].prepend('⭐ ');d.append(br);
 }
 function cmpText(pin,a){
   const TT=T[settings.lang],d=de2000(pin.lab,a.lab),lvl=d<2.3?TT.same:d<5?TT.vsim:d<10?TT.sim:TT.diff;
@@ -917,7 +958,7 @@ function drawHelp(ctx){
 
 /* ======================= 🎓 Обучение по шагам (как в «Бачу і кажу» v12) ======================= */
 const TOUR_S={home:[['#main .tile',0],['.tg,.tfit',1],['#tileEdit',4],['#setBtn',2],['#helpBtn',3]],
-  color:[['.cw',0],['.res',1],['#bFr',2],['#bPin',3],['#bWb',4],['#bTips',5]],
+  color:[['.cw',0],['.res',1],['#bInfo',6],['#bFr',2],['#bPin',3],['#bWb',4],['#bTips',5]],
   find:[['.cw',0],['.chips',1],['#fMode',2]],dalt:[['.cw',0],['#dzT',1],['#dzM',2],['#bOrig',3]],
   sig:[['.cw',0],['.sigp',1],['#sgM',2]],test:[['.tintro',0],['#tVis',1],['#tStartF',2]],mag:[['.cw',0],['.magz',1],['.magbox .seg',2]],hist:[['.hl',0]]};
 let TOUR=null,tourT=null;

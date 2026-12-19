@@ -127,6 +127,17 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       await p.click('#bPin'); await p.waitForTimeout(600); const cmp = await p.textContent('#rHex'); ok(/Тот же цвет/.test(cmp), 'сравнение: ' + cmp); ok(p0 === await pos(), 'кнопки на месте при сравнении');
       await p.click('#bTips'); ok(await p.isVisible('#tipsM li'), 'советы открыты'); await p.screenshot({ path: OUT + '/tips.png' }); await p.goBack(); await p.waitForTimeout(300);
       ok(!(await p.isVisible('#tipsM')) && await p.evaluate(() => settings.tipsSeen), 'советы закрыты «Назад», кнопка больше не мигает');
+      // «Всё о цвете»: стоп-кадр, картинка с кружком, тон и все языки; касание картинки — другое место; «Назад» — остаёмся на стоп-кадре
+      await p.evaluate(() => { COL.pin = null; render() }); await p.waitForTimeout(2000);
+      const fitCells = await p.evaluate(() => [...document.querySelectorAll('#rChar b, #rChar .k')].every(x => x.scrollWidth <= x.clientWidth + 1) && document.querySelectorAll('#rChar>div').length === 3);
+      ok(fitCells, 'светлота, насыщенность и тон — три ячейки, текст помещается');
+      await p.click('#bInfo'); await p.waitForTimeout(400);
+      const st = await p.evaluate(() => [COL.fr, !!COL.snap, !!$('#ciPic'), scr]); ok(st[0] && st[1] && st[2], 'всё о цвете: сделан стоп-кадр, видно место ' + st);
+      const info = await p.textContent('#colInfo'); ok(/Тон/.test(info) && /Українська/.test(info) && /English/.test(info) && /HEX/.test(info), 'всё о цвете: тон, три языка, HEX');
+      await p.screenshot({ path: OUT + '/color-info.png' });
+      await p.click('#ciPic', { position: { x: 20, y: 20 } }); await p.waitForTimeout(200); ok(await p.evaluate(() => COL.pt[0] < 0.2), 'всё о цвете: касание картинки — другое место');
+      await p.goBack(); await p.waitForTimeout(300); ok(!(await p.isVisible('#colInfo')) && await p.evaluate(() => scr === 'color' && COL.fr), '«Назад» закрыл, остался стоп-кадр');
+      await p.screenshot({ path: OUT + '/color-after-info.png' }); await p.click('#bFr'); await p.waitForTimeout(500);
       await p.click('#bFr'); await p.waitForTimeout(300); await p.mouse.click(200, 150); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/color-frozen.png' });
     }
     ok(e2.length === 0, 'нет ошибок JS (' + lang + '): ' + e2.join('; ')); await b.close();
