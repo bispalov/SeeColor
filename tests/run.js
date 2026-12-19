@@ -21,7 +21,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   await p.screenshot({ path: OUT + '/setup2.png' });
   await p.click('#setup .opt:has-text("Пропустить")'); await p.waitForTimeout(1300);
   ok(await p.isVisible('#tourBox'), 'обучение по шагам предложено'); await p.click('.tyes'); await p.waitForTimeout(300);
-  ok(/1 \/ 4/.test(await p.textContent('#tourBox')), 'обучение: шаг 1 из 4'); await p.screenshot({ path: OUT + '/tour.png' });
+  ok(/1 \/ 5/.test(await p.textContent('#tourBox')), 'обучение: шаг 1 из 5'); await p.screenshot({ path: OUT + '/tour.png' });
   await p.click('.tend');
   await p.evaluate(() => { settings.tourOffer = false; saveSettings() });
   // 2. Названия известных цветов
@@ -72,6 +72,37 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   ok(!(await p.isVisible('#help')), 'справка закрыта');
   await p.evaluate(() => home()); for (const s of ['find', 'sig', 'mag', 'hist']) { await p.evaluate(s => go(s), s); await p.waitForTimeout(1200); await p.screenshot({ path: OUT + '/' + s + '.png' }) }
   await p.evaluate(() => home()); await p.screenshot({ path: OUT + '/home.png' });
+  // 5. Плитки главного экрана: порядок, скрыть, ⭐, размеры, «На весь экран»
+  const order = () => p.$$eval('#main .tg .tile, #main .tfit .tile', b => b.map(x => x.className.match(/t-(\w+)/)[1]));
+  ok((await order()).join() === 'color,find,dalt,sig,test,mag,hist', 'плитки: порядок по умолчанию');
+  await p.click('#tileEdit'); await p.screenshot({ path: OUT + '/tiles-edit.png' });
+  await p.click('.tgedit .t-hist .tmp'); await p.click('.tgedit .t-hist .tmp');
+  await p.click('.tgedit .t-dalt .tmv'); await p.click('.tgedit .t-sig .tms');
+  ok(await p.isDisabled('.tgedit .t-color .tmp'), 'плитки: первую нельзя сдвинуть раньше');
+  await p.screenshot({ path: OUT + '/tiles-edit2.png' }); await p.click('.tedone');
+  ok((await order()).join() === 'color,sig,find,hist,test,mag', 'плитки: передвинуть, скрыть, ⭐ — ' + (await order()).join());
+  ok(await p.$eval('#main .t-sig', b => b.classList.contains('big')), 'плитки: ⭐ во всю ширину');
+  await p.reload(); await p.waitForTimeout(300);
+  ok((await order()).join() === 'color,sig,find,hist,test,mag', 'плитки: порядок сохраняется после перезапуска');
+  for (const sz of ['s', 'l', 'xl']) { await p.evaluate(z => { settings.size = z; saveSettings(); render() }, sz); await p.screenshot({ path: OUT + '/tiles-' + sz + '.png' }) }
+  ok(await p.evaluate(() => { const t = [...document.querySelectorAll('#main .tile:not(.big)')]; return t.length > 1 && t.every(x => Math.abs(x.offsetWidth - t[0].offsetWidth) < 2 && x.offsetWidth > innerWidth * 0.8) }), 'плитки: «очень крупные» — по одной в ряд');
+  const fit = async (w, hh, nm) => { await p.setViewportSize({ width: w, height: hh }); await p.waitForTimeout(250);
+    const r = await p.evaluate(() => { const m = $('#main'), box = $('#tFit'), bb = box.getBoundingClientRect(); let area = 0, over = 0; const tl = [...box.querySelectorAll('.tile')];
+      tl.forEach(t => { const q = t.getBoundingClientRect(); area += q.width * q.height; if (q.bottom > bb.bottom + 1 || q.right > bb.right + 1 || t.scrollHeight > t.clientHeight + 2) over++ });
+      const gaps = bb.width * bb.height - area; return { n: tl.length, scroll: m.scrollHeight > m.clientHeight + 1 || document.documentElement.scrollHeight > innerHeight + 1, fill: (area / (bb.width * bb.height)).toFixed(2), over, bottom: Math.round(innerHeight - $('#tileEdit').getBoundingClientRect().bottom) } });
+    ok(!r.scroll && r.over === 0 && +r.fill > 0.85 && r.bottom >= 0 && r.bottom < 30, 'плитки «На весь экран» ' + nm + ': ' + JSON.stringify(r)); await p.screenshot({ path: OUT + '/tiles-fit-' + nm + '.png' }) };
+  await p.evaluate(() => { settings.size = 'fit'; saveSettings(); render() }); await p.waitForTimeout(200);
+  await fit(400, 850, 'phone'); await fit(360, 640, 'small'); await fit(850, 400, 'land');
+  await p.evaluate(() => { settings.tiles.dalt = 1; settings.star = {}; saveSettings(); render() }); await fit(400, 850, 'all7');
+  await p.evaluate(() => { for (const k in settings.tiles) settings.tiles[k] = 0; settings.tiles.color = 1; settings.tiles.find = 1; saveSettings(); render() }); await fit(400, 850, 'two');
+  await p.setViewportSize({ width: 400, height: 850 });
+  await p.click('#tileEdit'); await p.click('.tgedit .t-find .tmv'); await p.click('.tgedit .t-color .tmv');
+  ok(await p.evaluate(() => settings.tiles.color === 1), 'плитки: последнюю нельзя скрыть');
+  p.once('dialog', d => d.accept()); await p.click('.tereset'); await p.click('.tedone');
+  ok((await order()).join() === 'color,find,dalt,sig,test,mag,hist' && await p.evaluate(() => settings.size === 'm'), 'плитки: «Как было» возвращает всё');
+  await p.click('#setBtn'); ok(await p.isVisible('#setSize'), 'настройки: на главном экране ⚙️ открывает группу «Главный экран»');
+  await p.selectOption('#setSize', 'fit'); await p.click('#sett .x'); await p.waitForTimeout(300);
+  ok(await p.isVisible('#tFit'), 'настройки: размер «На весь экран» применён'); await p.evaluate(() => { settings.size = 'm'; saveSettings(); render() });
   ok(errs.length === 0, 'нет ошибок JS: ' + errs.join('; ')); await b.close();
   // 6. Камера с известным цветом; кнопки не двигаются при смене цвета (короткое и длинное название)
   for (const [hx, lang, expFam] of [['#6B8E23', 'ru', 'green'], ['#C04000', 'uk', 'brown'], ['#1E90FF', 'en', 'lblue']]) {

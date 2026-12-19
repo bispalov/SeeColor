@@ -40,10 +40,26 @@ main.fix{overflow:hidden;display:flex;flex-direction:column}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0B1220;color:#fff;border:2px solid var(--hi);border-radius:14px;padding:10px 14px;z-index:99;font-size:17px;max-width:92vw;text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
 /* Главный экран */
-.tg{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(140px,40vw)),1fr))}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:120px;padding:10px 6px}
-.tile .e{font-size:42px;line-height:1}.tile .l{font-size:clamp(17px,4.8vw,22px)}.tile .d{font-size:14px;font-weight:500;color:var(--mute)}
-.tile.big{grid-column:1/-1;flex-direction:row;gap:16px;min-height:112px;border-width:4px;border-color:var(--hi)}.tile.big .e{font-size:58px}.tile.big .l{font-size:clamp(22px,7vw,32px)}.tile.big>div{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.tg{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:120px;padding:10px 6px;min-width:0;overflow:hidden}
+.tile .e{font-size:42px;line-height:1}.tile .tx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.tile .l{font-size:clamp(17px,4.8vw,22px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}.tile .d{font-size:14px;font-weight:500;color:var(--mute)}
+.tile.big{grid-column:1/-1;flex-direction:row;gap:16px;min-height:112px;border-width:4px;border-color:var(--hi)}.tile.big .e{font-size:58px}.tile.big .l{font-size:clamp(22px,7vw,32px)}.tile.big .tx{align-items:flex-start;text-align:left}
+/* Размеры плиток (v4): мелкие по 3, обычные по 2, крупные по 2 (выше), очень крупные по 1, на весь экран */
+.sz-s .tg{grid-template-columns:repeat(3,1fr);gap:8px}.sz-s .tile{min-height:92px;padding:6px 4px}.sz-s .tile .e{font-size:32px}.sz-s .tile .l{font-size:clamp(13px,3.8vw,17px)}.sz-s .tile .d{display:none}.sz-s .tile.big{min-height:92px}.sz-s .tile.big .e{font-size:44px}.sz-s .tile.big .l{font-size:clamp(18px,5.5vw,24px)}
+.sz-l .tile{min-height:180px}.sz-l .tile .e{font-size:60px}.sz-l .tile .l{font-size:clamp(20px,6vw,28px)}.sz-l .tile.big{min-height:150px}.sz-l .tile.big .e{font-size:72px}
+.sz-xl .tg{grid-template-columns:1fr}.sz-xl .tile{flex-direction:row;justify-content:flex-start;gap:16px;min-height:104px;padding:10px 16px}.sz-xl .tile .e{font-size:52px}.sz-xl .tile .tx{align-items:flex-start;text-align:left}.sz-xl .tile .l{font-size:clamp(22px,7vw,30px)}
+.tfit{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
+.trow{flex:1 1 0;min-height:0;display:flex;gap:8px}
+.tfit .tile{flex:1 1 0;min-height:0;padding:4px 6px}.tfit .tile .e{font-size:var(--fe,42px)}.tfit .tile .l{font-size:var(--fl,20px)}.tfit .tile.big .e{font-size:calc(var(--fe,42px)*1.1)}.tfit .tile.big .l{font-size:calc(var(--fl,20px)*1.3)}
+.tfit.nod .tile .d{display:none}.tfit .tile.wide{flex-direction:row;gap:14px}.tfit .tile.wide .tx{align-items:flex-start;text-align:left}
+.tedit{display:block;width:100%;margin-top:10px;font-size:17px;min-height:48px}.sz-fit .tedit{flex:none;margin-top:8px;min-height:44px}
+/* Правка плиток */
+.szseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}.szseg button{min-height:48px;font-size:clamp(13px,3.8vw,16px);padding:4px;line-height:1.1}
+.tgedit .tile{background:var(--card);border:2px solid var(--line);border-radius:14px;justify-content:flex-start;gap:6px;padding:8px 6px;min-height:0}.tgedit .tile.big{flex-direction:column;border-color:var(--hi);border-width:3px}
+.tgedit .tile .e{font-size:34px}.tgedit .tile .l{font-size:17px}.tgedit .tile.off{opacity:.55;border-style:dashed}
+.tctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.tile.big .tctl{grid-template-columns:repeat(4,1fr)}.tm{min-width:44px;min-height:44px;padding:2px;font-size:20px}.tm:disabled{opacity:.3}
+.teacts{margin-top:12px}.teacts button{flex:1 1 0}
 /* Экраны с камерой на всю высоту: видоискатель растягивается, панель снизу не двигается */
 .fixscr{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
 .side{flex:none;display:flex;flex-direction:column;gap:6px}
@@ -160,14 +176,14 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=3;
+const APP_VERSION=4;
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}
 const closeEl=s=>{const e=$(s);if(e)e.remove()};
 const LS={get(k,d){try{const v=localStorage.getItem('sc.'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('sc.'+k,JSON.stringify(v))}catch(_){}}};
 const defLang=(()=>{const l=(navigator.language||'uk').slice(0,2).toLowerCase();return l==='ru'?'ru':l==='en'?'en':'uk'})();
-const DEFAULTS={lang:defLang,zoom:false,blurVision:false,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
+const DEFAULTS={lang:defLang,size:'m',order:['color','find','dalt','sig','test','mag','hist'],tiles:{color:1,find:1,dalt:1,sig:1,test:1,mag:1,hist:1},star:{color:1},zoom:false,blurVision:false,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
 const settings=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),LS.get('set',{}));
 function saveSettings(){LS.set('set',settings)}
 
@@ -198,7 +214,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  rNorm:'Червоно-зелене розрізнення в нормі',rProt:'Схоже на протан-порушення (червоний колір)',rDeu:'Схоже на дейтеран-порушення (зелений колір)',rRG:'Порушення червоно-зеленого розрізнення (тип точно не визначено)',rSev:'Сила',sev:['слабке','середнє','сильне'],rTri:'Можливе порушення синьо-жовтого розрізнення (тритан)',rTriOk:'Синьо-жовте розрізнення в нормі',rCtrlBad:'⚠️ Контрольне завдання (дуже темна цифра чи квадрат) не пройдено — у таких умовах тест нічого не може сказати про кольоросприйняття. Збільште яскравість екрана й спробуйте «Крупні поля».',rAll:'Ви не побачили жодної кольорової таблиці, хоча контрольну прочитали. Так буває при сильному дальтонізмі, але й тоді, коли зір розмитий (катаракта): дрібні кружечки зливаються. Пройдіть «Тест крупними полями» — він покаже точніше.',rTriCat:'При катаракті кришталик жовтіє й гірше пропускає синій — це часта причина того, що сині й жовті відтінки розрізняються гірше. Після операції кольори часто знову стають чистішими.',rDisc:'Для точного діагнозу зверніться до офтальмолога.',
  mgc:['Звичайно','Чітко','Біле на чорному'],mgFs:'На весь екран',
  histEmpty:'Тут будуть ваші кольори: натисніть ⭐ на екрані «Який це колір?».',clear:'🗑 Очистити все',clearQ:'Видалити всі збережені кольори?',del:'Видалити',
- g:{main:'Основне',color:'🎯 Який це колір?',find:'🎨 Знайти колір',dalt:'👓 Розрізнити кольори',sig:'🚦 Сигнали',test:'🧪 Тест',data:'💾 Дані',about:'ℹ️ Про застосунок'},
+ te_open:'✏️ Налаштувати плитки',te_size:'Розмір плиток',szN:{s:'Дрібні (по 3)',m:'Звичайні (по 2)',l:'Крупні (по 2, вищі)',xl:'Дуже крупні (по 1)',fit:'На весь екран'},te_note:'◀ ▶ — пересунути, 👁 — показувати чи сховати, ⭐ — важлива (першою, на всю ширину).',te_prev:'Раніше',te_next:'Пізніше',te_hide:'Сховати',te_show:'Показувати',te_star:'Зробити важливою',te_unstar:'Не важлива',te_done:'✔ Готово',te_reset:'↺ Як було',te_resetq:'Повернути плитки як було? Ваш порядок, ⭐, приховані плитки й розмір буде скинуто.',te_reset_ok:'Плитки повернуто як було',te_last:'Хоча б одна плитка має лишатися на екрані',g:{main:'Основне',home:'▦ Головний екран',color:'🎯 Який це колір?',find:'🎨 Знайти колір',dalt:'👓 Розрізнити кольори',sig:'🚦 Сигнали',test:'🧪 Тест',data:'💾 Дані',about:'ℹ️ Про застосунок'},
  s_lang:'Мова меню',s_names:'Назви кольорів мовами',s_theme:'Тема',th:{dark:'Темна',light:'Світла'},s_zoom:'Дозволити масштаб жестом двома пальцями',s_zoomN:'Вимкнено, щоб випадково не змінити вигляд. Для збільшення є 🔍 Лупа й системне «Збільшення» в Спеціальних можливостях телефона.',s_tour:'Пропонувати навчання по кроках на кожному екрані',s_tourRe:'🎓 Показати навчання знову',tr_reset:'Навчання по кроках буде запропоновано знову',s_setup:'🔄 Перший запуск знову',
  s_auto:'Казати колір уголос при стоп-кадрі',s_change:'Казати колір уголос при кожній зміні',s_spot:'Розмір області виміру',spotN:['мала','середня','велика'],s_wb:'Баланс білого',wbReset:'Скинути баланс білого',wbSet:'налаштовано',wbNone:'не налаштовано',
  s_fm:'Як підсвічувати',s_dzT:'Які кольори важче розрізнити',s_dzM:'Режим',s_dzK:'Сила фільтра',s_sgMode:'Режим',s_sgSpeak:'Казати колір уголос',s_sgVib:'Вібрація своїм ритмом',
@@ -207,7 +223,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  hlp_t:'❓ Довідка',hlp_all:'📖 Уся довідка',hlp_exp:'Розгорнути все',hlp_col:'Згорнути все',hlp_toc:'Натисніть на пункт, щоб прочитати.',hlp_na:'Довідка недоступна.',tr_help:'🎓 Показати по кроках',
  tr_offer:'Показати по кроках, що тут є?',tr_yes:'Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
  su_step:'Крок {i} з 2',su_lang:'Мова',su_q:'Які кольори вам важче розрізняти?',su:{rg:'🔴🟢 Червоний і зелений',by:'🔵🟡 Синій і жовтий',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустити'},su_back:'◀ Назад',su_note:'Усе можна змінити пізніше в ⚙️.',
- tr:{home:['Головний інструмент: наведіть камеру — дізнаєтеся назву кольору.','Інші інструменти: знайти колір, розрізнити кольори, сигнали, тест, лупа, мої кольори.','⚙️ Налаштування: мова, назви кольорів, тема.','❓ Довідка до кожного екрана.'],
+ tr:{home:['Головний інструмент: наведіть камеру — дізнаєтеся назву кольору.','Інші інструменти: знайти колір, розрізнити кольори, сигнали, тест, лупа, мої кольори.','⚙️ Налаштування: мова, назви кольорів, тема.','❓ Довідка до кожного екрана.','✏️ Налаштувати плитки: порядок, розмір і які показувати. «На весь екран» — плитки точно заповнюють увесь екран.'],
   color:['Наведіть кружечок на предмет.','Тут — основний колір великими літерами, точна назва відтінку й назви іншими мовами.','Стоп-кадр: зупиніть і торкніться будь-якого місця кадру.','Порівняти: запам’ятайте колір і наведіть на інший.','Білий: налаштуйте по білому аркушу при штучному світлі.','💡 Поради — як визначити колір точніше.'],
   find:['Тут усе сіре, крім вибраного кольору. Торкніться предмета — підсвічу його колір.','Виберіть колір кнопкою.','Як показувати: решта сірим або смужки на потрібному кольорі.'],
   dalt:['Картинка камери з фільтром.','Які кольори вам важче розрізняти.','Підсилити різницю або показати, як бачить дальтонік.','Утримуйте «Оригінал», щоб порівняти.'],
@@ -240,7 +256,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  rNorm:'Красно-зелёное различение в норме',rProt:'Похоже на протан-нарушение (красный цвет)',rDeu:'Похоже на дейтеран-нарушение (зелёный цвет)',rRG:'Нарушение красно-зелёного различения (тип точно не определён)',rSev:'Сила',sev:['слабое','среднее','сильное'],rTri:'Возможно нарушение сине-жёлтого различения (тритан)',rTriOk:'Сине-жёлтое различение в норме',rCtrlBad:'⚠️ Контрольное задание (очень тёмная цифра или квадрат) не пройдено — в таких условиях тест ничего не может сказать о цветовосприятии. Увеличьте яркость экрана и попробуйте «Крупные поля».',rAll:'Вы не увидели ни одной цветной таблицы, хотя контрольную прочитали. Так бывает при сильном дальтонизме, но и тогда, когда зрение размыто (катаракта): мелкие кружки сливаются. Пройдите «Тест крупными полями» — он покажет точнее.',rTriCat:'При катаракте хрусталик желтеет и хуже пропускает синий — это частая причина того, что синие и жёлтые оттенки различаются хуже. После операции цвета часто снова становятся чище.',rDisc:'Для точного диагноза обратитесь к офтальмологу.',
  mgc:['Обычно','Чётко','Белое на чёрном'],mgFs:'На весь экран',
  histEmpty:'Здесь будут ваши цвета: нажмите ⭐ на экране «Какой это цвет?».',clear:'🗑 Очистить всё',clearQ:'Удалить все сохранённые цвета?',del:'Удалить',
- g:{main:'Основное',color:'🎯 Какой это цвет?',find:'🎨 Найти цвет',dalt:'👓 Различить цвета',sig:'🚦 Сигналы',test:'🧪 Тест',data:'💾 Данные',about:'ℹ️ О приложении'},
+ te_open:'✏️ Настроить плитки',te_size:'Размер плиток',szN:{s:'Мелкие (по 3)',m:'Обычные (по 2)',l:'Крупные (по 2, выше)',xl:'Очень крупные (по 1)',fit:'На весь экран'},te_note:'◀ ▶ — передвинуть, 👁 — показывать или скрыть, ⭐ — важная (первой, во всю ширину).',te_prev:'Раньше',te_next:'Позже',te_hide:'Скрыть',te_show:'Показывать',te_star:'Сделать важной',te_unstar:'Не важная',te_done:'✔ Готово',te_reset:'↺ Как было',te_resetq:'Вернуть плитки как было? Ваш порядок, ⭐, скрытые плитки и размер будут сброшены.',te_reset_ok:'Плитки возвращены как было',te_last:'Хотя бы одна плитка должна оставаться на экране',g:{main:'Основное',home:'▦ Главный экран',color:'🎯 Какой это цвет?',find:'🎨 Найти цвет',dalt:'👓 Различить цвета',sig:'🚦 Сигналы',test:'🧪 Тест',data:'💾 Данные',about:'ℹ️ О приложении'},
  s_lang:'Язык меню',s_names:'Названия цветов на языках',s_theme:'Тема',th:{dark:'Тёмная',light:'Светлая'},s_zoom:'Разрешить масштаб жестом двумя пальцами',s_zoomN:'Выключено, чтобы случайно не изменить вид. Для увеличения есть 🔍 Лупа и системное «Увеличение» в Специальных возможностях телефона.',s_tour:'Предлагать обучение по шагам на каждом экране',s_tourRe:'🎓 Показать обучение снова',tr_reset:'Обучение по шагам будет предложено снова',s_setup:'🔄 Первый запуск заново',
  s_auto:'Называть цвет вслух при стоп-кадре',s_change:'Называть цвет вслух при каждой смене',s_spot:'Размер области замера',spotN:['малая','средняя','большая'],s_wb:'Баланс белого',wbReset:'Сбросить баланс белого',wbSet:'настроен',wbNone:'не настроен',
  s_fm:'Как подсвечивать',s_dzT:'Какие цвета труднее различать',s_dzM:'Режим',s_dzK:'Сила фильтра',s_sgMode:'Режим',s_sgSpeak:'Называть цвет вслух',s_sgVib:'Вибрация своим ритмом',
@@ -249,7 +265,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  hlp_t:'❓ Справка',hlp_all:'📖 Вся справка',hlp_exp:'Развернуть всё',hlp_col:'Свернуть всё',hlp_toc:'Нажмите на пункт, чтобы прочитать.',hlp_na:'Справка недоступна.',tr_help:'🎓 Показать по шагам',
  tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
  su_step:'Шаг {i} из 2',su_lang:'Язык',su_q:'Какие цвета вам труднее различать?',su:{rg:'🔴🟢 Красный и зелёный',by:'🔵🟡 Синий и жёлтый',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустить'},su_back:'◀ Назад',su_note:'Всё можно изменить позже в ⚙️.',
- tr:{home:['Главный инструмент: наведите камеру — узнаете название цвета.','Другие инструменты: найти цвет, различить цвета, сигналы, тест, лупа, мои цвета.','⚙️ Настройки: язык, названия цветов, тема.','❓ Справка по каждому экрану.'],
+ tr:{home:['Главный инструмент: наведите камеру — узнаете название цвета.','Другие инструменты: найти цвет, различить цвета, сигналы, тест, лупа, мои цвета.','⚙️ Настройки: язык, названия цветов, тема.','❓ Справка по каждому экрану.','✏️ Настроить плитки: порядок, размер и какие показывать. «На весь экран» — плитки точно заполняют весь экран.'],
   color:['Наведите кружок на предмет.','Здесь — основной цвет крупно, точное название оттенка и названия на других языках.','Стоп-кадр: остановите и коснитесь любого места кадра.','Сравнить: запомните цвет и наведите на другой.','Белый: настройте по белому листу при искусственном свете.','💡 Советы — как определить цвет точнее.'],
   find:['Здесь всё серое, кроме выбранного цвета. Коснитесь предмета — подсвечу его цвет.','Выберите цвет кнопкой.','Как показывать: остальное серым или полоски на нужном цвете.'],
   dalt:['Картинка камеры с фильтром.','Какие цвета вам труднее различать.','Усилить различие или показать, как видит дальтоник.','Удерживайте «Оригинал», чтобы сравнить.'],
@@ -282,7 +298,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  rNorm:'Red–green discrimination is normal',rProt:'Looks like a protan deficiency (red)',rDeu:'Looks like a deutan deficiency (green)',rRG:'Red–green deficiency (type not clear)',rSev:'Strength',sev:['mild','moderate','strong'],rTri:'Possible blue–yellow deficiency (tritan)',rTriOk:'Blue–yellow discrimination is normal',rCtrlBad:'⚠️ The control task (a very dark digit or square) was missed — in these conditions the test cannot say anything about colour vision. Raise the screen brightness and try “Large fields”.',rAll:'You did not see any colour plate, although you read the control one. This happens with strong colour blindness, but also when vision is blurry (cataract): small dots merge. Take the “Large-field test” — it is more accurate.',rTriCat:'With a cataract the lens yellows and lets less blue through — a common reason why blues and yellows are harder to tell apart. After surgery colours often become clearer again.',rDisc:'See an eye doctor for an accurate diagnosis.',
  mgc:['Normal','Sharp','White on black'],mgFs:'Full screen',
  histEmpty:'Your colours will be here: press ⭐ on the “What colour is it?” screen.',clear:'🗑 Clear all',clearQ:'Delete all saved colours?',del:'Delete',
- g:{main:'Main',color:'🎯 What colour is it?',find:'🎨 Find a colour',dalt:'👓 Tell colours apart',sig:'🚦 Signals',test:'🧪 Test',data:'💾 Data',about:'ℹ️ About'},
+ te_open:'✏️ Arrange tiles',te_size:'Tile size',szN:{s:'Small (3 per row)',m:'Normal (2 per row)',l:'Large (2, taller)',xl:'Very large (1 per row)',fit:'Fill the screen'},te_note:'◀ ▶ — move, 👁 — show or hide, ⭐ — important (first, full width).',te_prev:'Earlier',te_next:'Later',te_hide:'Hide',te_show:'Show',te_star:'Make important',te_unstar:'Not important',te_done:'✔ Done',te_reset:'↺ As before',te_resetq:'Put the tiles back as before? Your order, ⭐, hidden tiles and size will be reset.',te_reset_ok:'Tiles are back as before',te_last:'At least one tile must stay on the screen',g:{main:'Main',home:'▦ Home screen',color:'🎯 What colour is it?',find:'🎨 Find a colour',dalt:'👓 Tell colours apart',sig:'🚦 Signals',test:'🧪 Test',data:'💾 Data',about:'ℹ️ About'},
  s_lang:'Menu language',s_names:'Colour names in',s_theme:'Theme',th:{dark:'Dark',light:'Light'},s_zoom:'Allow two-finger zoom',s_zoomN:'Off so the layout is not changed by accident. To enlarge, use 🔍 Magnifier or the phone’s system Magnification in Accessibility.',s_tour:'Offer a step-by-step tour on each screen',s_tourRe:'🎓 Offer the tour again',tr_reset:'The step-by-step tour will be offered again',s_setup:'🔄 First launch again',
  s_auto:'Speak the colour on freeze',s_change:'Speak the colour on every change',s_spot:'Measuring area size',spotN:['small','medium','large'],s_wb:'White balance',wbReset:'Reset white balance',wbSet:'set',wbNone:'not set',
  s_fm:'How to highlight',s_dzT:'Colours that are hard for you',s_dzM:'Mode',s_dzK:'Filter strength',s_sgMode:'Mode',s_sgSpeak:'Speak the colour',s_sgVib:'Vibrate in its own rhythm',
@@ -291,7 +307,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  hlp_t:'❓ Help',hlp_all:'📖 All help',hlp_exp:'Expand all',hlp_col:'Collapse all',hlp_toc:'Tap an item to read it.',hlp_na:'Help is not available.',tr_help:'🎓 Show step by step',
  tr_offer:'Show step by step what is here?',tr_yes:'Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
  su_step:'Step {i} of 2',su_lang:'Language',su_q:'Which colours are hard for you?',su:{rg:'🔴🟢 Red and green',by:'🔵🟡 Blue and yellow',test:'🧪 Not sure — take the test',skip:'👀 Skip'},su_back:'◀ Back',su_note:'You can change everything later in ⚙️.',
- tr:{home:['The main tool: point the camera to learn the colour name.','Other tools: find a colour, tell colours apart, signals, test, magnifier, my colours.','⚙️ Settings: language, colour names, theme.','❓ Help for each screen.'],
+ tr:{home:['The main tool: point the camera to learn the colour name.','Other tools: find a colour, tell colours apart, signals, test, magnifier, my colours.','⚙️ Settings: language, colour names, theme.','❓ Help for each screen.','✏️ Arrange tiles: order, size and which to show. “Fill the screen” — the tiles fill the whole screen exactly.'],
   color:['Point the circle at an object.','Here — the basic colour in large type, the exact shade and names in other languages.','Freeze: stop and touch any spot of the picture.','Compare: remember a colour and point at another one.','White: set it with white paper under artificial light.','💡 Tips — how to get a more accurate colour.'],
   find:['Everything is grey except the chosen colour. Touch an object to highlight its colour.','Choose a colour with a button.','How to show it: the rest in grey or stripes on the colour.'],
   dalt:['The camera picture with the filter.','Which colours are hard for you.','Boost the difference or simulate colour blindness.','Hold “Original” to compare.'],
@@ -793,12 +809,13 @@ function modalOpen(id){closeEl('#'+id);const d=h('div','modal');d.id=id;d.setAtt
 function modalBack(){if(history.state&&history.state.m)history.back();else document.querySelectorAll('.modal').forEach(x=>x.remove())}
 
 /* ======================= ⚙️ Настройки: группы по одной, всё сохраняется сразу (как в «Бачу і кажу») ======================= */
-const SG=['main','color','find','dalt','sig','test','data','about'];
+const SG=['main','home','color','find','dalt','sig','test','data','about'];
 let settG='main';
 const yn=v=>v?t('on'):t('off');
 function settSum(g){
   const s=settings,TT=T[s.lang];
   if(g==='main')return LNAME[s.lang]+' · '+LANGS.filter(l=>s.names[l]).map(l=>l.toUpperCase()).join('+')+' · '+TT.th[s.theme]+(s.tourOffer?' · 🎓':'');
+  if(g==='home')return tileShown().map(k=>TOOL_E[k]).join(' ')+' · '+TT.szN[s.size];
   if(g==='color')return '🔊 '+yn(s.auto)+' · '+TT.spotN[s.spot]+' · ⚪ '+(s.wb?TT.wbSet:TT.wbNone);
   if(g==='find')return TT.fm[s.findMode];
   if(g==='dalt')return TT.dzT[s.dzType]+' · '+TT.dzM[s.dzMode]+(s.dzMode==='fix'?' · '+TT.dzKN[s.dzK]:'');
@@ -839,6 +856,12 @@ const SB={
     F.chk(b,'setTour',TT.s_tour,()=>settings.tourOffer,v=>{settings.tourOffer=v;changed()});
     F.btn(b,'tourReset',TT.s_tourRe,()=>{LS.set('tour',{});settings.tourOffer=true;changed(true);toast(TT.tr_reset)});
     F.btn(b,'setupAgain',TT.s_setup,()=>{modalBack();setTimeout(setupOpen,150)});
+  },
+  home(b){
+    const TT=T[settings.lang];
+    F.sel(b,'setSize',TT.te_size,SIZES.map(x=>[x,TT.szN[x]]),()=>settings.size,v=>{settings.size=v;changed();if(scr==='home')render()});
+    F.btn(b,'setTiles',TT.te_open,()=>{modalBack();setTimeout(()=>{if(scr!=='home')home();TE.on=true;render()},150)});
+    F.btn(b,'setTilesReset',TT.te_reset,()=>{if(confirm(TT.te_resetq)){tileReset();changed(true)}});
   },
   color(b){
     const TT=T[settings.lang];
@@ -892,7 +915,7 @@ function drawHelp(ctx){
 }
 
 /* ======================= 🎓 Обучение по шагам (как в «Бачу і кажу» v12) ======================= */
-const TOUR_S={home:[['.tile.big',0],['.tg',1],['#setBtn',2],['#helpBtn',3]],
+const TOUR_S={home:[['#main .tile',0],['.tg,.tfit',1],['#tileEdit',4],['#setBtn',2],['#helpBtn',3]],
   color:[['.cw',0],['.res',1],['#bFr',2],['#bPin',3],['#bWb',4],['#bTips',5]],
   find:[['.cw',0],['.chips',1],['#fMode',2]],dalt:[['.cw',0],['#dzT',1],['#dzM',2],['#bOrig',3]],
   sig:[['.cw',0],['.sigp',1],['#sgM',2]],test:[['.tintro',0],['#tVis',1],['#tStartF',2]],mag:[['.cw',0],['.magz',1],['.magbox .seg',2]],hist:[['.hl',0]]};
@@ -953,16 +976,69 @@ function setupDraw(){
   d.append(h('p','note',TT.su_note));
 }
 
-/* ======================= Главный экран и навигация ======================= */
-const TOOLS=[['color','🎯',true],['find','🎨'],['dalt','👓'],['sig','🚦'],['test','🧪'],['mag','🔍'],['hist','📒']];
+/* ======================= Главный экран: свой порядок, размер, показать/скрыть, ⭐ важные (v4, как в «Бачу і кажу» v10) =======================
+   settings.order — порядок; settings.tiles — показывать; settings.star — важные: первыми и во всю ширину; settings.size — s/m/l/xl/fit.
+   «fit» — «На весь экран»: плитки рядами точно заполняют свободную площадь без прокрутки; число столбцов подбирается
+   так, чтобы плитки были как можно крупнее; шрифт — по размеру плитки. Перетаскивания нет — кнопками надёжнее. */
+const TOOLS=[['color','🎯'],['find','🎨'],['dalt','👓'],['sig','🚦'],['test','🧪'],['mag','🔍'],['hist','📒']];
+const TOOL_E=Object.fromEntries(TOOLS);
+const SIZES=['s','m','l','xl','fit'];
+const TE={on:false};
+function tileNorm(){const K=TOOLS.map(x=>x[0]);if(!Array.isArray(settings.order))settings.order=[];settings.order=settings.order.filter(k=>K.includes(k));K.forEach(k=>{if(!settings.order.includes(k))settings.order.push(k)});if(!SIZES.includes(settings.size))settings.size='m'}
+const tileList=()=>{const o=settings.order;return o.filter(k=>settings.star[k]).concat(o.filter(k=>!settings.star[k]))};
+const tileShown=()=>tileList().filter(k=>settings.tiles[k]);
+function tileBtn(k){const b=h('button','tile t-'+k+(settings.star[k]?' big':''),null,()=>go(k)),tx=h('div','tx');b.append(h('span','e',TOOL_E[k]));tx.append(h('span','l',t('t_'+k)),h('span','d',t('d_'+k)));b.append(tx);return b}
 function drawHome(m){
-  const g=h('div','tg');
-  for(const[k,e,big]of TOOLS){const b=h('button','tile'+(big?' big':''),null,()=>go(k)),tx=h('div','');b.append(h('span','e',e));tx.append(h('span','l',t('t_'+k)),h('span','d',t('d_'+k)));if(big)b.append(tx);else b.append(...tx.childNodes);g.append(b)}
-  m.append(g);
+  tileNorm();if(TE.on){drawTileEdit(m);return}
+  m.classList.add('sz-'+settings.size);const L=tileShown();
+  const ed=h('button','tedit',t('te_open'),()=>{TE.on=true;render();m.scrollTop=0});ed.id='tileEdit';
+  if(settings.size==='fit'){m.classList.add('fix');const box=h('div','tfit');box.id='tFit';m.append(box,ed);requestAnimationFrame(()=>fitLayout(box,L))}
+  else{const g=h('div','tg');L.forEach(k=>g.append(tileBtn(k)));m.append(g,ed)}
 }
+function fitLayout(box,L){
+  if(!box.isConnected)return;const W=box.clientWidth,H=box.clientHeight,gp=8;if(!W||!H)return;
+  const st=L.filter(k=>settings.star[k]),ns=L.filter(k=>!settings.star[k]);let best=null;
+  for(let c=1;c<=4;c++){if(c>1&&c>ns.length)break;const r=st.length+Math.ceil(ns.length/c);if(!r)continue;const w=(W-(c-1)*gp)/c,hh=(H-(r-1)*gp)/r,sc=Math.min(w,hh*1.25);if(!best||sc>best.sc+2)best={c,r,w,hh,sc}}
+  if(!best)return;box.textContent='';
+  const rows=st.map(k=>[k]),r2=Math.ceil(ns.length/best.c);
+  if(r2){const base=Math.floor(ns.length/r2),extra=ns.length%r2;let i=0;for(let r=0;r<r2;r++){const n=base+(r<extra?1:0);rows.push(ns.slice(i,i+n));i+=n}}
+  for(const row of rows){const rw=h('div','trow');row.forEach(k=>{const b=tileBtn(k),w=(W-(row.length-1)*gp)/row.length;if(w>best.hh*1.9)b.classList.add('wide');rw.append(b)});box.append(rw)}
+  const th=best.hh,tw=best.w;
+  box.style.setProperty('--fe',Math.round(Math.max(22,Math.min(th*0.38,tw*0.3,80)))+'px');
+  box.style.setProperty('--fl',Math.round(Math.max(14,Math.min(th*0.15,tw*0.1,30)))+'px');
+  box.classList.toggle('nod',th<130||tw<120);
+}
+function tileMove(k,d){
+  const L=tileList(),i=L.indexOf(k),j=i+d;if(j<0||j>=L.length||!!settings.star[L[j]]!==!!settings.star[k])return;
+  [L[i],L[j]]=[L[j],L[i]];settings.order=L;saveSettings();render();
+  const b=$('.tile.t-'+k+' .tm'+(d<0?'p':'n'));if(b&&!b.disabled)b.focus();
+}
+function tileShow(k){if(settings.tiles[k]&&tileShown().length<=1){toast(t('te_last'));return}settings.tiles[k]=settings.tiles[k]?0:1;if(!settings.tiles[k])delete settings.star[k];saveSettings();render()}
+function tileStar(k){if(settings.star[k])delete settings.star[k];else{settings.star[k]=1;settings.tiles[k]=1}saveSettings();render()}
+function tileReset(){settings.order=TOOLS.map(x=>x[0]);settings.tiles=Object.fromEntries(TOOLS.map(x=>[x[0],1]));settings.star={color:1};settings.size='m';saveSettings();if(scr==='home')render();toast(t('te_reset_ok'))}
+function drawTileEdit(m){
+  m.append(h('div','lbl',t('te_size')));
+  const sz=h('div','szseg');sz.id='teSize';SIZES.forEach(s=>sz.append(h('button',settings.size===s?'on':'',t('szN')[s],()=>{settings.size=s;saveSettings();render()})));m.append(sz);
+  m.append(h('p','note',t('te_note')));
+  const g=h('div','tg tgedit'),L=tileList();
+  L.forEach((k,i)=>{
+    const on=!!settings.tiles[k],st=!!settings.star[k];
+    const d=h('div','tile t-'+k+(st?' big':'')+(on?'':' off'));d.append(h('span','e',TOOL_E[k]),h('span','l',t('t_'+k)));
+    const c=h('div','tctl');
+    const pv=h('button','tm tmp','◀',()=>tileMove(k,-1)),nx=h('button','tm tmn','▶',()=>tileMove(k,1));
+    pv.disabled=i===0||!!settings.star[L[i-1]]!==st;nx.disabled=i===L.length-1||!!settings.star[L[i+1]]!==st;
+    pv.setAttribute('aria-label',t('te_prev'));nx.setAttribute('aria-label',t('te_next'));
+    const ey=h('button','tm tmv'+(on?' on':''),on?'👁':'🚫',()=>tileShow(k));ey.setAttribute('aria-label',on?t('te_hide'):t('te_show'));
+    const sr=h('button','tm tms'+(st?' on':''),st?'⭐':'☆',()=>tileStar(k));sr.setAttribute('aria-label',st?t('te_unstar'):t('te_star'));
+    if(st)c.append(pv,ey,sr,nx);else c.append(ey,sr,pv,nx);d.append(c);g.append(d);
+  });
+  m.append(g);
+  const r=h('div','row teacts');r.append(h('button','go1 tedone',t('te_done'),()=>{TE.on=false;render()}),h('button','tereset',t('te_reset'),()=>{if(confirm(t('te_resetq')))tileReset()}));m.append(r);
+}
+
+/* ======================= Навигация ======================= */
 let scr='home';
 const DRAW={home:drawHome,color:drawColor,find:drawFind,dalt:drawDalt,sig:drawSig,test:drawTest,mag:drawMag,hist:drawHist};
-const TOOL_E=Object.fromEntries(TOOLS.map(x=>[x[0],x[1]]));
 function render(){
   loopStop();const m=$('#main');m.textContent='';m.className='';document.documentElement.lang=settings.lang;
   $('#homeBtn').hidden=scr==='home';$('#homeBtn').setAttribute('aria-label',t('home'));$('#setBtn').setAttribute('aria-label',t('set'));$('#helpBtn').setAttribute('aria-label',t('help'));
@@ -979,7 +1055,7 @@ function go(s){
   if(s==='test'&&TEST.st==='run'&&scr!=='test')TEST.st='intro';
   scr=s;render();tourSchedule();
 }
-function home(){scr='home';COL.fr=false;COL.snap=null;COL.photo=null;COL.wbMode=false;FIND.fr=false;DZ.fr=false;DZ.snap=null;MAG.fr=false;MAG.snap=null;render();tourSchedule()}
+function home(){scr='home';TE.on=false;COL.fr=false;COL.snap=null;COL.photo=null;COL.wbMode=false;FIND.fr=false;DZ.fr=false;DZ.snap=null;MAG.fr=false;MAG.snap=null;render();tourSchedule()}
 // «Назад» телефона: сначала закрывает окно (справка, настройки, советы), потом обучение, потом — на главный экран
 window.addEventListener('popstate',e=>{
   const mods=[...document.querySelectorAll('.modal')];
@@ -992,7 +1068,7 @@ $('#homeBtn').onclick=()=>{tourEnd();if(history.state&&history.state.s)history.b
 $('#setBtn').onclick=()=>settOpen(SB[scr]?scr:null);
 $('#helpBtn').onclick=helpOpen;
 document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else if(!$('.modal'))render()});
-window.addEventListener('resize',()=>{if(scr==='color')placeRing();if(scr==='sig')sigRing()});
+window.addEventListener('resize',()=>{if(scr==='color')placeRing();if(scr==='sig')sigRing();if(scr==='home'&&!TE.on&&settings.size==='fit'){const b=$('#tFit');if(b)fitLayout(b,tileShown())}});
 function applyTheme(){document.documentElement.dataset.theme=settings.theme;document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F'}
 // Масштаб жестом двумя пальцами: по умолчанию запрещён, чтобы случайно не «разъехался» интерфейс.
 // Android Chrome — meta viewport и touch-action; iPhone (Safari игнорирует user-scalable) — отмена gesturestart; компьютер — Ctrl+колесо.
