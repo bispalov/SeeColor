@@ -182,6 +182,26 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     }
     ok(e2.length === 0, 'нет ошибок JS (' + lang + '): ' + e2.join('; ')); await b.close();
   }
+  // 8. 📖 Прочитать текст (Лупа): вопрос о загрузке с размером → загрузка → текст крупно; второй раз без вопроса; удаление данных
+  { const f = path.join(OUT, 'cam-text.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'МОЛОКО|Їжак і ґудзик|Milk 2.5%']);
+    b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });
+    p = await b.newPage({ viewport: { width: 400, height: 850 }, deviceScaleFactor: 2 }); const e3 = []; p.on('pageerror', e => e3.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); s.magZ = 1; s.auto = false; localStorage.setItem('sc.set', JSON.stringify(s)) });
+    await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(2000); ok(await p.isVisible('#magOcr'), 'лупа: кнопка «Прочитати текст»');
+    await p.click('#magOcr'); await p.waitForTimeout(300);
+    const ask = await p.textContent('#ocrM'); ok(/один раз/.test(ask) && /МБ/.test(ask) && await p.isVisible('#ocrGo') && await p.evaluate(() => MAG.fr), 'перше читання: питає дозвіл, показує розмір (' + (ask.match(/≈[\d,.]+ МБ/) || [''])[0] + '), стоп-кадр зроблено');
+    await p.screenshot({ path: OUT + '/ocr-ask.png' });
+    const t0 = Date.now(); await p.click('#ocrGo'); await p.waitForTimeout(400); await p.screenshot({ path: OUT + '/ocr-load.png' });
+    await p.waitForSelector('#ocrTx, .ocrnone, #ocrM .warn', { timeout: 120000 }); const tx = await p.evaluate(() => OCR.text);
+    ok(/МОЛОКО/i.test(tx) && /жак/.test(tx) && /Milk/i.test(tx), 'текст розпізнано за ' + Math.round((Date.now() - t0) / 1000) + ' с: ' + JSON.stringify(tx));
+    await p.screenshot({ path: OUT + '/ocr-text.png' });
+    await p.click('#ocrM button:has-text("A+")'); ok(await p.evaluate(() => settings.ocrFs === 32 && $('#ocrTx').style.fontSize === '32px'), 'шрифт тексту більшає');
+    await p.goBack(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr === 'mag' && MAG.fr), '«Назад» — Лупа на стоп-кадрі');
+    await p.click('#magOcr'); await p.waitForTimeout(200); ok(!(await p.isVisible('#ocrGo')), 'вдруге — без питання');
+    await p.waitForSelector('#ocrTx', { timeout: 60000 }); await p.goBack(); await p.waitForTimeout(200);
+    await p.evaluate(() => settOpen('data')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
+    p.once('dialog', d => d.accept()); await p.click('#ocrDel'); await p.waitForTimeout(500); ok(await p.evaluate(() => !ocrHave().core), 'дані читання тексту видалено');
+    ok(e3.length === 0, 'нет ошибок JS (текст): ' + e3.join('; ')); await b.close(); }
   // 7. Сигналы: красный и зелёный свет на тёмном фоне (y4m однотонный — яркий цвет на весь кадр)
   for (const [hx, exp] of [['#FF2A1A', 'red'], ['#20E8A0', 'green'], ['#FFC020', 'yellow'], ['#202020', '']]) {
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + y4m(hx)] });
