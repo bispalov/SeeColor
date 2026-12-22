@@ -213,6 +213,15 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.waitForSelector('#ocrTx, .ocrnone', { timeout: 60000 }); const t1 = await p.evaluate(() => OCR.text);
     ok(/МОЛОКО/i.test(t1) && !/Milk/i.test(t1) && !/жак/.test(t1), 'прочитано лише виділене: ' + JSON.stringify(t1));
     await p.goBack(); await p.waitForTimeout(200);
+    // Мова тексту: «Укр» — розпізнає лише українською; «Читати вголос як» змінює голос
+    await p.click('#magOcr'); await p.waitForTimeout(300); await p.click('#olSel button[data-l="uk"]');
+    await p.click('#olSel button[data-l="ru"]'); ok(await p.evaluate(() => settings.ocrLang === 'ru' && ocrLangs().join() === 'ru,uk,en'), 'мова тексту: обрано російську — вона основна');
+    await p.screenshot({ path: OUT + '/ocr-lang.png' }); await p.click('#selAll'); await p.waitForSelector('#ocrTx', { timeout: 60000 });
+    const tU = await p.evaluate(() => [OCR.key, OCR.text, $('#olSay button.on').dataset.l, ocrTextLang(OCR.text)]);
+    ok(tU[0] === 'ru+uk+en' && /МОЛОКО/.test(tU[1]) && /Milk/.test(tU[1]) && tU[2] === 'ru' && tU[3] === 'ru', 'розпізнано з російською першою, голос російський: ' + JSON.stringify(tU));
+    await p.click('#olSay button[data-l="en"]'); ok(await p.evaluate(() => ocrTextLang(OCR.text) === 'en' && $('#ocrTx').lang === 'en'), '«Читати вголос як: Eng» — англійський голос');
+    await p.screenshot({ path: OUT + '/ocr-say.png' }); await p.goBack(); await p.waitForTimeout(200);
+    await p.evaluate(() => { settings.ocrLang = 'auto'; saveSettings() });
     await p.evaluate(() => settOpen('mag')); ok(await p.isVisible('#setOcrSel'), 'налаштування Лупи: виділяти область'); await p.uncheck('#setOcrSel'); await p.goBack(); await p.waitForTimeout(200);
     await p.click('#magOcr'); await p.waitForTimeout(300); ok(!(await p.isVisible('#selBox')), 'без виділення — читає одразу'); await p.waitForSelector('#ocrTx', { timeout: 60000 }); await p.goBack(); await p.waitForTimeout(200);
     await p.evaluate(() => settOpen('data')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
