@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=14;
+const APP_VERSION=15;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -988,18 +988,60 @@ function ocrPrep(cv,flip){
   for(let i=0;i<N;i++){const v=255-Math.min(1,Math.max(0,-sg*P[i])/hi*1.15)*255;o.data[i*4]=o.data[i*4+1]=o.data[i*4+2]=v;o.data[i*4+3]=255;const q=sg*P[i]/hi;if(q<-.45)a++;else if(q>.45)b++}
   g.putImageData(o,0,0);return{cv:out,opp:b/Math.max(1,a)};
 }
+/* Выбор лучшего: сначала исходный кадр (если движок уверен — готово, это быстро); иначе ещё два подготовленных
+   варианта (обе полярности) и для каждой строки берётся самый уверенный из трёх прочтений.
+   Проверено на реальном кадре (белое и бирюзовое на фиолетовом): одна подготовка без выбора портила текст. */
+const ocrClean=s=>{s=s.trim().replace(/^[^\p{L}\p{N}(«"„'+-]+|[^\p{L}\p{N}).,!?%»"'°]+$/gu,'').trim();
+  // одинокая кавычка/тире в начале без пары — обычно точка узора, а не знак
+  if(/^[«"„'-]\s/.test(s)&&!/[»"“']/.test(s.slice(1)))s=s.slice(1).trim();return s};
+const ocrAlnum=s=>s.replace(/[^\p{L}\p{N}]/gu,'').length;
+// Кириллица, прочитанная «латинскими двойниками» (МОЛОКО → MOJIOKO): строка без кириллицы, хотя ждём кириллицу
+const ocrLatOnly=s=>/[A-Za-z]/.test(s)&&!/[\u0400-\u04FF]/.test(s);
+const OCR_LK={A:'А',B:'В',C:'С',E:'Е',H:'Н',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х',Y:'У',3:'З'};
+function ocrFixLat(s){return s.replace(/\b[A-Z3]{3,}\b/g,w=>{const u=w.replace(/JI/g,'Л');return/^[ЛABCEHKMOPTXY3]+$/.test(u)&&/[A-Z]/.test(w)?[...u].map(c=>OCR_LK[c]||c).join(''):w})}
+const OCR_LH=90;
 async function ocrRecog(pic){
-  const lines=x=>(x.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).filter(l=>l.text.trim()),
-    join=L=>({text:L.map(l=>l.text.trim()).join('\n'),conf:L.length?L.reduce((s,l)=>s+l.confidence,0)/L.length:0}),
-    rec=async c=>lines(await OCR.w.recognize(c,{},{text:true,blocks:true}));
-  if(!settings.ocrPrep)return join(await rec(pic));
-  const A=ocrPrep(pic);let L=(await rec(A.cv)).filter(l=>l.confidence>30);
-  if(A.opp>.25){const ov=(a,b)=>{const ix=Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)),iy=Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));return ix*iy/Math.max(1,Math.min((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0)))};
-    for(const l of await rec(ocrPrep(pic,1).cv))if(l.confidence>60&&!L.some(k=>ov(k.bbox,l.bbox)>.3))L.push(l);L.sort((a,b)=>a.bbox.y0-b.bbox.y0||a.bbox.x0-b.bbox.x0)}
-  let R=join(L);
-  // Почти ничего не нашлось — пробуем исходный кадр (на случай, если подготовка помешала)
-  if(R.text.replace(/[^\p{L}\p{N}]/gu,'').length<3){const R2=join(await rec(pic));if(R2.text.replace(/[^\p{L}\p{N}]/gu,'').length>R.text.replace(/[^\p{L}\p{N}]/gu,'').length&&R2.conf>40)R=R2}
-  return R;
+  const lines=x=>(x.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({text:ocrClean(l.text),confidence:l.confidence,bbox:l.bbox})).filter(l=>ocrAlnum(l.text)>0),
+    join=L=>({text:L.map(l=>l.text).join('\n'),conf:L.length?L.reduce((s,l)=>s+l.confidence,0)/L.length:0}),
+    rec=async(c,psm)=>{await OCR.w.setParameters({tessedit_pageseg_mode:psm||'3'});const x=await OCR.w.recognize(c,{},{text:true,blocks:true});OCR.pi=Math.min((OCR.pi||0)+1,(OCR.pt||1)-1);return lines(x)};
+  OCR.pi=0;OCR.pt=1;
+  const cyr=ocrLangs()[0]!=='en',fix=R=>cyr?{...R,text:ocrFixLat(R.text)}:R;
+  const scale=(c,f)=>{const o=document.createElement('canvas');o.width=Math.round(c.width*f);o.height=Math.round(c.height*f);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);return o};
+  // строки другого масштаба — в координаты исходного кадра, чтобы их можно было сравнивать
+  const at=(L,f)=>f===1?L:L.map(l=>({...l,bbox:{x0:l.bbox.x0/f,x1:l.bbox.x1/f,y0:l.bbox.y0/f,y1:l.bbox.y1/f}}));
+  const L0=await rec(pic),R0=join(L0);
+  // Готово сразу, только если каждая строка уверенная и не обрывок (иначе часть надписи могла потеряться)
+  if(!settings.ocrPrep||(L0.length&&L0.every(l=>l.confidence>=80&&ocrAlnum(l.text)>=3)&&!(cyr&&L0.some(l=>ocrFixLat(l.text)!==l.text||/^[A-Z0-9 ]{4,}$/.test(l.text)&&ocrLatOnly(l.text)))))return fix(R0);
+  // «Чистая» строка: почти одни буквы/цифры и слова не из одних обрывков — так отсеивается мусор с узоров и рисунков
+  const clean=l=>{const t=l.text.replace(/\s/g,''),w=l.text.split(/\s+/).filter(Boolean);return ocrAlnum(t)/Math.max(1,t.length)>=.8&&ocrAlnum(l.text)/Math.max(1,w.length)>=2.5};
+  // Масштаб: движок лучше читает строки определённой высоты. По высоте строк первого прочтения
+  // добавляется второй масштаб (крупная надпись на весь экран читалась хуже, чем уменьшенная)
+  const hs=L0.filter(l=>ocrAlnum(l.text)>=3).map(l=>l.bbox.y1-l.bbox.y0).sort((a,b)=>a-b);
+  const fs=[1];if(hs.length){const f=Math.min(2,Math.max(.35,OCR_LH/hs[hs.length>>1]));if(Math.abs(Math.log(f))>.25)fs.push(f)}
+  // Подготовленные варианты (обе полярности) — в режиме «разрозненный текст» (11): надписи среди рисунков и узоров находятся лучше
+  // каждое прочтение помечается номером (pass), чтобы строки разных прочтений могли «голосовать» друг за друга
+  OCR.pi=1;OCR.pt=1+fs.length*3-1;   // сколько ещё проходов — для полосы прогресса
+  let P=[],Rs=[],n=1;const tag=L=>{const k=n++;return L.map(l=>({...l,pass:k}))};
+  for(const f of fs){const c=f===1?pic:scale(pic,f),A=ocrPrep(c).cv,B=ocrPrep(c,1).cv;
+    if(f!==1)Rs=Rs.concat(tag(at(await rec(c),f)));
+    P=P.concat(tag(at(await rec(A,'11'),f)),tag(at(await rec(B,'11'),f)))}
+  const raw=tag([]).concat(L0.map(l=>({...l,pass:0})),Rs);
+  let all=raw.filter(l=>(l.confidence>=70||clean(l)&&l.confidence>=35)&&(ocrAlnum(l.text)>2||l.confidence>=75)).concat(P.filter(l=>l.confidence>=15&&clean(l)));
+  const same=(a,b)=>{const iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);return iy>.5*Math.min(a.y1-a.y0,b.y1-b.y0)&&ix>.3*Math.min(a.x1-a.x0,b.x1-b.x0)};
+  // Голосование: строка, которую на том же месте похоже прочли и другие прочтения, надёжнее (даже если каждое было неуверенным)
+  const nrm=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]/gu,''),sim=(a,b)=>{a=nrm(a);b=nrm(b);if(!a||!b)return 0;const d=Array.from({length:b.length+1},(_,j)=>j);
+    for(let i=1;i<=a.length;i++){let pv=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pv+(a[i-1]===b[j-1]?0:1));pv=t}}return 1-d[b.length]/Math.max(a.length,b.length)};
+  for(const l of all){l.sup=0;for(const m of all)if(m.pass!==l.pass&&same(l.bbox,m.bbox)){const q=sim(l.text,m.text);if(q>=.5)l.sup+=q}}
+  all=all.filter(l=>l.confidence>=60||l.sup>=1);
+  // Строки на одном месте — соперники; побеждает самая уверенная и подтверждённая (при равенстве — длиннее)
+  const sc=l=>l.confidence+2.5*Math.min(12,ocrAlnum(l.text))+20*Math.min(3,l.sup)-(cyr&&ocrLatOnly(l.text)&&/^[A-Z0-9 .,%-]+$/.test(l.text)?25:0);
+  const out=[];for(let l of all.sort((a,b)=>sc(b)-sc(a)))if(!out.some(k=>same(k.bbox,l.bbox))){
+    // почти то же самое прочли и по исходному кадру — берём его: в нём точнее знаки (% , « »), которые подготовка может исказить
+    const o=all.find(m=>m.pass===0&&m!==l&&same(m.bbox,l.bbox)&&sim(m.text,l.text)>=.75&&m.confidence>=l.confidence-15);if(o)l=o;out.push(l)}
+  // одиночная буква/обрывок рядом с настоящими строками — пятно узора
+  if(out.some(l=>ocrAlnum(l.text)>=4))for(let i=out.length;i--;)if(ocrAlnum(out[i].text)<2)out.splice(i,1);
+  out.sort((a,b)=>(a.bbox.y0+a.bbox.y1)/2-(b.bbox.y0+b.bbox.y1)/2||a.bbox.x0-b.bbox.x0);
+  const R=join(out);return fix(ocrAlnum(R.text)>=ocrAlnum(R0.text)*.6||R.conf>R0.conf?R:R0);
 }
 function ocrHead(d,title){const hd=h('div','mh');hd.append(h('h2',null,title),h('button','x',t('close'),modalBack));d.append(hd)}
 function ocrAsk(n){
@@ -1011,7 +1053,7 @@ function ocrAsk(n){
 }
 // Общий прогресс (только растёт): движок 0–35 %, языки 35–80 %, подготовка 80–88 %, чтение 88–100 %
 function ocrLog(m){const d=$('#ocrM');if(!d||!m||typeof m.progress!=='number')return;const st=m.status||'';
-  const ph=/recogn/.test(st)?[.88,1,'ocrRec']:/traineddata/.test(st)?[.35,.8,OCR.dl?'ocrLoad':'ocrInit']:/core/.test(st)?[0,.35,OCR.dl?'ocrLoad':'ocrInit']:[.8,.88,'ocrInit'];
+  const ph=/recogn/.test(st)?[.88+.12*(OCR.pi||0)/(OCR.pt||1),.88+.12*((OCR.pi||0)+1)/(OCR.pt||1),'ocrRec']:/traineddata/.test(st)?[.35,.8,OCR.dl?'ocrLoad':'ocrInit']:/core/.test(st)?[0,.35,OCR.dl?'ocrLoad':'ocrInit']:[.8,.88,'ocrInit'];
   OCR.pmax=Math.max(OCR.pmax||0,ph[0]+(ph[1]-ph[0])*m.progress);ocrProg(d,t(ph[2]),OCR.pmax)}
 function ocrProg(d,txt,p){let s=d.querySelector('.ocrst');if(!s){s=h('div','ocrst');s.append(h('div','ocrsl'),h('div','pbar'));s.lastChild.append(h('i'));d.append(s)}s.firstChild.textContent=txt+(p!=null?' '+Math.round(p*100)+'%':'');s.querySelector('.pbar i').style.width=Math.round((p||0)*100)+'%'}
 async function ocrRun(){

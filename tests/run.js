@@ -248,6 +248,17 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     }
     await p.click('#magOcr'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/ocr-portrait-sel.png' });
     ok(e5.length === 0, 'нет ошибок JS (вертикальний кадр): ' + e5.join('; ')); await b.close(); }
+  // 8в. Справжнє фото з телефона (білий і бірюзовий текст на фіолетовому, крапки й малюнок навколо): виділене і весь кадр
+  { b = await chromium.launch(); p = await b.newPage(); const e6 = []; p.on('pageerror', e => e6.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); s.ocrLang = 'uk'; localStorage.setItem('sc.set', JSON.stringify(s)) }); await p.reload();
+    const res = await p.evaluate(async () => {
+      await ocrScript(); const B = ocrBase(); OCR.w = await Tesseract.createWorker(['ukr', 'rus', 'eng'], 1, { workerPath: B + 'worker.min.js', corePath: B + 'core', langPath: B + 'lang', workerBlobURL: false, cacheMethod: 'none' });
+      const load = u => new Promise(r => { const i = new Image(); i.onload = () => { const c = document.createElement('canvas'); c.width = i.width * 2.5; c.height = i.height * 2.5; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); r(c) }; i.src = u });
+      const out = []; for (const f of ['sel', 'frame']) { MAG.snap = await load('tests/img/real-label-' + f + '.png'); OCR.vis = { x: 0, y: 0, w: MAG.snap.width, h: MAG.snap.height }; OCR.rect = f === 'sel' ? { x: 0, y: 0, w: 1, h: 1 } : null; const t0 = performance.now(); out.push((await ocrRecog(ocrCrop())).text + ' [' + ((performance.now() - t0) / 1000).toFixed(1) + ' с]') }
+      await OCR.w.terminate(); OCR.w = null; return out });
+    ok(/озчи/i.test(res[0]) && /ротов/i.test(res[0]) && /порожнини/i.test(res[0]), 'справжнє фото, виділене: ' + JSON.stringify(res[0]));
+    ok(/озчи/i.test(res[1]) && /отов/i.test(res[1]) && /порожнини/i.test(res[1]), 'справжнє фото, весь кадр: ' + JSON.stringify(res[1]));
+    ok(e6.length === 0, 'нет ошибок JS (справжнє фото): ' + e6.join('; ')); await b.close(); }
   // 9. Текст на кольоровому фоні (жовте на помаранчевому, нерівне світло): з підсиленням контрасту читається; без нього — для порівняння
   { const f = path.join(OUT, 'cam-text2.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'АКЦІЯ|Знижка 30%|до 31 грудня', '#FFE040', '#E07010']);
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });
