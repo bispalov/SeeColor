@@ -227,6 +227,16 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.evaluate(() => settOpen('data')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
     p.once('dialog', d => d.accept()); await p.click('#ocrDel'); await p.waitForTimeout(500); ok(await p.evaluate(() => !ocrHave().core), 'дані читання тексту видалено');
     ok(e3.length === 0, 'нет ошибок JS (текст): ' + e3.join('; ')); await b.close(); }
+  // 9. Текст на кольоровому фоні (жовте на помаранчевому, нерівне світло): з підсиленням контрасту читається; без нього — для порівняння
+  { const f = path.join(OUT, 'cam-text2.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'АКЦІЯ|Знижка 30%|до 31 грудня', '#FFE040', '#E07010']);
+    b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });
+    p = await b.newPage({ viewport: { width: 400, height: 850 } }); const e4 = []; p.on('pageerror', e => e4.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); Object.assign(s, { magZ: 1, auto: false, ocrSel: false }); localStorage.setItem('sc.set', JSON.stringify(s)); localStorage.setItem('sc.ocr', JSON.stringify({ core: true, l: ['uk', 'ru', 'en'] })) });
+    await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(2000); await p.screenshot({ path: OUT + '/ocr-color-cam.png' });
+    const read = async () => { await p.click('#magOcr'); await p.waitForSelector('#ocrTx, .ocrnone, #ocrM .warn', { timeout: 90000 }); const x = await p.evaluate(() => OCR.text); await p.goBack(); await p.waitForTimeout(300); return x };
+    const withPrep = await read(); await p.evaluate(() => { settings.ocrPrep = false; saveSettings() }); const noPrep = await read();
+    ok(/АКЦ/.test(withPrep) && /30%/.test(withPrep) && /грудня/.test(withPrep), 'кольоровий фон: з підсиленням ' + JSON.stringify(withPrep) + '; без нього ' + JSON.stringify(noPrep));
+    ok(e4.length === 0, 'нет ошибок JS (кольоровий фон): ' + e4.join('; ')); await b.close(); }
   // 7. Сигналы: красный и зелёный свет на тёмном фоне (y4m однотонный — яркий цвет на весь кадр)
   for (const [hx, exp] of [['#FF2A1A', 'red'], ['#20E8A0', 'green'], ['#FFC020', 'yellow'], ['#202020', '']]) {
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + y4m(hx)] });
