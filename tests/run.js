@@ -189,6 +189,10 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); s.magZ = 1; s.auto = false; localStorage.setItem('sc.set', JSON.stringify(s)) });
     await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(2000); ok(await p.isVisible('#magOcr'), 'лупа: кнопка «Прочитати текст»');
     await p.click('#magOcr'); await p.waitForTimeout(300);
+    ok(await p.isVisible('#selBox') && await p.isVisible('#selRead') && await p.evaluate(() => MAG.fr), 'читання: стоп-кадр і рамка для виділення');
+    await p.screenshot({ path: OUT + '/ocr-sel.png' });
+    await p.goBack(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr === 'mag' && !MAG.selOn && MAG.fr), '«Назад» прибирає рамку, лишається стоп-кадр');
+    await p.click('#magOcr'); await p.waitForTimeout(300); await p.click('#selAll'); await p.waitForTimeout(400);
     const ask = await p.textContent('#ocrM'); ok(/один раз/.test(ask) && /МБ/.test(ask) && await p.isVisible('#ocrGo') && await p.evaluate(() => MAG.fr), 'перше читання: питає дозвіл, показує розмір (' + (ask.match(/≈[\d,.]+ МБ/) || [''])[0] + '), стоп-кадр зроблено');
     await p.screenshot({ path: OUT + '/ocr-ask.png' });
     const t0 = Date.now(); await p.click('#ocrGo'); await p.waitForTimeout(400); await p.screenshot({ path: OUT + '/ocr-load.png' });
@@ -197,8 +201,20 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.screenshot({ path: OUT + '/ocr-text.png' });
     await p.click('#ocrM button:has-text("A+")'); ok(await p.evaluate(() => settings.ocrFs === 32 && $('#ocrTx').style.fontSize === '32px'), 'шрифт тексту більшає');
     await p.goBack(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr === 'mag' && MAG.fr), '«Назад» — Лупа на стоп-кадрі');
-    await p.click('#magOcr'); await p.waitForTimeout(200); ok(!(await p.isVisible('#ocrGo')), 'вдруге — без питання');
-    await p.waitForSelector('#ocrTx', { timeout: 60000 }); await p.goBack(); await p.waitForTimeout(200);
+    // Вдруге: виділяємо рамкою лише перший рядок («МОЛОКО») пальцем — читається тільки він, без питання про завантаження
+    await p.click('#magOcr'); await p.waitForTimeout(300);
+    const pts = await p.evaluate(() => { const ov = $('#selOv').getBoundingClientRect(), c = $('#magV').parentNode.getBoundingClientRect(), W = MAG.snap.width, H = MAG.snap.height, s = Math.max(c.width / W, c.height / H), hh = Math.min(H, c.height / s), y0 = (H - hh) / 2;
+      const fy = Y => (Y - y0) / hh; return [ov.left + ov.width * 0.01, ov.top + ov.height * fy(200), ov.left + ov.width * 0.99, ov.top + ov.height * fy(298)] });
+    const drag = async (x0, y0, x1, y1) => { await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x1, y1, { steps: 6 }); await p.mouse.up() };
+    const cs = await p.evaluate(() => { const b = $('#selBox').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom] });
+    await drag(cs[0], cs[1], pts[0], pts[1]); await drag(cs[2], cs[3], pts[2], pts[3]);
+    await p.screenshot({ path: OUT + '/ocr-sel2.png' }); await p.click('#selRead'); await p.waitForTimeout(300);
+    ok(!(await p.isVisible('#ocrGo')), 'вдруге — без питання');
+    await p.waitForSelector('#ocrTx, .ocrnone', { timeout: 60000 }); const t1 = await p.evaluate(() => OCR.text);
+    ok(/МОЛОКО/i.test(t1) && !/Milk/i.test(t1) && !/жак/.test(t1), 'прочитано лише виділене: ' + JSON.stringify(t1));
+    await p.goBack(); await p.waitForTimeout(200);
+    await p.evaluate(() => settOpen('mag')); ok(await p.isVisible('#setOcrSel'), 'налаштування Лупи: виділяти область'); await p.uncheck('#setOcrSel'); await p.goBack(); await p.waitForTimeout(200);
+    await p.click('#magOcr'); await p.waitForTimeout(300); ok(!(await p.isVisible('#selBox')), 'без виділення — читає одразу'); await p.waitForSelector('#ocrTx', { timeout: 60000 }); await p.goBack(); await p.waitForTimeout(200);
     await p.evaluate(() => settOpen('data')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
     p.once('dialog', d => d.accept()); await p.click('#ocrDel'); await p.waitForTimeout(500); ok(await p.evaluate(() => !ocrHave().core), 'дані читання тексту видалено');
     ok(e3.length === 0, 'нет ошибок JS (текст): ' + e3.join('; ')); await b.close(); }
