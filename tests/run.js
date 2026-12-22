@@ -270,6 +270,36 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const toast = await p.textContent('.toast').catch(() => '');
     ok(/^SeeColor-lupa-\d{8}-\d{6}\.jpg$/.test(dl.suggestedFilename()) && info[0] > 100 && info[2] < 20 && /Завантаження/.test(toast), 'зберегти: ' + dl.suggestedFilename() + ' ' + info.join('×') + ' «' + toast + '»');
     ok(e7.length === 0, 'нет ошибок JS (зберегти кадр): ' + e7.join('; ')); await b.close(); }
+  // 8д. Стоп-кадр збільшено — тягнемо одним пальцем: кадр їде за пальцем, не далі країв; два пальці не масштабують сторінку;
+  //     читання тексту, збереження і «Який тут колір?» беруть зсунуту частину
+  { const f = path.join(OUT, 'cam-portrait.y4m');
+    b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] }); const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true, acceptDownloads: true });
+    p = await ctx.newPage(); const e8 = []; p.on('pageerror', e => e8.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); Object.assign(s, { magZ: 3, auto: false, ocrSel: false }); localStorage.setItem('sc.set', JSON.stringify(s)); localStorage.setItem('sc.ocr', JSON.stringify({ core: true, l: ['uk', 'ru', 'en'] })) });
+    await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(2000); await p.evaluate(() => { magFreeze(); render() }); await p.waitForTimeout(300);
+    const box = await p.evaluate(() => { const r = $('#magV').parentNode.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] });
+    const cx = box[0] + box[2] / 2, cy = box[1] + box[3] / 2;
+    const drag = async (dx, dy) => { await p.mouse.move(cx, cy); await p.mouse.down(); await p.mouse.move(cx + dx, cy + dy, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(100) };
+    await drag(0, -120); const t1 = await p.evaluate(() => [MAG.px, MAG.py, $('#magV').style.transform]);
+    ok(t1[0] === 0 && Math.abs(t1[1] + 120) < 2 && /translate\(0px, -12\d/.test(t1[2]), 'зсув пальцем: кадр поїхав за пальцем ' + JSON.stringify(t1));
+    await drag(0, -2000); const t2 = await p.evaluate(() => [MAG.py, $('#magV').parentNode.clientHeight]);
+    ok(Math.abs(t2[0] + t2[1]) < 2, 'зсув: не далі краю (макс. ' + -t2[1] + '): ' + t2[0]);
+    // дві точки дотику через CDP: масштаб сторінки не змінюється, кадр не стрибає
+    const cdp = await ctx.newCDPSession(p); const tp = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
+    const py0 = await p.evaluate(() => MAG.py);
+    await tp('touchStart', [[cx - 30, cy], [cx + 30, cy]]); for (let i = 1; i <= 6; i++) await tp('touchMove', [[cx - 30 - i * 20, cy], [cx + 30 + i * 20, cy]]); await tp('touchEnd', []); await p.waitForTimeout(200);
+    const pz = await p.evaluate(() => [visualViewport.scale, MAG.py, settings.magZ]);
+    ok(pz[0] === 1 && pz[2] === 3 && Math.abs(pz[1] - py0) < 2, 'два пальці: сторінка не масштабується, кадр на місці ' + JSON.stringify(pz));
+    // зсуваємо так, щоб у центрі вікна був нижній рядок «Milk 2.5%» (на 120 px кадру нижче центру) → читається він, а не «МОЛОКО»
+    await p.evaluate(() => { const c = $('#magV').parentNode.getBoundingClientRect(), s0 = Math.max(c.width / MAG.snap.width, c.height / MAG.snap.height); MAG.py = -120 * 3 * s0; magZoom() });
+    await p.click('#magOcr'); await p.waitForSelector('#ocrTx, .ocrnone', { timeout: 60000 }); const tx = await p.evaluate(() => OCR.text); await p.goBack(); await p.waitForTimeout(300);
+    ok(/2\./.test(tx) && !/МОЛОКО/.test(tx), 'читання бере зсунуту частину: ' + JSON.stringify(tx));
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#magSave')]); const fp = path.join(OUT, 'saved-pan.jpg'); await dl.saveAs(fp); ok(fs.statSync(fp).size > 1000, 'збереження після зсуву');
+    await p.click('#magCol'); await p.waitForTimeout(600); const cp = await p.evaluate(() => [scr, COL.pt[1], COL.z]);
+    ok(cp[0] === 'color' && cp[1] > .55 && cp[2] > 2.5, '«Який тут колір?» — та сама зсунута точка ' + JSON.stringify(cp));
+    await p.screenshot({ path: OUT + '/pan-color.png' }); await p.goBack(); await p.waitForTimeout(400);
+    ok(await p.evaluate(() => scr === 'mag' && MAG.fr && MAG.py < -100), 'назад у Лупу — кадр зсунутий як був');
+    ok(e8.length === 0, 'нет ошибок JS (зсув): ' + e8.join('; ')); await b.close(); }
   // 9. Текст на кольоровому фоні (жовте на помаранчевому, нерівне світло): з підсиленням контрасту читається; без нього — для порівняння
   { const f = path.join(OUT, 'cam-text2.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'АКЦІЯ|Знижка 30%|до 31 грудня', '#FFE040', '#E07010']);
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });

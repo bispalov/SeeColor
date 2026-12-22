@@ -65,7 +65,7 @@ main.fix{overflow:hidden;display:flex;flex-direction:column}
 .side{flex:none;display:flex;flex-direction:column;gap:6px}
 .cw{position:relative;height:calc(100dvh - 520px);min-height:170px;overflow:hidden;border-radius:14px;background:#000;touch-action:manipulation}
 .fixscr>.cw{flex:1 1 0;height:auto;min-height:110px}
-.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center}.cv.contain{object-fit:contain}
+.cw.pan{cursor:grab}.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center}.cv.contain{object-fit:contain}
 .hidv{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
 .ring{position:absolute;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #000;transform:translate(-50%,-50%);pointer-events:none}
 .ring::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%)}
@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=16;
+const APP_VERSION=17;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -855,16 +855,27 @@ function drawTest(m){
 const MAG={fr:false,snap:null,zf:1,selOn:false,sel:null,after:null};
 function magZoom(){
   const c=camCap().zoom,v=$('#magV');if(!v)return;const z=settings.magZ;
-  if(MAG.fr){v.style.transform='scale('+Math.max(1,z/MAG.zf)+')';return}
+  if(MAG.fr){magPanClamp();const k=Math.max(1,z/MAG.zf);v.style.transform=k>1?'translate('+MAG.px+'px,'+MAG.py+'px) scale('+k+')':'';return}
   if(c&&c.max>c.min){camTrack().applyConstraints({advanced:[{zoom:Math.min(c.max,c.min+(z-1)*(c.max-c.min)/7)}]}).catch(()=>{});v.style.transform=''}
   else v.style.transform='scale('+z+')';
+}
+/* Сдвиг увеличенного стоп-кадра одним пальцем (как в галерее): кадр едет за пальцем, края не уходят внутрь окна.
+   Два пальца ничего не делают — масштаб страницы по-прежнему выключен; увеличение — кнопками − ＋.
+   MAG.px/py — сдвиг в пикселях экрана; его учитывают чтение текста, сохранение кадра и переход в «Какой здесь цвет?». */
+function magPanClamp(){const v=$('#magV');if(!v||!v.parentNode){MAG.px=MAG.py=0;return}const k=Math.max(1,settings.magZ/(MAG.zf||1)),W=v.parentNode.clientWidth,H=v.parentNode.clientHeight,
+  mx=(k-1)*W/2,my=(k-1)*H/2;MAG.px=Math.max(-mx,Math.min(mx,MAG.px||0));MAG.py=Math.max(-my,Math.min(my,MAG.py||0))}
+function magPan(w){
+  w.style.touchAction='none';w.classList.add('pan');const P=new Map();let g=null;
+  w.addEventListener('pointerdown',e=>{if(!MAG.fr||MAG.selOn)return;try{w.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,1);g=P.size===1?{x:e.clientX,y:e.clientY,px:MAG.px||0,py:MAG.py||0}:null});
+  w.addEventListener('pointermove',e=>{if(!g||!P.has(e.pointerId)||P.size!==1)return;MAG.px=g.px+e.clientX-g.x;MAG.py=g.py+e.clientY-g.y;magZoom()});
+  const end=e=>{P.delete(e.pointerId);g=null};w.addEventListener('pointerup',end);w.addEventListener('pointercancel',end);
 }
 function drawMag(m){
   m.classList.add('fix');
   const box=h('div','fixscr magbox'+(settings.magFs?' fs':'')),w=h('div','cw'),side=h('div','side');let v;
   if(MAG.fr&&MAG.snap){v=MAG.snap;v.id='magV';v.className='cv mc'+settings.magC}
   else{MAG.fr=false;v=camVideo('cv mc'+settings.magC,'magV');v.addEventListener('playing',()=>setTimeout(magZoom,150),{once:true})}
-  w.append(v);if(v.tagName==='VIDEO')camErr(w);
+  w.append(v);if(v.tagName==='VIDEO')camErr(w);else magPan(w);
   if(MAG.selOn&&MAG.fr){selDraw(w,side);box.append(w,side);m.append(box);setTimeout(magZoom,0);return}
   const zl=h('div','magz'),zt=h('span','mgzt',settings.magZ+'×');
   const zb=(s,d)=>h('button','',s,()=>{settings.magZ=Math.max(1,Math.min(8,settings.magZ+d));saveSettings();zt.textContent=settings.magZ+'×';magZoom();zm.disabled=settings.magZ<=1;zp.disabled=settings.magZ>=8});
@@ -886,11 +897,11 @@ function drawMag(m){
    «Назад» возвращает в Лупу на тот же стоп-кадр. */
 function magToColor(){
   if(!MAG.snap)return;const c=document.createElement('canvas');c.width=MAG.snap.width;c.height=MAG.snap.height;c.getContext('2d').drawImage(MAG.snap,0,0);
-  const z=Math.max(1,settings.magZ/MAG.zf);
-  COL.snap=c;COL.photo=null;COL.fr=true;COL.pt=[.5,.5];COL.z=1;COL.tx=COL.ty=0;COL.ema=null;
-  const raw=sample(c,.5,.5,SPOT[settings.spot]/z);if(raw){COL.cur=analyse(wbApply(raw));COL.shown=COL.cur.i}
+  const z=Math.max(1,settings.magZ/MAG.zf),V=ocrVis(),mw=$('#magV')&&$('#magV').parentNode,pw=mw?[mw.clientWidth,mw.clientHeight]:[1,1],pan=[MAG.px||0,MAG.py||0];
+  COL.snap=c;COL.photo=null;COL.fr=true;COL.pt=[(V.x+V.w/2)/c.width,(V.y+V.h/2)/c.height];COL.z=1;COL.tx=COL.ty=0;COL.ema=null;
+  const raw=sample(c,COL.pt[0],COL.pt[1],SPOT[settings.spot]/z);if(raw){COL.cur=analyse(wbApply(raw));COL.shown=COL.cur.i}
   tourEnd();history.pushState({s:'color'},'');scr='color';render();
-  if(z>1)requestAnimationFrame(()=>zSet(z));
+  if(z>1)requestAnimationFrame(()=>{zSet(z);const e=$('#cV');if(e&&(pan[0]||pan[1])){const q=e.parentNode;COL.tx+=pan[0]*q.clientWidth/pw[0];COL.ty+=pan[1]*q.clientHeight/pw[1];zApply()}});
   if(COL.cur&&settings.auto)speakColor(COL.cur);
 }
 
@@ -916,9 +927,11 @@ function ocrScript(){return new Promise((ok,no)=>{if(window.Tesseract)return ok(
 // Какая часть кадра видна в окне сейчас (окно обрезает кадр «по заполнению» + цифровое увеличение) — в пикселях кадра.
 // Запоминается в момент выбора (OCR.vis): после выхода из режима рамки окно другого размера, и пересчёт по нему сдвигал область.
 function ocrVis(){
-  const src=MAG.snap,el=$('#magV');const W=src.width,H=src.height;let w=W,hh=H;
-  if(el&&el.parentNode){const c=el.parentNode.getBoundingClientRect();if(c.width&&c.height){const s=Math.max(c.width/W,c.height/H);w=Math.min(W,c.width/s);hh=Math.min(H,c.height/s)}}
-  const k=Math.max(1,settings.magZ/MAG.zf);w/=k;hh/=k;return{x:(W-w)/2,y:(H-hh)/2,w,h:hh};
+  const src=MAG.snap,el=$('#magV');const W=src.width,H=src.height;let w=W,hh=H,s0=1;
+  if(el&&el.parentNode){const c=el.parentNode.getBoundingClientRect();if(c.width&&c.height){s0=Math.max(c.width/W,c.height/H);w=Math.min(W,c.width/s0);hh=Math.min(H,c.height/s0)}}
+  const k=Math.max(1,settings.magZ/MAG.zf);w/=k;hh/=k;
+  // сдвиг пальцем (MAG.px/py, пиксели экрана) → в пиксели кадра
+  let x=(W-w)/2-(MAG.px||0)/(k*s0),y=(H-hh)/2-(MAG.py||0)/(k*s0);x=Math.max(0,Math.min(W-w,x));y=Math.max(0,Math.min(H-hh,y));return{x,y,w,h:hh};
 }
 function ocrCrop(){
   const src=MAG.snap,V=OCR.vis||ocrVis();let{x,y,w}=V,hh=V.h;
@@ -939,7 +952,7 @@ function magSave(){
     a.href=URL.createObjectURL(b);a.download='SeeColor-lupa-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+'.jpg';
     document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);toast(t('mgSaved'),3500)},'image/jpeg',0.92);
 }
-function magFreeze(){const c=snapVideo($('#magV'));if(!c)return false;MAG.snap=c;const hz=camCap().zoom;MAG.zf=hz&&hz.max>hz.min?settings.magZ:1;MAG.fr=true;camOff();return true}
+function magFreeze(){const c=snapVideo($('#magV'));if(!c)return false;MAG.px=MAG.py=0;MAG.snap=c;const hz=camCap().zoom;MAG.zf=hz&&hz.max>hz.min?settings.magZ:1;MAG.fr=true;camOff();return true}
 function ocrStart(){
   if(OCR.busy)return;
   if(!MAG.fr){if(!magFreeze()){toast(t('ocrNoCam'));return}}
