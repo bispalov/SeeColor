@@ -259,6 +259,17 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     ok(/озчи/i.test(res[0]) && /ротов/i.test(res[0]) && /порожнини/i.test(res[0]), 'справжнє фото, виділене: ' + JSON.stringify(res[0]));
     ok(/озчи/i.test(res[1]) && /отов/i.test(res[1]) && /порожнини/i.test(res[1]), 'справжнє фото, весь кадр: ' + JSON.stringify(res[1]));
     ok(e6.length === 0, 'нет ошибок JS (справжнє фото): ' + e6.join('; ')); await b.close(); }
+  // 8г. 💾 Зберегти стоп-кадр: вимкнено без стоп-кадру; на стоп-кадрі — JPEG видимої частини (Чітко — сірий)
+  { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 400, height: 850 }, acceptDownloads: true }); const e7 = []; p.on('pageerror', e => e7.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1500);
+    ok(await p.isDisabled('#magSave'), 'зберегти: без стоп-кадру кнопка вимкнена');
+    await p.evaluate(() => { settings.magC = 1; saveSettings() }); await p.evaluate(() => { magFreeze(); render() }); await p.waitForTimeout(300);
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#magSave')]); const fp = path.join(OUT, 'saved.jpg'); await dl.saveAs(fp);
+    const info = await p.evaluate(async u => { const i = new Image(); await new Promise(r => { i.onload = r; i.src = u }); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let sat = 0; for (let k = 0; k < d.length; k += 400) sat = Math.max(sat, Math.max(d[k], d[k + 1], d[k + 2]) - Math.min(d[k], d[k + 1], d[k + 2])); return [i.width, i.height, sat] }, 'data:image/jpeg;base64,' + fs.readFileSync(fp).toString('base64'));
+    const toast = await p.textContent('.toast').catch(() => '');
+    ok(/^SeeColor-lupa-\d{8}-\d{6}\.jpg$/.test(dl.suggestedFilename()) && info[0] > 100 && info[2] < 20 && /Завантаження/.test(toast), 'зберегти: ' + dl.suggestedFilename() + ' ' + info.join('×') + ' «' + toast + '»');
+    ok(e7.length === 0, 'нет ошибок JS (зберегти кадр): ' + e7.join('; ')); await b.close(); }
   // 9. Текст на кольоровому фоні (жовте на помаранчевому, нерівне світло): з підсиленням контрасту читається; без нього — для порівняння
   { const f = path.join(OUT, 'cam-text2.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'АКЦІЯ|Знижка 30%|до 31 грудня', '#FFE040', '#E07010']);
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });
