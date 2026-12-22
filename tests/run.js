@@ -227,6 +227,27 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.evaluate(() => settOpen('data')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
     p.once('dialog', d => d.accept()); await p.click('#ocrDel'); await p.waitForTimeout(500); ok(await p.evaluate(() => !ocrHave().core), 'дані читання тексту видалено');
     ok(e3.length === 0, 'нет ошибок JS (текст): ' + e3.join('; ')); await b.close(); }
+  // 8б. Вертикальний кадр (як у телефона): вікно з рамкою того ж розміру, що й до неї; виділена одна строка не по центру — читається саме вона
+  { const f = path.join(OUT, 'cam-portrait.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'МОЛОКО|Їжак і ґудзик|Milk 2.5%', '#141414', '#F5F2E8', 'portrait']);
+    b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });
+    p = await b.newPage({ viewport: { width: 390, height: 800 } }); const e5 = []; p.on('pageerror', e => e5.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); Object.assign(s, { magZ: 1, auto: false }); localStorage.setItem('sc.set', JSON.stringify(s)); localStorage.setItem('sc.ocr', JSON.stringify({ core: true, l: ['uk', 'ru', 'en'] })) });
+    await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(2000);
+    const area = () => p.evaluate(() => { const c = $('#magV').parentNode.getBoundingClientRect(); return [Math.round(c.width), Math.round(c.height)] });
+    const a0 = await area(); await p.click('#magOcr'); await p.waitForTimeout(300); const a1 = await area();
+    ok(Math.abs(a0[1] - a1[1]) <= 2 && a0[0] === a1[0], 'рамка: вікно з кадром не зменшилось ' + a0 + ' → ' + a1);
+    for (const [Y0, Y1, re, bad, nm] of [[-50, 35, /гудзик/, /МОЛОКО|Milk/, 'середній рядок'], [40, 125, /Milk/, /МОЛОКО|гудзик/, 'нижній рядок'], [-145, -55, /МОЛОКО/, /гудзик|Milk/, 'верхній рядок']]) {
+      if (!(await p.isVisible('#selOv'))) { await p.click('#magOcr'); await p.waitForTimeout(300) }
+      const pts = await p.evaluate(([Y0, Y1]) => { const ov = $('#selOv').getBoundingClientRect(), c = $('#magV').parentNode.getBoundingClientRect(), W = MAG.snap.width, H = MAG.snap.height, s = Math.max(c.width / W, c.height / H), hh = Math.min(H, c.height / s), y0 = (H - hh) / 2;
+        return [ov.left + 4, ov.top + ov.height * (H / 2 + Y0 - y0) / hh, ov.right - 4, ov.top + ov.height * (H / 2 + Y1 - y0) / hh] }, [Y0, Y1]);
+      const cs = await p.evaluate(() => { const b = $('#selBox').getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom] });
+      const drag = async (x0, y0, x1, y1) => { await p.mouse.move(x0, y0); await p.mouse.down(); await p.mouse.move(x1, y1, { steps: 6 }); await p.mouse.up() };
+      if (pts[1] < cs[3]) { await drag(cs[0], cs[1], pts[0], pts[1]); await drag(cs[2], cs[3], pts[2], pts[3]) } else { await drag(cs[2], cs[3], pts[2], pts[3]); await drag(cs[0], cs[1], pts[0], pts[1]) }
+      await p.click('#selRead'); await p.waitForSelector('#ocrTx, .ocrnone', { timeout: 60000 }); const tx = await p.evaluate(() => OCR.text);
+      ok(re.test(tx) && !bad.test(tx), 'вертикальний кадр, ' + nm + ': ' + JSON.stringify(tx)); await p.goBack(); await p.waitForTimeout(300);
+    }
+    await p.click('#magOcr'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/ocr-portrait-sel.png' });
+    ok(e5.length === 0, 'нет ошибок JS (вертикальний кадр): ' + e5.join('; ')); await b.close(); }
   // 9. Текст на кольоровому фоні (жовте на помаранчевому, нерівне світло): з підсиленням контрасту читається; без нього — для порівняння
   { const f = path.join(OUT, 'cam-text2.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'АКЦІЯ|Знижка 30%|до 31 грудня', '#FFE040', '#E07010']);
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });

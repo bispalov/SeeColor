@@ -30,6 +30,9 @@ def text_y4m(path, lines, W=960, H=720, frames=4, fg=(20, 20, 20), bg=(245, 242,
         fo.write(f'YUV4MPEG2 W{W} H{H} F30:1 Ip A1:1 C420jpeg\n'.encode())
         for _ in range(frames): fo.write(b'FRAME\n'); fo.write(Y.tobytes()); fo.write(U.tobytes()); fo.write(V.tobytes())
 hx = lambda h: tuple(int(h.lstrip('#')[i:i+2], 16) for i in (0, 2, 4))
-if sys.argv[2] == 'text': text_y4m(sys.argv[1], sys.argv[3].split('|'), **({'fg': hx(sys.argv[4]), 'bg': hx(sys.argv[5])} if len(sys.argv) > 5 else {}))
+if sys.argv[2] == 'text':
+    kw = {'fg': hx(sys.argv[4]), 'bg': hx(sys.argv[5])} if len(sys.argv) > 5 else {}
+    if len(sys.argv) > 6 and sys.argv[6] == 'portrait': kw.update(W=720, H=1280)   # телефон вертикально — кадр «стоя»
+    text_y4m(sys.argv[1], sys.argv[3].split('|'), **kw)
 else:
     h = sys.argv[2].lstrip('#'); y4m(sys.argv[1], (int(h[0:2],16),int(h[2:4],16),int(h[4:6],16)))

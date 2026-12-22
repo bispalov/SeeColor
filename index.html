@@ -134,7 +134,8 @@ table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;bor
 .selh.nw{left:-9px;top:-9px}.selh.ne{right:-9px;top:-9px}.selh.sw{left:-9px;bottom:-9px}.selh.se{right:-9px;bottom:-9px}
 .olang{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.olang .olk{font-size:16px;font-weight:600;flex:none}#ocrM .olang .olk{flex:1 1 100%}.olang button{flex:1 1 0;min-height:48px;font-size:17px;padding:2px 4px}
 #ocrM .olang{margin:6px 0 10px}
-.selhint{margin:0;font-size:16px;font-weight:600;line-height:1.35}.selrow button{flex:1 1 0;min-height:52px}
+.selhint{position:absolute;left:8px;right:8px;top:8px;z-index:5;pointer-events:none;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;line-height:1.3}
+.selside{justify-content:flex-end;gap:4px}.selrow button{flex:1 1 0;min-height:52px}
 .ocrask{font-size:19px;line-height:1.45}.warn{color:var(--hit)}.ocrst{margin:16px 0}.ocrsl{font-size:19px;font-weight:700;margin-bottom:8px}
 .pbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--hi);transition:width .2s}
 .ocrbar{position:sticky;top:48px;background:var(--bg);padding:6px 0;z-index:2}.ocrbar button{min-height:52px;flex:1 1 auto}
@@ -196,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=13;
+const APP_VERSION=14;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -877,6 +878,7 @@ function drawMag(m){
   const oc=h('button','go1 magocr',t('ocrBtn'),ocrStart);oc.id='magOcr';sg.append(oc);
   if(MAG.fr){const mc=h('button','go1 magcol','🎯 '+t('mgCol'),magToColor);mc.id='magCol';sg.append(mc)}
   side.append(zl,sg);box.append(w,side);m.append(box);if(CAM.st||MAG.fr)setTimeout(magZoom,0);
+  requestAnimationFrame(()=>{if(side.isConnected)MAG.sideH=side.offsetHeight});
 }
 /* Стоп-кадр Лупы → «Какой это цвет?»: тот же кадр с тем же увеличением; цвета — настоящие (контраст Лупы только для показа).
    «Назад» возвращает в Лупу на тот же стоп-кадр. */
@@ -909,18 +911,30 @@ function ocrNeed(){const H=ocrHave(),need=ocrLangs().filter(l=>!H.l.includes(l))
 const mbTxt=x=>(Math.round(x*10)/10).toLocaleString(VOICE[settings.lang]);
 function ocrScript(){return new Promise((ok,no)=>{if(window.Tesseract)return ok();const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=ok;s.onerror=()=>no(new Error('script'));document.head.append(s)})}
 // Видимая часть стоп-кадра Лупы (с учётом «обрезки» по экрану и цифрового увеличения), крупнее для распознавания
+// Какая часть кадра видна в окне сейчас (окно обрезает кадр «по заполнению» + цифровое увеличение) — в пикселях кадра.
+// Запоминается в момент выбора (OCR.vis): после выхода из режима рамки окно другого размера, и пересчёт по нему сдвигал область.
+function ocrVis(){
+  const src=MAG.snap,el=$('#magV');const W=src.width,H=src.height;let w=W,hh=H;
+  if(el&&el.parentNode){const c=el.parentNode.getBoundingClientRect();if(c.width&&c.height){const s=Math.max(c.width/W,c.height/H);w=Math.min(W,c.width/s);hh=Math.min(H,c.height/s)}}
+  const k=Math.max(1,settings.magZ/MAG.zf);w/=k;hh/=k;return{x:(W-w)/2,y:(H-hh)/2,w,h:hh};
+}
 function ocrCrop(){
-  const src=MAG.snap,el=$('#magV');const W=src.width,H=src.height;let x=0,y=0,w=W,hh=H;
-  if(el&&el.parentNode){const c=el.parentNode.getBoundingClientRect(),s=Math.max(c.width/W,c.height/H);w=Math.min(W,c.width/s);hh=Math.min(H,c.height/s)}
-  const k=Math.max(1,settings.magZ/MAG.zf);w/=k;hh/=k;x=(W-w)/2;y=(H-hh)/2;
+  const src=MAG.snap,V=OCR.vis||ocrVis();let{x,y,w}=V,hh=V.h;
   const q=OCR.rect;if(q){x+=q.x*w;y+=q.y*hh;w*=q.w;hh*=q.h}
-  const up=Math.min(3,Math.max(1,1400/Math.max(w,hh))),cv=document.createElement('canvas');cv.width=Math.round(w*up);cv.height=Math.round(hh*up);
-  const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,x,y,w,hh,0,0,cv.width,cv.height);return cv;
+  const up=Math.min(3,Math.max(1,1400/Math.max(w,hh))),cw=Math.round(w*up),ch=Math.round(hh*up);
+  // Поля вокруг цвета фона (медиана краёв): движок плохо читает строку, к которой рамка прижата вплотную
+  const tmp=document.createElement('canvas');tmp.width=cw;tmp.height=ch;const tg=tmp.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(src,x,y,w,hh,0,0,cw,ch);
+  const e=tg.getImageData(0,0,cw,ch).data,px=[];const add=(X,Y)=>{const i=(Y*cw+X)*4;px.push([e[i],e[i+1],e[i+2]])};
+  for(let X=0;X<cw;X+=3){add(X,0);add(X,ch-1)}for(let Y=0;Y<ch;Y+=3){add(0,Y);add(cw-1,Y)}
+  if(!q)return tmp;   // весь кадр — поля и так есть
+  const med=[0,1,2].map(k=>px.map(p=>p[k]).sort((a,b)=>a-b)[px.length>>1]),pad=Math.round(Math.max(24,Math.min(cw,ch)*.3));
+  const cv=document.createElement('canvas');cv.width=cw+2*pad;cv.height=ch+2*pad;const g=cv.getContext('2d');g.fillStyle='rgb('+med.join(',')+')';g.fillRect(0,0,cv.width,cv.height);g.drawImage(tmp,pad,pad);return cv;
 }
 function magFreeze(){const c=snapVideo($('#magV'));if(!c)return false;MAG.snap=c;const hz=camCap().zoom;MAG.zf=hz&&hz.max>hz.min?settings.magZ:1;MAG.fr=true;camOff();return true}
 function ocrStart(){
   if(OCR.busy)return;
   if(!MAG.fr){if(!magFreeze()){toast(t('ocrNoCam'));return}}
+  OCR.vis=ocrVis();
   if(settings.ocrSel){MAG.selOn=true;history.pushState({s:'mag',sel:1},'');render();return}
   render();ocrProceed(null);
 }
@@ -944,12 +958,15 @@ function selDraw(w,side){
     else MAG.sel={x:Math.min(x,g.ax),y:Math.min(y,g.ay),w:Math.abs(x-g.ax),h:Math.abs(y-g.ay)};put()};
   const up=()=>{if(!g)return;g=null;const q=MAG.sel;if(q.w<MIN||q.h<MIN){q.w=Math.max(q.w,MIN);q.h=Math.max(q.h,MIN);q.x=Math.min(q.x,1-q.w);q.y=Math.min(q.y,1-q.h);put()}};
   ov.onpointerup=up;ov.onpointercancel=up;
-  const leave=f=>{MAG.after=f;history.back()};
+  const leave=f=>{OCR.vis=ocrVis();MAG.after=f;history.back()};
   const rd=h('button','go1',t('selRead'),()=>leave(()=>ocrProceed({...MAG.sel})));rd.id='selRead';
   const all=h('button','',t('selAll'),()=>leave(()=>ocrProceed(null)));all.id='selAll';
   const cn=h('button','',t('cancel'),()=>leave(null));cn.id='selCancel';
   const r1=h('div','row selrow');r1.append(rd);const r2=h('div','row selrow');r2.append(all,cn);
-  side.append(h('p','selhint',t('selHint')),langSeg(t('olText'),settings.ocrLang,k=>{settings.ocrLang=k;saveSettings()},'olSel'),r1,r2);
+  // Подсказка — поверх кадра (исчезает при первом касании), чтобы окно с кадром не уменьшалось
+  const hint=h('div','selhint',t('selHint'));w.append(hint);ov.addEventListener('pointerdown',()=>hint.remove(),{once:true});
+  side.classList.add('selside');if(MAG.sideH)side.style.minHeight=MAG.sideH+'px';
+  side.append(langSeg(t('olText'),settings.ocrLang,k=>{settings.ocrLang=k;saveSettings()},'olSel'),r1,r2);
 }
 /* Подготовка кадра перед распознаванием (⚙️ → Лупа → «Підсилювати контраст тексту», включено).
    Движок сам переводит кадр в чёрно-белый одним порогом — на цветном фоне (красное на зелёном, жёлтое на оранжевом)
