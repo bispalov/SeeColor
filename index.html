@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=21;
+const APP_VERSION=22;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -405,7 +405,9 @@ async function camOn(){
 }
 function camOff(){if(CAM.st){CAM.st.getTracks().forEach(x=>{try{x.stop()}catch(_){}});CAM.st=null}}
 function setTorch(on){CAM.torch=on;const tr=camTrack();if(tr&&camCap().torch)tr.applyConstraints({advanced:[{torch:on}]}).catch(()=>{})}
-function camVideo(cls,id){const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else camOn();return v}
+// Прозрачная заставка: иначе встроенный браузер Android (APK) до первого кадра рисует серый значок «▶»
+const POSTER0='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+function camVideo(cls,id){const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.poster=POSTER0;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else camOn();return v}
 function camErr(w){if(CAM.err){w.append(h('div','cwerr',t(CAM.err)));return true}return false}
 function bb(i,l,on,cls,id){const b=h('button',cls||'',null,on);b.append(h('span','i',i),h('span','',l));if(id)b.id=id;return b}
 const torchBtn=()=>{const b=bb('🔦',t('torch'),()=>{setTorch(!CAM.torch);b.classList.toggle('on',CAM.torch)},'','bTorch');b.classList.toggle('on',CAM.torch);if(!(CAM.st&&camCap().torch))b.disabled=true;return b};

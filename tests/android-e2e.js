@@ -56,5 +56,6 @@ async function cdp() {
   await step('back-from-screen', async () => [scr, document.visibilityState], 10000);
   adb(4); await new Promise(r => setTimeout(r, 2000));
   await step('back-at-home', async () => [scr, document.visibilityState], 10000);
+  await step('video-poster', async () => { go('mag'); await new Promise(r => setTimeout(r, 1500)); const v = document.querySelector('video'); return v ? [v.poster.slice(0, 22), v.videoWidth] : 'no video' }, 15000);
   log('DONE'); process.exit(0);
 })().catch(e => { log('FATAL', e.message); process.exit(1) });
