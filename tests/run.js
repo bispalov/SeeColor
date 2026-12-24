@@ -270,6 +270,26 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const toast = await p.textContent('.toast').catch(() => '');
     ok(/^SeeColor-lupa-\d{8}-\d{6}\.jpg$/.test(dl.suggestedFilename()) && info[0] > 100 && info[2] < 20 && /Завантаження/.test(toast), 'зберегти: ' + dl.suggestedFilename() + ' ' + info.join('×') + ' «' + toast + '»');
     ok(e7.length === 0, 'нет ошибок JS (зберегти кадр): ' + e7.join('; ')); await b.close(); }
+  // 8е. 🖼 Відкрити знімок із галереї → стоп-кадр (поворот за EXIF ігнорується, бо PNG), видно весь, читається текст
+  { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 360, height: 760 } }); const e9 = []; p.on('pageerror', e => e9.push(e.message));
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); Object.assign(s, { magZ: 3, ocrSel: false }); localStorage.setItem('sc.set', JSON.stringify(s)); localStorage.setItem('sc.ocr', JSON.stringify({ core: true, l: ['uk', 'ru', 'en'] })) });
+    await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1200);
+    const row = await p.evaluate(() => { const z = $('.magz'), r = z.getBoundingClientRect(); return [r.right <= innerWidth + 1, [...z.children].every(c => c.getBoundingClientRect().width >= 36)] });
+    ok(row[0] && row[1], 'кнопка 🖼 поміщається в рядок (360 px): ' + JSON.stringify(row));
+    const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#magOpen')]); await fc.setFiles(path.join(__dirname, 'img/real-label-frame.png')); await p.waitForTimeout(800);
+    const st = await p.evaluate(() => [MAG.fr, MAG.snap && MAG.snap.width, Math.round(ocrVis().w) === MAG.snap.width && Math.round(ocrVis().h) === MAG.snap.height, getComputedStyle($('#magV')).objectFit, !document.querySelector('video')]);
+    ok(st[0] && st[1] > 100 && st[2] && st[3] === 'contain' && st[4], 'відкрито знімок як стоп-кадр, видно весь: ' + JSON.stringify(st));
+    await p.screenshot({ path: OUT + '/mag-open.png' });
+    await p.click('#magOcr'); await p.waitForSelector('#ocrTx, .ocrnone', { timeout: 90000 }); const tx = await p.evaluate(() => OCR.text);
+    ok(/порожнини/i.test(tx), 'текст зі знімка з галереї: ' + JSON.stringify(tx)); await p.goBack(); await p.waitForTimeout(300);
+    // рамка на «вписаному» снимку (є поля): частина за краями обрізається — вирізаємо саме верхні 45 % снимка
+    const cr = await p.evaluate(() => { const V = ocrVis(), B = V.win, W = MAG.snap.width, H = MAG.snap.height; OCR.vis = V;
+      OCR.rect = { x: (0 - B.x) / B.w - .05, y: (0 - B.y) / B.h - .02, w: W / B.w + .1, h: .45 * H / B.h + .02 }; const c = ocrCrop(); OCR.rect = null; OCR.vis = null; return [c.width / c.height, W / (.45 * H), B.w > W || B.h > H] });
+    ok(cr[2] && Math.abs(cr[0] / cr[1] - 1) < .35, 'рамка на знімку з полями: вирізано по знімку ' + JSON.stringify(cr));
+    // збільшення + зсув у межах знімка
+    await p.evaluate(() => { settings.magZ = MAG.zf + 2; magZoom(); MAG.px = 99999; magZoom() }); const pz = await p.evaluate(() => { const V = ocrVis(); return [MAG.px > 0, Math.round(V.x), Math.round(V.w), MAG.snap.width] });
+    ok(pz[0] && pz[1] === 0 && pz[2] < pz[3], 'збільшений знімок зсувається до краю: ' + JSON.stringify(pz));
+    ok(e9.length === 0, 'нет ошибок JS (знімок з галереї): ' + e9.join('; ')); await b.close(); }
   // 8д. Стоп-кадр збільшено — тягнемо одним пальцем: кадр їде за пальцем, не далі країв; два пальці не масштабують сторінку;
   //     читання тексту, збереження і «Який тут колір?» беруть зсунуту частину
   { const f = path.join(OUT, 'cam-portrait.y4m');
