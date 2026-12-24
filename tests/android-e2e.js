@@ -1,13 +1,20 @@
-// Перевірка APK у справжньому Android WebView (емулятор у GitHub Actions) через Chrome DevTools Protocol.
+// Перевірка APK у справжньому Android WebView (емулятор у GitHub Actions) через Chrome DevTools Protocol (напряму, без Playwright).
 // Результат друкується; workflow перетворює його на анотації запуску.
-const { chromium } = require('playwright-core');
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
+async function cdp() {
+  const list = await (await fetch('http://localhost:9222/json')).json(); const t = list.find(x => x.type === 'page' && /localhost/.test(x.url)) || list[0];
+  log('target', t.url); const ws = new WebSocket(t.webSocketDebuggerUrl); await new Promise((ok, no) => { ws.onopen = ok; ws.onerror = no });
+  let id = 0; const wait = new Map();
+  ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && wait.has(m.id)) { wait.get(m.id)(m); wait.delete(m.id) }
+    else if (m.method === 'Runtime.consoleAPICalled') log('console.' + m.params.type, m.params.args.map(a => a.value !== undefined ? a.value : (a.description || a.type)).join(' ').slice(0, 300));
+    else if (m.method === 'Runtime.exceptionThrown') log('PAGEERROR', JSON.stringify(m.params.exceptionDetails).slice(0, 400)) };
+  const send = (method, params) => new Promise(ok => { const k = ++id; wait.set(k, ok); ws.send(JSON.stringify({ id: k, method, params })) });
+  await send('Runtime.enable', {});
+  return { evaluate: async (fn, arg) => { const r = await send('Runtime.evaluate', { expression: '(' + fn.toString() + ')(' + JSON.stringify(arg === undefined ? null : arg) + ')', awaitPromise: true, returnByValue: true });
+    if (r.result && r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description) || r.result.exceptionDetails.text); return r.result && r.result.result && r.result.result.value } };
+}
 (async () => {
-  const br = await chromium.connectOverCDP('http://localhost:9222');
-  const ctx = br.contexts()[0]; let p = ctx.pages().find(x => /localhost/.test(x.url())) || ctx.pages()[0];
-  log('page', p.url());
-  p.on('console', m => log('console.' + m.type(), m.text().slice(0, 300)));
-  p.on('pageerror', e => log('PAGEERROR', e.message));
+  const p = await cdp();
   const env = await p.evaluate(() => ({ ua: navigator.userAgent, wasm: typeof WebAssembly, simd: (() => { try { return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11])) } catch (e) { return 'err' } })(), mem: performance.memory && Math.round(performance.memory.jsHeapSizeLimit / 1048576), cores: navigator.hardwareConcurrency, native: !!window.NATIVE, ver: typeof APP_VERSION !== 'undefined' && APP_VERSION }));
   log('env', JSON.stringify(env));
   // тестовий «стоп-кадр» з текстом
