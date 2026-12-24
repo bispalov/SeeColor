@@ -280,7 +280,9 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const st = await p.evaluate(() => [MAG.fr, MAG.snap && MAG.snap.width, Math.round(ocrVis().w) === MAG.snap.width && Math.round(ocrVis().h) === MAG.snap.height, getComputedStyle($('#magV')).objectFit, !document.querySelector('video')]);
     ok(st[0] && st[1] > 100 && st[2] && st[3] === 'contain' && st[4], 'відкрито знімок як стоп-кадр, видно весь: ' + JSON.stringify(st));
     await p.screenshot({ path: OUT + '/mag-open.png' });
+    await p.evaluate(() => { settings.ocrAuto = false; saveSettings(); OCR.speaking = false });
     await p.click('#magOcr'); await p.waitForSelector('#ocrTx, .ocrnone', { timeout: 90000 }); const tx = await p.evaluate(() => OCR.text);
+    const sp = await p.evaluate(() => [!!OCR.speaking, $('#ocrSay').textContent]); ok(!sp[0] && /Прочитати/.test(sp[1]), 'без автоозвучування: текст не читається сам ' + JSON.stringify(sp));
     ok(/порожнини/i.test(tx), 'текст зі знімка з галереї: ' + JSON.stringify(tx)); await p.goBack(); await p.waitForTimeout(300);
     // рамка на «вписаному» снимку (є поля): частина за краями обрізається — вирізаємо саме верхні 45 % снимка
     const cr = await p.evaluate(() => { const V = ocrVis(), B = V.win, W = MAG.snap.width, H = MAG.snap.height; OCR.vis = V;
