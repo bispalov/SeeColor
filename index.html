@@ -1468,7 +1468,7 @@ function go(s){
 }
 function home(){scr='home';TE.on=false;MAG.selOn=false;COL.fr=false;COL.snap=null;COL.photo=null;COL.wbMode=false;FIND.fr=false;DZ.fr=false;DZ.snap=null;MAG.fr=false;MAG.snap=null;render();tourSchedule()}
 // «Назад» телефона: сначала закрывает окно (справка, настройки, советы), потом обучение, потом — на главный экран
-window.addEventListener('popstate',e=>{
+function onPop(e){
   const mods=[...document.querySelectorAll('.modal')];
   if(OCR.busy&&$('#ocrM'))ocrAbort();   // закрыли окно во время распознавания — отменяем, кнопка снова работает
   if(mods.length){mods.forEach(x=>x.remove());render();return}
@@ -1476,7 +1476,15 @@ window.addEventListener('popstate',e=>{
   if(scr==='mag'&&MAG.selOn){const f=MAG.after;MAG.selOn=false;MAG.after=null;render();if(f)setTimeout(f,0);return}
   if(e.state&&e.state.s){if(e.state.s!==scr){scr=e.state.s;render()}return}
   if(scr!=='home')home();
-});
+}
+window.addEventListener('popstate',onPop);
+/* Кнопка «Назад» Android в APK (MainActivity вызывает appBack): то же, что «Назад» в браузере.
+   true — закрыли окно/рамку/экран; false — закрывать нечего (главный экран), Android сворачивает приложение. */
+function appBack(){
+  if(!(document.querySelector('.modal')||TOUR||(scr==='mag'&&MAG.selOn)||scr!=='home'))return false;
+  if(history.state&&history.length>1)history.back();else onPop({state:null});
+  return true;
+}
 $('#homeBtn').onclick=()=>{tourEnd();if(history.state&&history.state.s)history.back();else home()};
 $('#setBtn').onclick=()=>settOpen(SB[scr]?scr:null);
 $('#helpBtn').onclick=helpOpen;

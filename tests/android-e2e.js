@@ -43,13 +43,18 @@ async function cdp() {
     MAG.snap = c; OCR.vis = { x: 0, y: 0, w: 1080, h: 1590 }; OCR.rect = null; const t0 = performance.now(); await ocrRun(); const t = OCR.text; modalBack(); return [t, ((performance.now() - t0) / 1000).toFixed(1) + ' s', OCR.pt] }, 400000);
   // 4) кнопка «Назад» Android: закриває вікно, а не згортає застосунок
   const adb = k => require('child_process').execSync('adb shell input keyevent ' + k);
-  await step('back-closes-modal', async () => { settOpen('main'); await new Promise(r => setTimeout(r, 500)); return !!document.querySelector('.modal') }, 10000);
+  await step('back-closes-modal', async () => { settOpen('main'); await new Promise(r => setTimeout(r, 500)); return [!!document.querySelector('.modal'), history.length, JSON.stringify(history.state)] }, 10000);
   adb(4); await new Promise(r => setTimeout(r, 1500));
   await step('back-result', async () => [!!document.querySelector('.modal'), document.visibilityState, scr], 10000);
   await step('back-during-ocr', async () => { MAG.snap = __pic; OCR.vis = { x: 0, y: 0, w: 900, h: 600 }; OCR.rect = null; OCR.w = { recognize: () => new Promise(() => {}), setParameters: async () => {}, terminate: async () => {} }; OCR.key = ocrLangs().join('+'); ocrRun(); await new Promise(r => setTimeout(r, 500)); return OCR.busy }, 10000);
   adb(4); await new Promise(r => setTimeout(r, 1500));
   await step('back-during-ocr-result', async () => [OCR.busy, !!document.getElementById('ocrM'), document.visibilityState], 10000);
-  adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 2000));
+  adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 1500));
+  await step('state-before-screen', async () => [scr, !!document.querySelector('.modal'), document.visibilityState], 10000);
+  await step('go-color', async () => { go('find'); await new Promise(r => setTimeout(r, 800)); return scr }, 10000);
+  adb(4); await new Promise(r => setTimeout(r, 1500));
+  await step('back-from-screen', async () => [scr, document.visibilityState], 10000);
+  adb(4); await new Promise(r => setTimeout(r, 2000));
   await step('back-at-home', async () => [scr, document.visibilityState], 10000);
   log('DONE'); process.exit(0);
 })().catch(e => { log('FATAL', e.message); process.exit(1) });

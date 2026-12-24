@@ -14,14 +14,17 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SeeColorNativePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        // Кнопка/жест «Назад» Android — як «Назад» у браузері: закриває вікно, рамку, повертає на попередній екран
-        // (застосунок веде свою історію). На головному екрані — згорнути застосунок, як раніше.
+        // Кнопка/жест «Назад» Android — як «Назад» у браузері: закриває вікно, рамку, повертає на попередній екран.
+        // На головному екрані — згорнути застосунок, як раніше.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
+                // Рішення приймає сам застосунок (appBack у index.html): він знає, чи відкрите вікно, рамка або інший екран
                 WebView wv = getBridge() != null ? getBridge().getWebView() : null;
-                if (wv != null && wv.canGoBack()) wv.goBack();
-                else moveTaskToBack(true);
+                if (wv == null) { moveTaskToBack(true); return; }
+                wv.evaluateJavascript("(window.appBack&&appBack())?'1':'0'", v -> {
+                    if (!"\"1\"".equals(v)) moveTaskToBack(true);
+                });
             }
         });
     }
