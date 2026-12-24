@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=22;
+const APP_VERSION=23;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -1033,7 +1033,8 @@ const OCR_LH=90;
 async function ocrRecog(pic){
   const lines=x=>(x.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({text:ocrClean(l.text),confidence:l.confidence,bbox:l.bbox})).filter(l=>ocrAlnum(l.text)>0),
     join=L=>({text:L.map(l=>l.text).join('\n'),conf:L.length?L.reduce((s,l)=>s+l.confidence,0)/L.length:0}),
-    rec=async(c,psm)=>{OCR.stat&&OCR.stat.n++;await OCR.w.setParameters({tessedit_pageseg_mode:psm||'3'});const x=await OCR.w.recognize(c,{},{text:true,blocks:true});OCR.tick=Date.now();OCR.pi=Math.min((OCR.pi||0)+1,(OCR.pt||1)-1);return lines(x)};
+    rec=async(c,psm)=>{const t0=performance.now();OCR.stat&&OCR.stat.n++;await OCR.w.setParameters({tessedit_pageseg_mode:psm||'3'});const x=await OCR.w.recognize(c,{},{text:true,blocks:true});
+    OCR.stat&&OCR.stat.p.push(c.width+'×'+c.height+(psm?' '+psm:'')+': '+((performance.now()-t0)/1000).toFixed(1).replace('.',','));OCR.tick=Date.now();OCR.pi=Math.min((OCR.pi||0)+1,(OCR.pt||1)-1);return lines(x)};
   OCR.pi=0;OCR.pt=1;
   const cyr=ocrLangs()[0]!=='en',fix=R=>cyr?{...R,text:ocrFixLat(R.text)}:R;
   const scale=(c,f)=>{const o=document.createElement('canvas');o.width=Math.round(c.width*f);o.height=Math.round(c.height*f);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);return o};
@@ -1107,7 +1108,7 @@ async function ocrRun(){
       OCR.w=await Tesseract.createWorker(langs.map(l=>OCR_L[l]),1,ocrOpts(ocrLog));
       OCR.key=key;LS.set('ocr',{core:true,l:Array.from(new Set(ocrHave().l.concat(langs)))});
     }
-    const t0=performance.now();OCR.stat={n:0,w:pic.width,h:pic.height,ms:0};
+    const t0=performance.now();OCR.stat={n:0,w:pic.width,h:pic.height,ms:0,p:[]};
     const res=await ocrRecog(pic);if(OCR.run!==my)return;OCR.stat.ms=performance.now()-t0;
     OCR.text=res.text.split('\n').map(x=>x.replace(/\s+/g,' ').trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
     // Мусор вместо текста (отдельные значки) — считаем, что текста нет
@@ -1130,7 +1131,7 @@ function ocrShow(){
   const tx=h('div','ocrtx',OCR.text);tx.id='ocrTx';tx.style.fontSize=settings.ocrFs+'px';tx.lang=ocrTextLang(OCR.text);d.append(tx);
   d.append(h('p','note',t('ocrNote')));
   // Подробности (для сравнения скорости, например сайт ↔ APK): версия, время, сколько проходов, размер картинки
-  if(OCR.stat){const S=OCR.stat;const q=h('p','fn ocrstat','v'+APP_VERSION+(window.NATIVE?' APK':' web')+' · ⏱ '+(S.ms/1000).toFixed(1).replace('.',',')+' '+t('ocrSec')+' · '+t('ocrPasses')+': '+S.n+' · '+S.w+'×'+S.h+' · '+ocrCore()+' · '+(navigator.hardwareConcurrency||'?')+' CPU · '+((navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||''));q.id='ocrStat';d.append(q)}
+  if(OCR.stat){const S=OCR.stat;const q=h('p','fn ocrstat','v'+APP_VERSION+(window.NATIVE?' APK':' web')+' · ⏱ '+(S.ms/1000).toFixed(1).replace('.',',')+' '+t('ocrSec')+' · '+t('ocrPasses')+': '+S.n+' · '+S.w+'×'+S.h+' · '+ocrCore()+' · '+(navigator.hardwareConcurrency||'?')+' CPU · '+((navigator.userAgent.match(/Chrome\/(\d+)/)||[])[1]||'')+(S.p.length?' · '+S.p.join(' | '):''));q.id='ocrStat';d.append(q)}
   if(settings.auto)ocrSpeak(OCR.text,()=>{const b=$('#ocrSay');if(b)b.textContent=t('ocrSay')}),sy.textContent=t('ocrStop');
 }
 function ocrTextLang(s){if(OCR.say&&OCR.say!=='auto')return OCR.say;const lat=(s.match(/[A-Za-z]/g)||[]).length,cyr=(s.match(/[\u0400-\u04FF]/g)||[]).length,uk=(s.match(/[іїєґІЇЄҐ]/g)||[]).length,ru=(s.match(/[ыэъёЫЭЪЁ]/g)||[]).length;

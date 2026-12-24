@@ -34,7 +34,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if
   ok(!fs.readdirSync(path.join(WWW, 'ocr/lang')).some(f => f.endsWith('.gz')), 'www: мовні файли без .gz');
   const ocr = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 400); g.fillStyle = '#111'; g.font = 'bold 80px sans-serif'; g.textAlign = 'center'; g.fillText('МОЛОКО', 450, 170); g.fillText('Milk 2.5%', 450, 300);
     MAG.snap = c; MAG.fr = true; MAG.zf = 1; settings.magZ = 1; OCR.vis = { x: 0, y: 0, w: 900, h: 400 }; OCR.rect = null; await ocrRun(); const t = OCR.text, st = $('#ocrStat') && $('#ocrStat').textContent; modalBack(); return [t, OCR.busy, st] });
-  ok(/МОЛОКО/.test(ocr[0]) && /Milk/.test(ocr[0]) && !ocr[1] && /^v\d+ APK · ⏱ \d+,\d с · проходів: \d · \d+×\d+ · [a-z-]+ · \d+ CPU · \d+$/.test(ocr[2]), 'читання тексту в APK-режимі: ' + JSON.stringify(ocr));
+  ok(/МОЛОКО/.test(ocr[0]) && /Milk/.test(ocr[0]) && !ocr[1] && /^v\d+ APK · ⏱ \d+,\d с · проходів: \d · \d+×\d+ · [a-z-]+ · \d+ CPU · \d+ · \d+×\d+: \d+,\d$/.test(ocr[2]), 'читання тексту в APK-режимі: ' + JSON.stringify(ocr));
   await p.waitForTimeout(300);
   // зависання рушія: закрили вікно — розпізнавання скасовано, кнопка знову працює
   const hang = await p.evaluate(async () => { const w0 = OCR.w; OCR.w = { recognize: () => new Promise(() => {}), setParameters: async () => {}, terminate: async () => {} }; OCR.key = ocrLangs().join('+');
