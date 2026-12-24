@@ -23,7 +23,7 @@ async function cdp() {
   // 1) лише рушій: створення worker і одне розпізнавання без нашої обробки
   const step = async (name, fn, ms) => { const t0 = Date.now(); try { const r = await Promise.race([p.evaluate(fn), new Promise((_, no) => setTimeout(() => no(new Error('TIMEOUT ' + ms / 1000 + ' s')), ms))]); log('OK', name, ((Date.now() - t0) / 1000).toFixed(1) + 's', JSON.stringify(r).slice(0, 400)) } catch (e) { log('FAIL', name, ((Date.now() - t0) / 1000).toFixed(1) + 's', e.message.slice(0, 400)) } };
   await step('script', async () => { await ocrScript(); return typeof Tesseract }, 60000);
-  await step('createWorker', async () => { const B = ocrBase(); window.__st = []; window.__w = await Tesseract.createWorker(['ukr', 'rus', 'eng'], 1, { workerPath: B + 'worker.min.js', corePath: B + 'core', langPath: B + 'lang', workerBlobURL: false, cacheMethod: 'none', logger: m => { __st.push(m.status + ' ' + Math.round(m.progress * 100)) } }); return __st.filter((x, i, a) => a.indexOf(x) === i).slice(-12) }, 240000);
+  await step('createWorker', async () => { const B = ocrBase(); window.__st = []; window.__w = await Tesseract.createWorker(['ukr', 'rus', 'eng'], 1, ocrOpts(m => { __st.push(m.status + ' ' + Math.round(m.progress * 100)) })); return __st.filter((x, i, a) => a.indexOf(x) === i).slice(-12) }, 240000);
   await step('status-after-create', async () => (window.__st || []).slice(-6), 5000);
   await step('recognize-canvas', async () => { const r = await __w.recognize(__pic); return [r.data.text, Math.round(r.data.confidence)] }, 240000);
   await step('status-after-recognize', async () => (window.__st || []).slice(-6), 5000);

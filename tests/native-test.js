@@ -30,6 +30,16 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if
   await p.evaluate(() => { __calls.length = 0; ocrSpeak('Перше речення. Second sentence.') }); await p.waitForTimeout(400);
   const tts2 = await p.evaluate(() => __calls.filter(c => c[1] === 'speak').map(c => c[2].text));
   ok(tts2.length === 2, 'читання тексту вголос по реченнях: ' + JSON.stringify(tts2));
+  // читання тексту: у APK мовні файли розпаковані (*.traineddata, без .gz) — як після збірки Android
+  ok(!fs.readdirSync(path.join(WWW, 'ocr/lang')).some(f => f.endsWith('.gz')), 'www: мовні файли без .gz');
+  const ocr = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 900; c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 900, 400); g.fillStyle = '#111'; g.font = 'bold 80px sans-serif'; g.textAlign = 'center'; g.fillText('МОЛОКО', 450, 170); g.fillText('Milk 2.5%', 450, 300);
+    MAG.snap = c; MAG.fr = true; MAG.zf = 1; settings.magZ = 1; OCR.vis = { x: 0, y: 0, w: 900, h: 400 }; OCR.rect = null; await ocrRun(); const t = OCR.text; modalBack(); return [t, OCR.busy] });
+  ok(/МОЛОКО/.test(ocr[0]) && /Milk/.test(ocr[0]) && !ocr[1], 'читання тексту в APK-режимі: ' + JSON.stringify(ocr));
+  await p.waitForTimeout(300);
+  // зависання рушія: закрили вікно — розпізнавання скасовано, кнопка знову працює
+  const hang = await p.evaluate(async () => { const w0 = OCR.w; OCR.w = { recognize: () => new Promise(() => {}), setParameters: async () => {}, terminate: async () => {} }; OCR.key = ocrLangs().join('+');
+    ocrRun(); await new Promise(r => setTimeout(r, 400)); const b1 = OCR.busy; history.back(); await new Promise(r => setTimeout(r, 400)); const b2 = OCR.busy; try { w0 && w0.terminate() } catch (_) {} return [b1, b2, !!document.getElementById('ocrM')] });
+  ok(hang[0] === true && hang[1] === false && !hang[2], 'зависло → «Назад» скасовує, кнопка знову працює: ' + JSON.stringify(hang));
   // збереження кадру → «Галерея»
   await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1500); await p.evaluate(() => { magFreeze(); render() }); await p.waitForTimeout(200);
   await p.evaluate(() => { __calls.length = 0 }); await p.click('#magSave'); await p.waitForTimeout(600);
