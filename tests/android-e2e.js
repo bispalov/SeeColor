@@ -35,5 +35,21 @@ async function cdp() {
   await step('app-ocrRun', async () => { MAG.snap = __pic; MAG.fr = true; MAG.zf = 1; settings.magZ = 1; settings.ocrSel = false; OCR.w = null; OCR.key = ''; OCR.vis = { x: 0, y: 0, w: 900, h: 600 }; OCR.rect = null;
     const t = setInterval(() => console.log('progress', Math.round((OCR.pmax || 0) * 100), 'pi', OCR.pi, '/', OCR.pt), 5000);
     await ocrRun(); clearInterval(t); return [OCR.text, OCR.busy] }, 400000);
+  // 3) весь кадр розміром як із камери телефона (1080×1590), текст серед «візерунка» — скільки часу
+  await step('app-wholeFrame', async () => { const c = document.createElement('canvas'); c.width = 1080; c.height = 1590; const g = c.getContext('2d'); g.fillStyle = '#4a3a9a'; g.fillRect(0, 0, 1080, 1590);
+    for (let i = 0; i < 400; i++) { g.fillStyle = 'rgba(255,255,255,' + (Math.random() * .3) + ')'; g.beginPath(); g.arc(Math.random() * 1080, Math.random() * 1590, Math.random() * 6, 0, 7); g.fill() }
+    g.strokeStyle = '#ddd'; g.lineWidth = 6; g.beginPath(); g.arc(300, 1200, 250, 0, 5); g.stroke(); g.font = 'bold 110px sans-serif'; g.textAlign = 'center';
+    g.fillStyle = '#fff'; g.fillText('Розчин', 540, 600); g.fillStyle = '#7fe0e0'; g.fillText('для ротової', 540, 740); g.fillText('порожнини', 540, 880);
+    MAG.snap = c; OCR.vis = { x: 0, y: 0, w: 1080, h: 1590 }; OCR.rect = null; const t0 = performance.now(); await ocrRun(); const t = OCR.text; modalBack(); return [t, ((performance.now() - t0) / 1000).toFixed(1) + ' s', OCR.pt] }, 400000);
+  // 4) кнопка «Назад» Android: закриває вікно, а не згортає застосунок
+  const adb = k => require('child_process').execSync('adb shell input keyevent ' + k);
+  await step('back-closes-modal', async () => { settOpen('main'); await new Promise(r => setTimeout(r, 500)); return !!document.querySelector('.modal') }, 10000);
+  adb(4); await new Promise(r => setTimeout(r, 1500));
+  await step('back-result', async () => [!!document.querySelector('.modal'), document.visibilityState, scr], 10000);
+  await step('back-during-ocr', async () => { MAG.snap = __pic; OCR.vis = { x: 0, y: 0, w: 900, h: 600 }; OCR.rect = null; OCR.w = { recognize: () => new Promise(() => {}), setParameters: async () => {}, terminate: async () => {} }; OCR.key = ocrLangs().join('+'); ocrRun(); await new Promise(r => setTimeout(r, 500)); return OCR.busy }, 10000);
+  adb(4); await new Promise(r => setTimeout(r, 1500));
+  await step('back-during-ocr-result', async () => [OCR.busy, !!document.getElementById('ocrM'), document.visibilityState], 10000);
+  adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 2000));
+  await step('back-at-home', async () => [scr, document.visibilityState], 10000);
   log('DONE'); process.exit(0);
 })().catch(e => { log('FATAL', e.message); process.exit(1) });

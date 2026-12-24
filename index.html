@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=19;
+const APP_VERSION=20;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -1042,14 +1042,18 @@ async function ocrRecog(pic){
   // Масштаб: движок лучше читает строки определённой высоты. По высоте строк первого прочтения
   // добавляется второй масштаб (крупная надпись на весь экран читалась хуже, чем уменьшенная)
   const hs=L0.filter(l=>ocrAlnum(l.text)>=3).map(l=>l.bbox.y1-l.bbox.y0).sort((a,b)=>a-b);
-  const fs=[1];if(hs.length){const f=Math.min(2,Math.max(.35,OCR_LH/hs[hs.length>>1]));if(Math.abs(Math.log(f))>.25)fs.push(f)}
+  // увеличивать больше чем до 2000 px по длинной стороне незачем — только дольше (на телефоне — заметно)
+  const fs=[1];if(hs.length){const f=Math.min(2,2000/Math.max(pic.width,pic.height),Math.max(.35,OCR_LH/hs[hs.length>>1]));if(Math.abs(Math.log(f))>.25)fs.push(f)}
+  // Весь кадр (без рамки) — подготовленные варианты только в подобранном масштабе: вдвое быстрее, точность почти та же.
+  // Выделенная область обычно маленькая — там проходим оба масштаба.
+  const fp=!OCR.rect&&fs.length>1?fs.slice(1):fs;
   // Подготовленные варианты (обе полярности) — в режиме «разрозненный текст» (11): надписи среди рисунков и узоров находятся лучше
   // каждое прочтение помечается номером (pass), чтобы строки разных прочтений могли «голосовать» друг за друга
-  OCR.pi=1;OCR.pt=1+fs.length*3-1;   // сколько ещё проходов — для полосы прогресса
+  OCR.pi=1;OCR.pt=1+(fs.length-1)+fp.length*2;   // сколько ещё проходов — для полосы прогресса
   let P=[],Rs=[],n=1;const tag=L=>{const k=n++;return L.map(l=>({...l,pass:k}))};
-  for(const f of fs){const c=f===1?pic:scale(pic,f),A=ocrPrep(c).cv,B=ocrPrep(c,1).cv;
+  for(const f of fs){const c=f===1?pic:scale(pic,f);
     if(f!==1)Rs=Rs.concat(tag(at(await rec(c),f)));
-    P=P.concat(tag(at(await rec(A,'11'),f)),tag(at(await rec(B,'11'),f)))}
+    if(fp.includes(f)){P=P.concat(tag(at(await rec(ocrPrep(c).cv,'11'),f)));P=P.concat(tag(at(await rec(ocrPrep(c,1).cv,'11'),f)))}}
   const raw=tag([]).concat(L0.map(l=>({...l,pass:0})),Rs);
   let all=raw.filter(l=>(l.confidence>=70||clean(l)&&l.confidence>=35)&&(ocrAlnum(l.text)>2||l.confidence>=75)).concat(P.filter(l=>l.confidence>=15&&clean(l)));
   const same=(a,b)=>{const iy=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0),ix=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0);return iy>.5*Math.min(a.y1-a.y0,b.y1-b.y0)&&ix>.3*Math.min(a.x1-a.x0,b.x1-b.x0)};
