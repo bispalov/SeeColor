@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.bispalov.seecolor",
+  "appName": "Бачу колір",
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": { "insetsHandling": "native", "initialViewportFitValueHint": "cover", "style": "DARK" }
+  }
+}
