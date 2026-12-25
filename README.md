@@ -40,6 +40,7 @@
 | `tests/` | `node tests/run.js` — Playwright: перший запуск, назви відомих кольорів, таблиці тесту (цифра зникає для свого типу дальтонізму), прохідний тест, вікна, закріплені кнопки, сигнали, камера з відомим кольором (`make_y4m.py`) |
 
 | `app/` | Android (Capacitor 9): `build-www.js` копіює файли сайту в `www/` і додає `native.js` (голос, збереження, оновлення); `android/` — проєкт Android, власний модуль `SeeColorNativePlugin.java` |
+| `ANDROID-PLAYBOOK.md` | як зроблено APK (Capacitor, підпис, оновлення, чернетки релізів, пастки) — для перенесення на інші застосунки |
 | `.github/workflows/release-draft.yml` | нова версія в main → чернетка релізу `vN` (текст із `CHANGELOG.md`) |
 | `.github/workflows/android.yml` | збірка APK: push у main — пробна; реліз `vN` — підписаний `SeeColor-vN.apk` до релізу (секрет `SIGN_PASSWORD`, ключ `app/android/release.p12`) |
 
