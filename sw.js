@@ -1,6 +1,6 @@
 // Версия кэша. При каждом изменении файлов приложения увеличивайте число —
 // тогда установленное приложение скачает новые файлы и обновится само.
-const V = 'seecolor-v26';
+const V = 'seecolor-v27';
 // Папка приложения берётся из адреса sw.js (на GitHub Pages — /SeeColor/): копию можно положить в любую папку.
 const BASE = new URL('./', self.location).pathname,
       PAGE = BASE + 'index.html',

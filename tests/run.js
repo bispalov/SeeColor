@@ -292,6 +292,33 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.evaluate(() => { settings.magZ = MAG.zf + 2; magZoom(); MAG.px = 99999; magZoom() }); const pz = await p.evaluate(() => { const V = ocrVis(); return [MAG.px > 0, Math.round(V.x), Math.round(V.w), MAG.snap.width] });
     ok(pz[0] && pz[1] === 0 && pz[2] < pz[3], 'збільшений знімок зсувається до краю: ' + JSON.stringify(pz));
     ok(e9.length === 0, 'нет ошибок JS (знімок з галереї): ' + e9.join('; ')); await b.close(); }
+  // 8ж. Фокус у Лупі: безперервний автофокус; дотик — фокус у точці (кільце); ручний повзунок; вибір задньої камери
+  { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 390, height: 800 } }); const e10 = []; p.on('pageerror', e => e10.push(e.message));
+    await p.addInitScript(() => { window.__ac = []; const P = MediaStreamTrack.prototype;
+      P.getCapabilities = function () { return { focusMode: ['continuous', 'single-shot', 'manual'], focusDistance: { min: 0.05, max: 2, step: 0.01 }, width: { max: 1920 } } };
+      const ap = P.applyConstraints; P.applyConstraints = function (c) { window.__ac.push(JSON.stringify(c)); return ap.call(this, {}).catch(() => {}) };
+      const en = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
+      navigator.mediaDevices.enumerateDevices = async () => (await en()).concat([{ kind: 'videoinput', deviceId: 'macro-cam', label: 'camera2 3, facing back' }]) });
+    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1800);
+    const af = await p.evaluate(() => [window.__ac.some(x => /continuous/.test(x)), camTrack() && camTrack().getSettings().width]);
+    ok(af[0], 'автофокус увімкнено: ' + JSON.stringify(af));
+    const box = await p.evaluate(() => { const r = $('#magV').parentNode.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] });
+    await p.evaluate(() => { window.__ac = [] }); await p.mouse.click(box[0] + box[2] * .3, box[1] + box[3] * .7); await p.waitForTimeout(150);
+    const tf = await p.evaluate(() => [window.__ac.join(' '), !!document.querySelector('.fring')]);
+    ok(/single-shot/.test(tf[0]) && tf[1], 'дотик — фокус у точці, кільце: ' + tf[0]);
+    // ручний фокус
+    await p.evaluate(() => { settings.magMF = true; saveSettings(); render() }); await p.waitForTimeout(500);
+    const has = await p.$('#magFocus input[type=range]'); ok(!!has, 'ручний фокус: повзунок під зображенням');
+    await p.evaluate(() => { window.__ac = []; const r = $('#magFocus input'); r.value = 0.1; r.dispatchEvent(new Event('input')) });
+    const mf = await p.evaluate(() => window.__ac.join(' ')); ok(/manual/.test(mf) && /0\.1/.test(mf), 'повзунок задає ручний фокус: ' + mf);
+    await p.evaluate(() => { window.__ac = []; $('#magFocus button').click() }); ok(/continuous/.test(await p.evaluate(() => window.__ac.join(' '))), '«Авто» повертає автофокус');
+    await p.screenshot({ path: OUT + '/mag-focus.png' });
+    // вибір камери: у списку задні камери; недоступна камера → запасна основна, без помилки
+    await p.evaluate(() => settOpen('mag')); await p.waitForTimeout(400);
+    const opts = await p.evaluate(() => [...$('#setMagCam').options].map(o => o.value)); ok(opts.length >= 3 && opts.includes('macro-cam'), 'вибір камери Лупи: ' + JSON.stringify(opts));
+    await p.selectOption('#setMagCam', 'macro-cam'); await p.goBack(); await p.waitForTimeout(1800);
+    const cs = await p.evaluate(() => [!!CAM.st, CAM.dev, !!$('video#magV'), CAM.err]); ok(cs[0] && cs[1] === 'macro-cam' && cs[2] && !cs[3], 'вибрана камера недоступна — працює основна: ' + JSON.stringify(cs));
+    ok(e10.length === 0, 'нет ошибок JS (фокус): ' + e10.join('; ')); await b.close(); }
   // 8д. Стоп-кадр збільшено — тягнемо одним пальцем: кадр їде за пальцем, не далі країв; два пальці не масштабують сторінку;
   //     читання тексту, збереження і «Який тут колір?» беруть зсунуту частину
   { const f = path.join(OUT, 'cam-portrait.y4m');
