@@ -40,9 +40,10 @@
 | `tests/` | `node tests/run.js` — Playwright: перший запуск, назви відомих кольорів, таблиці тесту (цифра зникає для свого типу дальтонізму), прохідний тест, вікна, закріплені кнопки, сигнали, камера з відомим кольором (`make_y4m.py`) |
 
 | `app/` | Android (Capacitor 9): `build-www.js` копіює файли сайту в `www/` і додає `native.js` (голос, збереження, оновлення); `android/` — проєкт Android, власний модуль `SeeColorNativePlugin.java` |
+| `.github/workflows/release-draft.yml` | нова версія в main → чернетка релізу `vN` (текст із `CHANGELOG.md`) |
 | `.github/workflows/android.yml` | збірка APK: push у main — пробна; реліз `vN` — підписаний `SeeColor-vN.apk` до релізу (секрет `SIGN_PASSWORD`, ключ `app/android/release.p12`) |
 
-Реліз: збільшити `V` у `sw.js` і `APP_VERSION` в `index.html`, потім реліз `vN` з гілки main — APK збереться сам (≈5–10 хв). Перевірка APK-частини в браузері: `(cd app && npm ci && node build-www.js) && node tests/native-test.js`. Ключі сховища мають префікс `sc.`.
+Реліз: збільшити `V` у `sw.js` і `APP_VERSION` в `index.html`, дописати розділ `## vN` у `CHANGELOG.md` і надіслати в main — `release-draft.yml` сам створить чернетку релізу `vN` з цим текстом; лишається відкрити Releases і натиснути «Publish release» — APK збереться сам (≈5–10 хв). Перевірка APK-частини в браузері: `(cd app && npm ci && node build-www.js) && node tests/native-test.js`. Ключі сховища мають префікс `sc.`.
 
 ---
 ## Русский
