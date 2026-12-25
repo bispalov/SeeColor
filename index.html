@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=30;
+const APP_VERSION=31;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -241,7 +241,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  s_auto:'Казати колір уголос при стоп-кадрі',s_change:'Казати колір уголос при кожній зміні',s_spot:'Розмір області виміру',spotN:['мала','середня','велика'],s_wb:'Баланс білого',wbReset:'Скинути баланс білого',wbSet:'налаштовано',wbNone:'не налаштовано',
  s_fm:'Як підсвічувати',s_dzT:'Які кольори важче розрізнити',s_dzM:'Режим',s_dzK:'Сила фільтра',s_sgMode:'Режим',s_sgSpeak:'Казати колір уголос',s_sgVib:'Вібрація своїм ритмом',
  s_testNone:'Тест ще не пройдено',s_testGo:'🧪 Пройти тест',s_hist:'Збережених кольорів',s_reset:'↺ Скинути всі налаштування',resetQ:'Скинути всі налаштування? Збережені кольори лишаться.',
- about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Кадри й фото нікуди не надсилаються — усе рахується на телефоні.',ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Вихідний код і інструкції',ab_lic:'Ліцензія MIT. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора.',aboutSee:'👂 «Бачу і кажу» — для тих, хто погано чує або не може говорити',
+ about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Кадри й фото нікуди не надсилаються — усе рахується на телефоні.',ab_other:'Інші застосунки автора:',ab_apps:[['👂 «Бачу і кажу» — для тих, хто погано чує або не може говорити','SeeSay'],['💬 «Говоримо разом» — плитки-фрази для спілкування з людиною з афазією','Govorim'],['🗣️ «Знову слова» — тренування мовлення, слуху й письма','SpeechRehab'],['🔊 «Мій голос» — голос для тих, хто розуміє, але не може говорити','MyVoice']],ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Вихідний код і інструкції',ab_lic:'Ліцензія MIT. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора.',
  hlp_t:'❓ Довідка',hlp_all:'📖 Уся довідка',hlp_exp:'Розгорнути все',hlp_col:'Згорнути все',hlp_toc:'Натисніть на пункт, щоб прочитати.',hlp_na:'Довідка недоступна.',tr_help:'🎓 Показати по кроках',
  tr_offer:'Показати по кроках, що тут є?',tr_yes:'Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
  su_step:'Крок {i} з 2',su_lang:'Мова',su_q:'Які кольори вам важче розрізняти?',su:{rg:'🔴🟢 Червоний і зелений',by:'🔵🟡 Синій і жовтий',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустити'},su_back:'◀ Назад',su_note:'Усе можна змінити пізніше в ⚙️.',
@@ -283,7 +283,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  s_auto:'Называть цвет вслух при стоп-кадре',s_change:'Называть цвет вслух при каждой смене',s_spot:'Размер области замера',spotN:['малая','средняя','большая'],s_wb:'Баланс белого',wbReset:'Сбросить баланс белого',wbSet:'настроен',wbNone:'не настроен',
  s_fm:'Как подсвечивать',s_dzT:'Какие цвета труднее различать',s_dzM:'Режим',s_dzK:'Сила фильтра',s_sgMode:'Режим',s_sgSpeak:'Называть цвет вслух',s_sgVib:'Вибрация своим ритмом',
  s_testNone:'Тест ещё не пройден',s_testGo:'🧪 Пройти тест',s_hist:'Сохранённых цветов',s_reset:'↺ Сбросить все настройки',resetQ:'Сбросить все настройки? Сохранённые цвета останутся.',
- about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Кадры и фото никуда не отправляются — всё считается на телефоне.',ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Исходный код и инструкции',ab_lic:'Лицензия MIT. Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.',aboutSee:'👂 «Вижу и говорю» — для тех, кто плохо слышит или не может говорить',
+ about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Кадры и фото никуда не отправляются — всё считается на телефоне.',ab_other:'Другие приложения автора:',ab_apps:[['👂 «Вижу и говорю» — для тех, кто плохо слышит или не может говорить','SeeSay'],['💬 «Говорим вместе» — плитки-фразы для общения с человеком с афазией','Govorim'],['🗣️ «Снова слова» — тренировка речи, слуха и письма','SpeechRehab'],['🔊 «Мой голос» — голос для тех, кто понимает, но не может говорить','MyVoice']],ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Исходный код и инструкции',ab_lic:'Лицензия MIT. Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.',
  hlp_t:'❓ Справка',hlp_all:'📖 Вся справка',hlp_exp:'Развернуть всё',hlp_col:'Свернуть всё',hlp_toc:'Нажмите на пункт, чтобы прочитать.',hlp_na:'Справка недоступна.',tr_help:'🎓 Показать по шагам',
  tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
  su_step:'Шаг {i} из 2',su_lang:'Язык',su_q:'Какие цвета вам труднее различать?',su:{rg:'🔴🟢 Красный и зелёный',by:'🔵🟡 Синий и жёлтый',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустить'},su_back:'◀ Назад',su_note:'Всё можно изменить позже в ⚙️.',
@@ -325,7 +325,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  s_auto:'Speak the colour on freeze',s_change:'Speak the colour on every change',s_spot:'Measuring area size',spotN:['small','medium','large'],s_wb:'White balance',wbReset:'Reset white balance',wbSet:'set',wbNone:'not set',
  s_fm:'How to highlight',s_dzT:'Colours that are hard for you',s_dzM:'Mode',s_dzK:'Filter strength',s_sgMode:'Mode',s_sgSpeak:'Speak the colour',s_sgVib:'Vibrate in its own rhythm',
  s_testNone:'Test not taken yet',s_testGo:'🧪 Take the test',s_hist:'Saved colours',s_reset:'↺ Reset all settings',resetQ:'Reset all settings? Saved colours stay.',
- about:'Free, no ads, no sign-up. Works offline. Frames and photos are never sent anywhere — everything is computed on the phone.',ab_author:'👤 Author: @{a} on GitHub',ab_src:'📄 Source code and instructions',ab_lic:'MIT licence. The code was written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.',aboutSee:'👂 “See & Say” — for people who are hard of hearing or cannot speak',
+ about:'Free, no ads, no sign-up. Works offline. Frames and photos are never sent anywhere — everything is computed on the phone.',ab_other:'Other apps by the author:',ab_apps:[['👂 “See & Say” — for people who are hard of hearing or cannot speak','SeeSay'],['💬 “Let’s talk together” — phrase tiles for talking with a person with aphasia','Govorim'],['🗣️ “Words Again” — speech, hearing and writing practice','SpeechRehab'],['🔊 “My Voice” — a voice for those who understand but cannot speak','MyVoice']],ab_author:'👤 Author: @{a} on GitHub',ab_src:'📄 Source code and instructions',ab_lic:'MIT licence. The code was written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.',
  hlp_t:'❓ Help',hlp_all:'📖 All help',hlp_exp:'Expand all',hlp_col:'Collapse all',hlp_toc:'Tap an item to read it.',hlp_na:'Help is not available.',tr_help:'🎓 Show step by step',
  tr_offer:'Show step by step what is here?',tr_yes:'Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
  su_step:'Step {i} of 2',su_lang:'Language',su_q:'Which colours are hard for you?',su:{rg:'🔴🟢 Red and green',by:'🔵🟡 Blue and yellow',test:'🧪 Not sure — take the test',skip:'👀 Skip'},su_back:'◀ Back',su_note:'You can change everything later in ⚙️.',
@@ -1381,7 +1381,8 @@ const SB={
     lk('alink',TT.ab_author.replace('{a}',APP_AUTHOR_GH),'https://github.com/'+APP_AUTHOR_GH).id='abAuthor';
     lk('alink',TT.ab_src,'https://github.com/'+APP_AUTHOR_GH+'/SeeColor').id='abSrc';
     b.append(h('p','fn',TT.ab_lic));
-    lk('alink',TT.aboutSee,'https://'+APP_AUTHOR_GH+'.github.io/SeeSay/');
+    // ссылка на другое приложение автора — с заголовком, чтобы её не принимали за название этого
+    const ao=h('p','abother',TT.ab_other);ao.style.cssText='margin:16px 0 6px;font-weight:700;font-size:17px';b.append(ao);TT.ab_apps.forEach(([txt,repo])=>lk('alink',txt,'https://'+APP_AUTHOR_GH+'.github.io/'+repo+'/'));
     // Лише в APK: оновлення з релізів GitHub
     if(window.NATIVE){b.append(h('p','fn',TT.upd_app));F.btn(b,'updCheck',TT.upd_check,()=>updCheck(true));
       F.chk(b,'setUpdAuto',TT.upd_auto,()=>settings.updAuto,v=>{settings.updAuto=v;changed()})}

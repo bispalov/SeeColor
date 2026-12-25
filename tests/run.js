@@ -270,6 +270,12 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const toast = await p.textContent('.toast').catch(() => '');
     ok(/^SeeColor-lupa-\d{8}-\d{6}\.jpg$/.test(dl.suggestedFilename()) && info[0] > 100 && info[2] < 20 && /Завантаження/.test(toast), 'зберегти: ' + dl.suggestedFilename() + ' ' + info.join('×') + ' «' + toast + '»');
     ok(e7.length === 0, 'нет ошибок JS (зберегти кадр): ' + e7.join('; ')); await b.close(); }
+  // «Про застосунок»: інші застосунки автора — заголовок і 4 посилання на їхні сайти (мова меню)
+  { b = await chromium.launch(); p = await b.newPage({ viewport: { width: 390, height: 800 } });
+    await p.goto(URL0); await p.evaluate(quiet, 'ru'); await p.goto(URL0); await p.waitForTimeout(400); await p.evaluate(() => settOpen('about')); await p.waitForTimeout(300);
+    const ab = await p.evaluate(() => { const g = $('#sett .sg[data-g="about"]'); return [/Другие приложения автора/.test(g.textContent), [...g.querySelectorAll('a')].map(a => a.href).filter(h => /github\.io/.test(h)), /Мой голос/.test(g.textContent)] });
+    ok(ab[0] && ab[2] && ab[1].join() === ['SeeSay', 'Govorim', 'SpeechRehab', 'MyVoice'].map(r => 'https://bispalov.github.io/' + r + '/').join(), 'О приложении: другие приложения автора ' + JSON.stringify(ab));
+    await b.close(); }
   // 8е. 🖼 Відкрити знімок із галереї → стоп-кадр (поворот за EXIF ігнорується, бо PNG), видно весь, читається текст
   { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 360, height: 760 } }); const e9 = []; p.on('pageerror', e => e9.push(e.message));
     await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); Object.assign(s, { magZ: 3, ocrSel: false }); localStorage.setItem('sc.set', JSON.stringify(s)); localStorage.setItem('sc.ocr', JSON.stringify({ core: true, l: ['uk', 'ru', 'en'] })) });
