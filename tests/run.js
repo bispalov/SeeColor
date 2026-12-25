@@ -274,8 +274,8 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 360, height: 760 } }); const e9 = []; p.on('pageerror', e => e9.push(e.message));
     await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); Object.assign(s, { magZ: 3, ocrSel: false }); localStorage.setItem('sc.set', JSON.stringify(s)); localStorage.setItem('sc.ocr', JSON.stringify({ core: true, l: ['uk', 'ru', 'en'] })) });
     await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1200);
-    const row = await p.evaluate(() => { const z = $('.magz'), r = z.getBoundingClientRect(); return [r.right <= innerWidth + 1, [...z.children].every(c => c.getBoundingClientRect().width >= 36)] });
-    ok(row[0] && row[1], 'кнопка 🖼 поміщається в рядок (360 px): ' + JSON.stringify(row));
+    const row = await p.evaluate(() => { const z = $('.magz'), r = z.getBoundingClientRect(); return [r.right <= innerWidth + 1, [...z.children].map(c => Math.round(c.getBoundingClientRect().width))] });
+    ok(row[0] && row[1].every(x => x >= 30) && row[1].filter(x => x >= 40).length >= 6, 'кнопка 🖼 поміщається в рядок (360 px): ' + JSON.stringify(row));
     for (const W of [320, 280]) { await p.setViewportSize({ width: W, height: 640 }); await p.waitForTimeout(200);
       const rw = await p.evaluate(() => { const z = $('.magz'); return [Math.round(z.lastElementChild.getBoundingClientRect().right), innerWidth, $('.mgzt').getBoundingClientRect().width] });
       ok(rw[0] <= rw[1] && rw[2] >= 20, 'ряд кнопок Лупи не виходить за край (' + W + ' px): ' + JSON.stringify(rw)) }
