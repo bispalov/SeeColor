@@ -107,7 +107,10 @@ jobs:
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" "SeeColor-v${{ steps.ver.outputs.n }}.apk" --clobber --repo "${{ github.repository }}"
+        # ще й копія з постійною назвою: пряме посилання …/releases/latest/download/SeeColor.apk завжди дає останню версію
+        run: |
+          cp "SeeColor-v${{ steps.ver.outputs.n }}.apk" SeeColor.apk
+          gh release upload "${{ github.event.release.tag_name }}" "SeeColor-v${{ steps.ver.outputs.n }}.apk" SeeColor.apk --clobber --repo "${{ github.repository }}"
 
       - name: APK пробної збірки
         if: github.event_name != 'release'

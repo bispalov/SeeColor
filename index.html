@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=29;
+const APP_VERSION=30;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -1400,7 +1400,7 @@ async function updCheck(manual){
   try{
     const me=(await NATIVE.plugin.getInfo()).versionCode|0;
     const r=await fetch('https://api.github.com/repos/'+APP_AUTHOR_GH+'/SeeColor/releases/latest',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);
-    const j=await r.json(),n=parseInt(String(j.tag_name||'').replace(/\D/g,''))||0,a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));LS.set('updAt',now);
+    const j=await r.json(),n=parseInt(String(j.tag_name||'').replace(/\D/g,''))||0,a=(j.assets||[]).sort((a,b)=>/-v\d+\.apk$/i.test(b.name)-/-v\d+\.apk$/i.test(a.name)).find(x=>/\.apk$/i.test(x.name));LS.set('updAt',now);
     if(n>me&&a){if(manual||LS.get('updSkip',0)!==n)updOffer(n,me,a,j.body||'')}else if(manual)toast(n>me?t('upd_building').replace('{n}',n):t('upd_none').replace('{n}',me),4000);
   }catch(e){if(manual)toast(t('upd_err'),4000)}
   UPD.busy=false;
