@@ -276,6 +276,10 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1200);
     const row = await p.evaluate(() => { const z = $('.magz'), r = z.getBoundingClientRect(); return [r.right <= innerWidth + 1, [...z.children].every(c => c.getBoundingClientRect().width >= 36)] });
     ok(row[0] && row[1], 'кнопка 🖼 поміщається в рядок (360 px): ' + JSON.stringify(row));
+    for (const W of [320, 280]) { await p.setViewportSize({ width: W, height: 640 }); await p.waitForTimeout(200);
+      const rw = await p.evaluate(() => { const z = $('.magz'); return [Math.round(z.lastElementChild.getBoundingClientRect().right), innerWidth, $('.mgzt').getBoundingClientRect().width] });
+      ok(rw[0] <= rw[1] && rw[2] >= 20, 'ряд кнопок Лупи не виходить за край (' + W + ' px): ' + JSON.stringify(rw)) }
+    await p.setViewportSize({ width: 360, height: 760 }); await p.waitForTimeout(200);
     const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.click('#magOpen')]); await fc.setFiles(path.join(__dirname, 'img/real-label-frame.png')); await p.waitForTimeout(800);
     const st = await p.evaluate(() => [MAG.fr, MAG.snap && MAG.snap.width, Math.round(ocrVis().w) === MAG.snap.width && Math.round(ocrVis().h) === MAG.snap.height, getComputedStyle($('#magV')).objectFit, !document.querySelector('video')]);
     ok(st[0] && st[1] > 100 && st[2] && st[3] === 'contain' && st[4], 'відкрито знімок як стоп-кадр, видно весь: ' + JSON.stringify(st));

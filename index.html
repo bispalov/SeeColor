@@ -141,7 +141,7 @@ table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;bor
 .ocrbar{position:sticky;top:48px;background:var(--bg);padding:6px 0;z-index:2}.ocrbar button{min-height:52px;flex:1 1 auto}
 .ocrtx{white-space:pre-wrap;line-height:1.4;font-weight:600;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
 .ocrnone{font-size:19px;line-height:1.45}
-.magz{display:grid;grid-template-columns:minmax(40px,56px) minmax(36px,1fr) repeat(5,minmax(40px,56px));gap:6px;align-items:center}.magz button{height:52px;min-height:0;font-size:24px;padding:0}.mgzt{text-align:center;font-size:22px;font-weight:700}
+/* ряд кнопок Лупы сужается под любой экран (крупный масштаб/шрифт Android, узкие телефоны) и не вылезает за край */.magz{display:grid;grid-template-columns:minmax(0,56px) minmax(30px,1fr) repeat(5,minmax(0,56px));gap:clamp(3px,1.5vw,6px);align-items:center;max-width:100%}.magz>*{min-width:0;overflow:hidden}.magz button{height:52px;min-height:0;font-size:clamp(17px,6vw,24px);padding:0}.mgzt{text-align:center;font-size:clamp(16px,5.5vw,22px);font-weight:700;white-space:nowrap}
 .magbox.fs{position:fixed;inset:0;z-index:70;background:#000;padding:6px 6px max(6px,env(safe-area-inset-bottom))}
 /* Мои цвета */
 .hl{display:flex;flex-direction:column;gap:8px}
@@ -197,7 +197,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=28;
+const APP_VERSION=29;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
