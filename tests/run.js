@@ -299,7 +299,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       const ap = P.applyConstraints; P.applyConstraints = function (c) { window.__ac.push(JSON.stringify(c)); return ap.call(this, {}).catch(() => {}) };
       const en = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
       navigator.mediaDevices.enumerateDevices = async () => (await en()).concat([{ kind: 'videoinput', deviceId: 'macro-cam', label: 'camera2 3, facing back' }]) });
-    await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1800);
+    await p.goto(URL0); await p.evaluate(() => { localStorage.setItem('sc.setup', '1'); localStorage.setItem('sc.set', JSON.stringify({ lang: 'uk', tourOffer: false, magTapFr: false })) }); await p.goto(URL0 + '?open=mag'); await p.waitForTimeout(1800);
     const af = await p.evaluate(() => [window.__ac.some(x => /continuous/.test(x)), camTrack() && camTrack().getSettings().width]);
     ok(af[0], 'автофокус увімкнено: ' + JSON.stringify(af));
     const box = await p.evaluate(() => { const r = $('#magV').parentNode.getBoundingClientRect(); return [r.left, r.top, r.width, r.height] });
@@ -318,6 +318,14 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const opts = await p.evaluate(() => [...$('#setMagCam').options].map(o => o.value)); ok(opts.length >= 3 && opts.includes('macro-cam'), 'вибір камери Лупи: ' + JSON.stringify(opts));
     await p.selectOption('#setMagCam', 'macro-cam'); await p.goBack(); await p.waitForTimeout(1800);
     const cs = await p.evaluate(() => [!!CAM.st, CAM.dev, !!$('video#magV'), CAM.err]); ok(cs[0] && cs[1] === 'macro-cam' && cs[2] && !cs[3], 'вибрана камера недоступна — працює основна: ' + JSON.stringify(cs));
+    // дотик → фокус → серія кадрів → найчіткіший стає стоп-кадром
+    await p.evaluate(() => { settings.magTapFr = true; settings.magMF = false; saveSettings(); render() }); await p.waitForTimeout(800);
+    await p.mouse.click(box[0] + box[2] * .5, box[1] + box[3] * .5); await p.waitForTimeout(300); const mid = await p.evaluate(() => [MAG.burst, !!document.querySelector('.fring.hold'), MAG.fr]);
+    await p.waitForTimeout(1800); const fz = await p.evaluate(() => [MAG.fr, !!MAG.snap && MAG.snap.width, MAG.bn, $('#magV').tagName]);
+    ok(mid[0] && mid[1] && !mid[2] && fz[0] && fz[1] > 100 && fz[2] >= 5 && fz[3] === 'CANVAS', 'дотик → фокус і стоп-кадр із серії: ' + JSON.stringify([mid, fz]));
+    const sh = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 400; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 400); g.fillStyle = '#000'; g.font = 'bold 40px sans-serif'; g.fillText('Text 123', 60, 210);
+      const bl = document.createElement('canvas'); bl.width = bl.height = 400; const q = bl.getContext('2d'); q.filter = 'blur(3px)'; q.drawImage(c, 0, 0); return [magSharp(c, .5, .5), magSharp(bl, .5, .5)] });
+    ok(sh[0] > sh[1] * 3, 'оцінка чіткості: чіткий > розмитий ' + JSON.stringify(sh.map(Math.round)));
     ok(e10.length === 0, 'нет ошибок JS (фокус): ' + e10.join('; ')); await b.close(); }
   // 8д. Стоп-кадр збільшено — тягнемо одним пальцем: кадр їде за пальцем, не далі країв; два пальці не масштабують сторінку;
   //     читання тексту, збереження і «Який тут колір?» беруть зсунуту частину
