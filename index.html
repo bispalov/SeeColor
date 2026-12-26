@@ -83,7 +83,7 @@ main.fix{overflow:hidden;display:flex;flex-direction:column}
 .ring.big::before{display:none}
 .zbar{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}.zb{min-width:52px;min-height:52px;padding:0 6px;font-size:26px;font-weight:800;background:rgba(0,0,0,.72);color:#fff;border:2px solid #fff;border-radius:12px}.zb.zl{font-size:calc(18px*var(--ts,1));min-width:60px}.zb:disabled{opacity:.4}
 .cwmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:calc(15px*var(--ts,1));font-weight:600;text-align:center;pointer-events:none}
-.cwerr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--no)}
+.cwerr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#FFB4AB}/* фон кадра чёрный в обеих темах */
 /* Результат: строки постоянной высоты — длинное название не сдвигает кнопки */
 .res{display:grid;grid-template-columns:clamp(64px,19vw,92px) 1fr;gap:10px;align-items:center}
 .sw{width:100%;aspect-ratio:1;border-radius:14px;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
@@ -216,7 +216,7 @@ details.hi2 p{overflow-wrap:break-word;hyphens:auto;margin:4px 12px 12px;font-si
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=32;
+const APP_VERSION=33;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -449,7 +449,7 @@ function camOff(){if(CAM.st){CAM.st.getTracks().forEach(x=>{try{x.stop()}catch(_
 function setTorch(on){CAM.torch=on;const tr=camTrack();if(tr&&camCap().torch)tr.applyConstraints({advanced:[{torch:on}]}).catch(()=>{})}
 // Прозрачная заставка: иначе встроенный браузер Android (APK) до первого кадра рисует серый значок «▶»
 const POSTER0='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-function camVideo(cls,id){if(CAM.st&&(CAM.dev||'')!==camWant())camOff();const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.poster=POSTER0;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else camOn();return v}
+function camVideo(cls,id){if(CAM.st&&(CAM.dev||'')!==camWant())camOff();const v=document.createElement('video');v.className=cls;v.id=id;v.muted=true;v.playsInline=true;v.poster=POSTER0;v.setAttribute('playsinline','');v.autoplay=true;if(CAM.st){v.srcObject=CAM.st;v.play().catch(()=>{})}else if(!CAM.err)camOn();return v}   // отказано или нет камеры — не спрашивать снова по кругу; повтор — при новом входе на экран и возврате в приложение
 function camErr(w){if(CAM.err){w.append(h('div','cwerr',t(CAM.err)));return true}return false}
 function bb(i,l,on,cls,id){const b=h('button',cls||'',null,on);b.append(h('span','i',i),h('span','',l));if(id)b.id=id;return b}
 const torchBtn=()=>{const b=bb('🔦',t('torch'),()=>{setTorch(!CAM.torch);b.classList.toggle('on',CAM.torch)},'','bTorch');b.classList.toggle('on',CAM.torch);if(!(CAM.st&&camCap().torch))b.disabled=true;return b};
@@ -1605,6 +1605,7 @@ function render(){
   if(scr==='home'){const lg=h('img','logo');lg.src='icon-192.png';lg.alt=t('app');tt.append(lg)}
   else tt.append(h('span','te',TOOL_E[scr]),h('span','tt',t('t_'+scr)));
   document.title=t('app');
+  if(CAM.scr!==scr){CAM.scr=scr;CAM.err=''}
   if(!CAM_SCR.includes(scr))camOff();
   DRAW[scr](m);fitTtl();
 }
@@ -1639,7 +1640,7 @@ function appBack(){
 $('#homeBtn').onclick=()=>{tourEnd();if(history.state&&history.state.s)history.back();else home()};
 $('#setBtn').onclick=()=>settOpen(SB[scr]?scr:null);
 $('#helpBtn').onclick=helpOpen;
-document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else if(!$('.modal'))render()});
+document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else{CAM.err='';if(!$('.modal'))render()}});
 window.addEventListener('resize',()=>{fitTtl();document.querySelectorAll('.mh h2').forEach(fitWord);if(scr==='color'){zApply();placeRing()}if(scr==='sig')sigRing();if(scr==='home'&&!TE.on&&settings.size==='fit'){const b=$('#tFit');if(b)fitLayout(b,tileShown())}});
 function applyText(){const r=document.documentElement.style;if(txtK()===1)r.removeProperty('--ts');else r.setProperty('--ts',txtK())}
 function applyTheme(){applyText();document.documentElement.dataset.theme=settings.theme;document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F'}

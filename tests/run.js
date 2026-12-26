@@ -405,5 +405,16 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const got = await p.evaluate(() => SIG.shown); ok(got === exp, 'сигнал ' + hx + ' → «' + (await p.textContent('#sgBig')) + '» ' + (await p.textContent('#sgMean')));
     if (exp === 'red') await p.screenshot({ path: OUT + '/sig-red.png' }); await b.close();
   }
+  // Отказ в камере: сообщение на каждом экране, один запрос на вход; разрешили и вернулись в приложение — камера включается
+  { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 390, height: 800 } }); const eD = []; p.on('pageerror', e => eD.push(e.message));
+    await p.addInitScript(() => { const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__n = 0; window.__deny = true;
+      navigator.mediaDevices.getUserMedia = async c => { window.__n++; await new Promise(r => setTimeout(r, 20)); if (window.__deny) throw new DOMException('x', 'NotAllowedError'); return g(c) } });
+    await p.goto(URL0); await p.evaluate(quiet, 'ru'); await p.goto(URL0); await p.waitForTimeout(300);
+    for (const s of ['color', 'find', 'dalt', 'sig', 'mag']) { await p.evaluate(s => { window.__n = 0; go(s) }, s); await p.waitForTimeout(500);
+      const r = await p.evaluate(() => [window.__n, (document.querySelector('.cwerr') || {}).textContent || '']); ok(r[0] === 1 && /Нет разрешения на камеру/.test(r[1]), 'отказ в камере (' + s + '): сообщение, один запрос ' + JSON.stringify(r)) }
+    await p.screenshot({ path: OUT + '/cam-deny.png' });
+    await p.evaluate(() => { window.__deny = false; document.dispatchEvent(new Event('visibilitychange')) }); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => !!CAM.st && !CAM.err && !document.querySelector('.cwerr')), 'разрешили и вернулись — камера включилась');
+    ok(eD.length === 0, 'нет ошибок JS (отказ в камере): ' + eD.join('; ')); await b.close(); }
   srv.close(); console.log(fails ? '\nОШИБОК: ' + fails : '\nВсё в порядке'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });
