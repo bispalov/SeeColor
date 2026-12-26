@@ -101,6 +101,23 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   p.once('dialog', d => d.accept()); await p.click('.tereset'); await p.click('.tedone');
   ok((await order()).join() === 'color,find,dalt,sig,test,mag,hist' && await p.evaluate(() => settings.size === 'm'), 'плитки: «Как было» возвращает всё');
   await p.click('#setBtn'); ok(await p.isVisible('#setSize'), 'настройки: на главном экране ⚙️ открывает группу «Главный экран»');
+  // v32: единый стиль (DESIGN.md): «Размер текста», шапка в одну строку, «✕ Закрыть» справа
+  { const fs = q => p.evaluate(q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize), q), f0 = await fs('#sett .fl');
+    ok(await p.evaluate(() => settings.txt === 'm' && !document.documentElement.style.getPropertyValue('--ts')), 'размер текста: по умолчанию обычный, ничего не меняется');
+    await p.selectOption('#setText', 'xl'); ok(Math.abs(await fs('#sett .fl') - f0 * 1.3) < .1 && await p.evaluate(() => LS.get('set', {}).txt === 'xl') && /Очень крупный/.test(await p.textContent('#sett .sg[data-g="home"] .s')), 'размер текста: +30 % сразу, сохранено, видно в сводке');
+    ok(await p.evaluate(() => { const x = document.querySelector('#sett .mh .x').getBoundingClientRect(), t = document.querySelector('#sett .mh h2').getBoundingClientRect(); return x.left >= t.right && document.querySelector('#sett .mh .x').textContent === '✕ Закрыть' }), '«✕ Закрыть» справа от заголовка');
+    await p.click('#sett .x'); await p.waitForTimeout(200);
+    ok(await p.evaluate(() => { const v = [...document.querySelectorAll('header>*')].filter(e => e.getClientRects().length); return v.map(e => e.id).join() === 'ttl,setBtn,helpBtn' && !document.querySelector('#ttl').textContent && document.querySelector('#ttl .logo').alt === t('app') }), 'шапка на главном: логотип без названия, ⚙️, ❓');
+    const vp = p.viewportSize(), bad = [];
+    for (const [w, h] of [[240, 560], [360, 740]]) { await p.setViewportSize({ width: w, height: h });
+      for (const s of ['color', 'find', 'dalt', 'sig', 'test', 'mag', 'hist', 'home']) { await p.evaluate(s => { scr = s; render() }, s); await p.waitForTimeout(120);
+        const e = await p.evaluate(() => { const m = document.querySelector('#main'), tt = document.querySelector('#ttl .tt'), sd = document.querySelector('.side'); const r = [];
+          if (document.documentElement.scrollWidth > innerWidth || m.scrollWidth > m.clientWidth + 1) r.push('вбок'); if (tt && (tt.scrollWidth > tt.clientWidth + 1 || tt.scrollHeight > tt.clientHeight + 2)) r.push('название');
+          if (sd && sd.getBoundingClientRect().bottom - 5 > m.getBoundingClientRect().bottom + 1) r.push('панель'); return r.join('+') }); if (e) bad.push(w + ' ' + s + ' ' + e) } }
+    ok(!bad.length, '+30 % при ширине 240 и 360: ничего не уходит за край, название экрана целиком ' + bad.join('; '));
+    await p.setViewportSize(vp); await p.evaluate(() => { settings.txt = 'm'; saveSettings(); applyText(); scr = 'home'; render() });
+    await p.evaluate(() => tourOffer('home')); ok(await p.evaluate(() => document.querySelector('.tyes').getBoundingClientRect().left < document.querySelector('.tno2').getBoundingClientRect().left), 'вопрос об обучении: «Да, показать» слева'); await p.evaluate(() => tourEnd());
+    await p.click('#setBtn') }
   await p.selectOption('#setSize', 'fit'); await p.click('#sett .x'); await p.waitForTimeout(300);
   ok(await p.isVisible('#tFit'), 'настройки: размер «На весь экран» применён'); await p.evaluate(() => { settings.size = 'm'; saveSettings(); render() });
   // 5б. Запуск там, где закончили (по умолчанию включено); «Назад» — на главный; выключено — главный
@@ -136,9 +153,12 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       await p.click('#bTips'); ok(await p.isVisible('#tipsM li'), 'советы открыты'); await p.screenshot({ path: OUT + '/tips.png' }); await p.goBack(); await p.waitForTimeout(300);
       ok(!(await p.isVisible('#tipsM')) && await p.evaluate(() => settings.tipsSeen), 'советы закрыты «Назад», кнопка больше не мигает');
       // «Всё о цвете»: стоп-кадр, картинка с кружком, тон и все языки; касание картинки — другое место; «Назад» — остаёмся на стоп-кадре
-      await p.evaluate(() => { COL.pin = null; render() }); await p.waitForTimeout(2000);
+      await p.evaluate(() => { COL.pin = null; render() }); await p.waitForFunction(() => document.querySelectorAll('#rChar>div').length === 3, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(1000);
       const fitCells = await p.evaluate(() => [...document.querySelectorAll('#rChar b, #rChar .k')].every(x => x.scrollWidth <= x.clientWidth + 1) && document.querySelectorAll('#rChar>div').length === 3);
       ok(fitCells, 'светлота, насыщенность и тон — три ячейки, текст помещается');
+      await p.setViewportSize({ width: 240, height: 560 }); // v32: все слова целиком и на узком экране
+      const cut = await p.evaluate(() => { loopStop(); const a = { ...COL.cur }, bad = new Set(); for (let l = 0; l < 5; l++) for (let c = 0; c < 5; c++) for (let n = 0; n < 3; n++) { a.li = l; a.ci = c; a.tone = n; showRes(a); document.querySelectorAll('#rChar b,#rChar .k').forEach(x => { if (x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 2) bad.add(x.textContent) }) } return [...bad].join() });
+      ok(!cut, 'ширина 240: слова в ячейках не обрезаны ' + cut); await p.setViewportSize({ width: 400, height: 850 }); await p.evaluate(() => render()); await p.waitForFunction(() => document.querySelectorAll('#rChar>div').length === 3, null, { timeout: 10000 }).catch(() => {}); await p.waitForTimeout(1000);
       await p.click('#bInfo'); await p.waitForTimeout(400);
       const st = await p.evaluate(() => [COL.fr, !!COL.snap, !!$('#ciPic'), scr]); ok(st[0] && st[1] && st[2], 'всё о цвете: сделан стоп-кадр, видно место ' + st);
       const info = await p.textContent('#colInfo'); ok(/Тон/.test(info) && /Українська/.test(info) && /English/.test(info) && /HEX/.test(info), 'всё о цвете: тон, три языка, HEX');

@@ -26,7 +26,7 @@
 [data-theme="dark"]{color-scheme:dark}
 [data-theme="light"]{color-scheme:light;--ink:#14202B;--bg:#EEF2F5;--card:#FFFFFF;--card2:#F6F8FA;--navy:#16384F;--acc:#2563EB;--line:#CBD5E1;--hi:#B07A00;--hit:#7A5200;--ok:#0E6B3A;--no:#9B1C13;--mute:#4B5866}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:600 20px/1.25 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
+html,body{height:100%;margin:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--ink);font:600 calc(20px*var(--ts,1))/1.25 system-ui,Roboto,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;background:var(--card);border-radius:14px;min-height:52px;padding:6px 10px;border:2px solid var(--line)}
@@ -38,102 +38,106 @@ button.on{border-color:var(--hi);color:var(--hit)}
 /* Масштабирование двумя пальцами выключено (настройка «zoom»): только прокрутка */
 .nozoom,.nozoom *{touch-action:pan-x pan-y}
 header{display:flex;align-items:center;gap:6px;padding:6px 8px;background:linear-gradient(180deg,#22408F,var(--navy));color:#fff;flex:none;border-bottom:3px solid #F2B705}
-header h1{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;font-size:clamp(16px,5.4vw,24px);line-height:1.15}
-header h1 .logo{width:clamp(30px,9vw,40px);height:clamp(30px,9vw,40px);flex:none;border-radius:9px;box-shadow:0 0 0 2px rgba(242,183,5,.7)}
-header h1 .apt{font:800 clamp(20px,7vw,32px)/1.1 Georgia,'Noto Serif','Times New Roman',serif;background:linear-gradient(90deg,#FF8A8A,#FFE27A,#9BE7BC,#BFE3FF,#D9B8FF);-webkit-background-clip:text;background-clip:text;color:transparent}
-header h1 .te{flex:none}header h1 .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header h1{flex:1;min-width:0;margin:0;display:flex;align-items:center;gap:8px;font-size:calc(clamp(16px,5.4vw,24px)*var(--ts,1));line-height:1.15}
+/* v32: одна строка: логотип (главный) или 🏠 и название экрана → ⚙️ → ❓; названия приложения в шапке нет (DESIGN.md) */
+header h1 .logo{width:40px;height:40px;margin-left:4px;flex:none;border-radius:9px;box-shadow:0 0 0 2px rgba(242,183,5,.7)}
+header h1 .te{flex:none}header h1 .tt{min-width:0;overflow:hidden;line-height:1.12}
+@media (max-width:340px){header h1 .te{display:none}header h1 .logo{width:36px;height:36px}}
 header button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;min-width:52px;font-size:24px;padding:4px 8px}
+@media (max-width:340px){header button{min-width:44px;min-height:48px;font-size:22px;padding:2px 4px}}
 main{flex:1;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:contain;position:relative}
 main.fix{overflow:hidden;display:flex;flex-direction:column}
-.note{font-size:16px;font-weight:500;color:var(--mute);margin:6px 2px;line-height:1.35}
-.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0B1220;color:#fff;border:2px solid var(--hi);border-radius:14px;padding:10px 14px;z-index:99;font-size:17px;max-width:92vw;text-align:center}
+.note{font-size:calc(16px*var(--ts,1));font-weight:500;color:var(--mute);margin:6px 2px;line-height:1.35}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0B1220;color:#fff;border:2px solid var(--hi);border-radius:14px;padding:10px 14px;z-index:99;font-size:calc(17px*var(--ts,1));max-width:92vw;text-align:center}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
 /* Главный экран */
 .tg{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;min-height:120px;padding:10px 6px;min-width:0;overflow:hidden}
 .tile .e{font-size:42px;line-height:1}.tile .tx{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
-.tile .l{font-size:clamp(17px,4.8vw,22px);line-height:1.15;overflow-wrap:break-word;hyphens:auto}.tile .d{font-size:14px;font-weight:500;color:var(--mute)}
-.tile.big{grid-column:1/-1;flex-direction:row;gap:16px;min-height:112px;border-width:4px;border-color:var(--hi)}.tile.big .e{font-size:58px}.tile.big .l{font-size:clamp(22px,7vw,32px)}.tile.big .tx{align-items:flex-start;text-align:left}
+.tile .l{font-size:min(calc(clamp(17px,4.8vw,22px)*var(--ts,1)),7.4vw);line-height:1.15;overflow-wrap:break-word;hyphens:auto}.tile .d{max-width:100%;overflow-wrap:break-word;hyphens:auto;font-size:calc(14px*var(--ts,1));font-weight:500;color:var(--mute)}
+.tile.big{grid-column:1/-1;flex-direction:row;gap:16px;min-height:112px;border-width:4px;border-color:var(--hi)}.tile.big .e{font-size:58px}.tile.big .l{font-size:calc(clamp(22px,7vw,32px)*var(--ts,1))}.tile.big .tx{align-items:flex-start;text-align:left}
 /* Размеры плиток (v4): мелкие по 3, обычные по 2, крупные по 2 (выше), очень крупные по 1, на весь экран */
-.sz-s .tg{grid-template-columns:repeat(3,1fr);gap:8px}.sz-s .tile{min-height:92px;padding:6px 4px}.sz-s .tile .e{font-size:32px}.sz-s .tile .l{font-size:clamp(13px,3.8vw,17px)}.sz-s .tile .d{display:none}.sz-s .tile.big{min-height:92px}.sz-s .tile.big .e{font-size:44px}.sz-s .tile.big .l{font-size:clamp(18px,5.5vw,24px)}
-.sz-l .tile{min-height:180px}.sz-l .tile .e{font-size:60px}.sz-l .tile .l{font-size:clamp(20px,6vw,28px)}.sz-l .tile.big{min-height:150px}.sz-l .tile.big .e{font-size:72px}
-.sz-xl .tg{grid-template-columns:1fr}.sz-xl .tile{flex-direction:row;justify-content:flex-start;gap:16px;min-height:104px;padding:10px 16px}.sz-xl .tile .e{font-size:52px}.sz-xl .tile .tx{align-items:flex-start;text-align:left}.sz-xl .tile .l{font-size:clamp(22px,7vw,30px)}
+.sz-s .tg{grid-template-columns:repeat(3,1fr);gap:8px}.sz-s .tile{min-height:92px;padding:6px 4px}.sz-s .tile .e{font-size:32px}.sz-s .tile .l{font-size:min(calc(clamp(13px,3.8vw,17px)*var(--ts,1)),5.4vw)}.sz-s .tile .d{display:none}.sz-s .tile.big{min-height:92px}.sz-s .tile.big .e{font-size:44px}.sz-s .tile.big .l{font-size:calc(clamp(18px,5.5vw,24px)*var(--ts,1))}
+.sz-l .tile{min-height:180px}.sz-l .tile .e{font-size:60px}.sz-l .tile .l{font-size:min(calc(clamp(20px,6vw,28px)*var(--ts,1)),7.4vw)}.sz-l .tile.big{min-height:150px}.sz-l .tile.big .e{font-size:72px}
+.sz-xl .tg{grid-template-columns:1fr}.sz-xl .tile{flex-direction:row;justify-content:flex-start;gap:16px;min-height:104px;padding:10px 16px}.sz-xl .tile .e{font-size:52px}.sz-xl .tile .tx{align-items:flex-start;text-align:left}.sz-xl .tile .l{font-size:min(calc(clamp(22px,7vw,30px)*var(--ts,1)),10vw)}
 .tfit{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
 .trow{flex:1 1 0;min-height:0;display:flex;gap:8px}
 .tfit .tile{flex:1 1 0;min-height:0;padding:4px 6px}.tfit .tile .e{font-size:var(--fe,42px)}.tfit .tile .l{font-size:var(--fl,20px)}.tfit .tile.big .e{font-size:calc(var(--fe,42px)*1.1)}.tfit .tile.big .l{font-size:calc(var(--fl,20px)*1.3)}
 .tfit.nod .tile .d{display:none}.tfit .tile.wide{flex-direction:row;gap:14px}.tfit .tile.wide .tx{align-items:flex-start;text-align:left}
-.tedit{display:block;width:100%;margin-top:10px;font-size:17px;min-height:48px}.sz-fit .tedit{flex:none;margin-top:8px;min-height:44px}
+.tedit{display:block;width:100%;margin-top:10px;font-size:calc(17px*var(--ts,1));min-height:48px}.sz-fit .tedit{flex:none;margin-top:8px;min-height:44px}
 /* Правка плиток */
-.szseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}.szseg button{min-height:48px;font-size:clamp(13px,3.8vw,16px);padding:4px;line-height:1.1}
+.szseg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:4px}.szseg button{overflow-wrap:break-word;hyphens:auto;min-height:48px;font-size:calc(clamp(13px,3.8vw,16px)*var(--ts,1));padding:4px;line-height:1.1}
 .tgedit .tile{background:var(--card);border:2px solid var(--line);border-radius:14px;justify-content:flex-start;gap:6px;padding:8px 6px;min-height:0}.tgedit .tile.big{flex-direction:column;border-color:var(--hi);border-width:3px}
-.tgedit .tile .e{font-size:34px}.tgedit .tile .l{font-size:17px}.tgedit .tile.off{opacity:.55;border-style:dashed}
+.tgedit .tile .e{font-size:34px}.tgedit .tile .l{font-size:calc(17px*var(--ts,1))}.tgedit .tile.off{opacity:.55;border-style:dashed}
 .tctl{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.tile.big .tctl{grid-template-columns:repeat(4,1fr)}.tm{min-width:44px;min-height:44px;padding:2px;font-size:20px}.tm:disabled{opacity:.3}
 .teacts{margin-top:12px}.teacts button{flex:1 1 0}
 /* Экраны с камерой на всю высоту: видоискатель растягивается, панель снизу не двигается */
 .fixscr{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:8px}
-.side{flex:none;display:flex;flex-direction:column;gap:6px}
+.side{flex:0 1 auto;min-height:0;overflow-y:auto;margin:-5px;padding:5px;display:flex;flex-direction:column;gap:6px}.side>*{flex-shrink:0}/* мало места по высоте — панель прокручивается, кнопки не пропадают */
 .cw{position:relative;height:calc(100dvh - 520px);min-height:170px;overflow:hidden;border-radius:14px;background:#000;touch-action:manipulation}
 .fixscr>.cw{flex:1 1 0;height:auto;min-height:110px}
-.cw.pan{cursor:grab}.updnotes{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto;font-size:16px}.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center}.cv.fit{object-fit:contain}.fring{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border:3px solid var(--hi);border-radius:50%;pointer-events:none;animation:fring 1.2s ease-out forwards;z-index:3}.fring.no{border-color:#888}/* пока снимается серия — кольцо пульсирует */.fring.hold{animation:fringh .5s ease-in-out infinite alternate}@keyframes fringh{0%{transform:scale(1.15)}100%{transform:scale(.9)}}@keyframes fring{0%{transform:scale(1.5);opacity:1}40%{transform:scale(1)}100%{transform:scale(1);opacity:0}}.magf{display:flex;align-items:center;gap:8px}.magf input{flex:1;min-width:0;height:40px}.magf button{min-height:0;height:44px;padding:0 12px;font-size:18px}.cv.contain{object-fit:contain}
+.cw.pan{cursor:grab}.updnotes{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;max-height:40vh;overflow:auto;font-size:calc(16px*var(--ts,1))}.cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:center}.cv.fit{object-fit:contain}.fring{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border:3px solid var(--hi);border-radius:50%;pointer-events:none;animation:fring 1.2s ease-out forwards;z-index:3}.fring.no{border-color:#888}/* пока снимается серия — кольцо пульсирует */.fring.hold{animation:fringh .5s ease-in-out infinite alternate}@keyframes fringh{0%{transform:scale(1.15)}100%{transform:scale(.9)}}@keyframes fring{0%{transform:scale(1.5);opacity:1}40%{transform:scale(1)}100%{transform:scale(1);opacity:0}}.magf{display:flex;align-items:center;gap:8px}.magf input{flex:1;min-width:0;height:40px}.magf button{min-height:0;height:44px;padding:0 12px;font-size:18px}.cv.contain{object-fit:contain}
 .hidv{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
 .ring{position:absolute;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 3px #000,inset 0 0 0 2px #000;transform:translate(-50%,-50%);pointer-events:none}
 .ring::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%)}
 .ring.big::before{display:none}
-.zbar{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}.zb{min-width:52px;min-height:52px;padding:0 6px;font-size:26px;font-weight:800;background:rgba(0,0,0,.72);color:#fff;border:2px solid #fff;border-radius:12px}.zb.zl{font-size:18px;min-width:60px}.zb:disabled{opacity:.4}
-.cwmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;text-align:center;pointer-events:none}
+.zbar{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}.zb{min-width:52px;min-height:52px;padding:0 6px;font-size:26px;font-weight:800;background:rgba(0,0,0,.72);color:#fff;border:2px solid #fff;border-radius:12px}.zb.zl{font-size:calc(18px*var(--ts,1));min-width:60px}.zb:disabled{opacity:.4}
+.cwmsg{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(0,0,0,.72);color:#fff;border-radius:10px;padding:6px 10px;font-size:calc(15px*var(--ts,1));font-weight:600;text-align:center;pointer-events:none}
 .cwerr{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:var(--no)}
 /* Результат: строки постоянной высоты — длинное название не сдвигает кнопки */
 .res{display:grid;grid-template-columns:clamp(64px,19vw,92px) 1fr;gap:10px;align-items:center}
 .sw{width:100%;aspect-ratio:1;border-radius:14px;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px var(--bg)}
 .res>div{min-width:0}
 .l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rk{font-size:14px;color:var(--mute);font-weight:600;height:1.25em}
+.rk{font-size:min(calc(14px*var(--ts,1)),6.2vw);color:var(--mute);font-weight:600;height:1.25em}
 .rf{font-size:clamp(26px,8.5vw,42px);font-weight:800;line-height:1.12;height:1.12em;color:var(--hit)}
-.rn{font-size:clamp(19px,5.6vw,26px);font-weight:700;line-height:1.2;height:1.2em}.rn .acc{font-size:14px;color:var(--mute);font-weight:600;margin-left:6px}
-.ro{font-size:15px;font-weight:500;color:var(--mute);line-height:1.3;height:1.3em}
+.rn{font-size:min(calc(clamp(19px,5.6vw,26px)*var(--ts,1)),8.4vw);font-weight:700;line-height:1.2;height:1.2em}.rn .acc{font-size:calc(14px*var(--ts,1));color:var(--mute);font-weight:600;margin-left:6px}
+.ro{font-size:min(calc(15px*var(--ts,1)),6.4vw);font-weight:500;color:var(--mute);line-height:1.3;height:1.3em}
 .l2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35;height:2.7em}
 .rc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rc3>div{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:2px 6px;min-width:0;text-align:center}
-.rc3 .k{display:block;font-size:13px;font-weight:600;color:var(--mute);line-height:1.3;height:1.3em}.rc3 b{display:block;font-size:clamp(14px,4.2vw,17px);font-weight:700;color:var(--hit);line-height:1.3;height:1.3em}
+.rc3 .k{display:block;font-size:calc(13px*var(--ts,1));font-weight:600;color:var(--mute);line-height:1.3;height:1.3em}.rc3 b{display:block;font-size:calc(clamp(14px,4.2vw,17px)*var(--ts,1));font-weight:700;color:var(--hit);line-height:1.3;height:1.3em}
 .rinfo{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;min-height:0;width:100%}.rinfo .ri{font-size:26px;flex:none}.rinfo .rx{flex:1;min-width:0}.rinfo .rx b{color:var(--ink)}
 .res.tap{cursor:pointer}
 .ciPic{display:block;max-width:100%;max-height:38vh;margin:4px auto 0;border-radius:12px;cursor:crosshair}
-table.ci{width:100%;border-collapse:collapse;margin:10px 0;font-size:17px}table.ci th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px 6px 0;vertical-align:top;width:38%;font-size:15px}table.ci td{padding:6px 0;font-weight:700;border-bottom:1px solid var(--line)}table.ci th{border-bottom:1px solid var(--line)}
+table.ci{width:100%;border-collapse:collapse;margin:10px 0;font-size:calc(17px*var(--ts,1))}table.ci th{text-align:left;color:var(--mute);font-weight:600;padding:6px 8px 6px 0;vertical-align:top;width:38%;font-size:calc(15px*var(--ts,1))}table.ci td{padding:6px 0;font-weight:700;border-bottom:1px solid var(--line)}table.ci th{border-bottom:1px solid var(--line)}
 table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;border:2px solid var(--ink);vertical-align:-3px;margin-right:6px}
-.rx{font-size:14px;font-weight:500;color:var(--mute);user-select:text}
-.rx.cmp{color:var(--ink);font-size:15px;font-weight:600}.rx .ps{display:inline-block;width:1em;height:1em;border-radius:4px;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
+.rx{font-size:min(calc(14px*var(--ts,1)),6.1vw);font-weight:500;color:var(--mute);user-select:text}
+.rx.cmp{color:var(--ink);font-size:calc(15px*var(--ts,1));font-weight:600}.rx .ps{display:inline-block;width:1em;height:1em;border-radius:4px;border:2px solid var(--ink);vertical-align:-2px;margin-right:4px}
 .bg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.bg button{white-space:nowrap;min-height:56px;padding:2px 3px;font-size:clamp(12px,3.4vw,16px);line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
-.bg button>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis}.bg button .i{font-size:22px;line-height:1}
+.bg button{white-space:normal;min-height:56px;padding:2px 3px;font-size:min(calc(clamp(12px,3.4vw,16px)*var(--ts,1)),3.6vw);line-height:1.1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}
+.bg button>span:last-child{max-width:100%;line-height:1;overflow-wrap:break-word;hyphens:auto}.bg button .i{font-size:22px;line-height:1}
 .bg .tipb{border-color:var(--hi);color:var(--hit);background:#2A2410}
 [data-theme="light"] .bg .tipb{background:#FFF6D6}
 .tipb.new{animation:tipp 1.6s ease-in-out infinite}@keyframes tipp{50%{box-shadow:0 0 0 5px rgba(242,183,5,.45)}}
 .wbbar{display:flex;gap:6px}.wbbar button{flex:1}.wbbar .go{border-color:var(--hi);color:var(--hit)}
-.wbh{font-size:16px;font-weight:600;margin:0;line-height:1.3;color:var(--hit)}
+.wbh{font-size:calc(16px*var(--ts,1));font-weight:600;margin:0;line-height:1.3;color:var(--hit)}
+/* узкий экран: подписи кнопок и свойств цвета — в две строки, а не обрезаны многоточием */
+@media (max-width:300px){.bg{gap:4px}.bg button{padding:2px 1px;font-size:min(calc(11.5px*var(--ts,1)),4.9vw)}.rc3>div{padding:2px 3px}.rc3 .k{font-size:min(calc(11px*var(--ts,1)),4.8vw);line-height:1.1;height:2.2em;white-space:normal;hyphens:auto;display:flex;align-items:center;justify-content:center}.rc3 b{font-size:min(calc(13px*var(--ts,1)),5.6vw);line-height:1.1;height:2.2em;white-space:normal;hyphens:auto;display:flex;align-items:center;justify-content:center}}
 /* Найти цвет */
 .chips{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-.chip{white-space:nowrap;min-height:44px;border-radius:22px;padding:4px 12px 4px 6px;font-size:16px;display:flex;align-items:center;gap:6px}
+.chip{white-space:nowrap;min-height:44px;border-radius:22px;padding:4px 12px 4px 6px;font-size:calc(16px*var(--ts,1));display:flex;align-items:center;gap:6px}
 .chip .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);flex:none}.chip.on{border-width:3px}
-.st{font-size:18px;color:var(--hit)}
-.seg{display:flex;gap:6px}.seg button{flex:1 1 0;min-height:48px;font-size:clamp(14px,3.9vw,17px);padding:4px;line-height:1.1}
-.lbl{font-size:15px;color:var(--mute);margin:2px 2px 0}
+.st{font-size:min(calc(18px*var(--ts,1)),7vw);color:var(--hit)}
+.seg{display:flex;gap:6px}.seg button{min-width:0;overflow-wrap:break-word;hyphens:auto;flex:1 1 0;min-height:48px;font-size:min(calc(clamp(14px,3.9vw,17px)*var(--ts,1)),5.9vw);padding:4px;line-height:1.1}
+.lbl{font-size:calc(15px*var(--ts,1));color:var(--mute);margin:2px 2px 0}
 .scr{display:flex;flex-direction:column;gap:8px}
 /* Сигналы */
-.sigp{border:4px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center;height:7.4em;display:flex;flex-direction:column;justify-content:center}
-.sigb{font-size:clamp(34px,12vw,60px);font-weight:900;line-height:1.05;letter-spacing:1px;text-transform:uppercase}
-.sigm{font-size:clamp(17px,5vw,22px);font-weight:700;color:var(--hit);line-height:1.2;min-height:1.2em}
-.sigw{font-size:14px;font-weight:500;color:var(--mute);margin:0;text-align:center}
+.sigp{border:4px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center;height:calc(112px + 36px*var(--ts,1));display:flex;flex-direction:column;justify-content:center}
+.sigb{font-size:clamp(34px,12vw,60px);font-weight:900;line-height:1.05;padding-top:.12em;letter-spacing:1px;text-transform:uppercase}
+.sigm{font-size:calc(clamp(17px,5vw,22px)*var(--ts,1));font-weight:700;color:var(--hit);line-height:1.2;min-height:1.2em}
+.sigw{font-size:calc(14px*var(--ts,1));font-weight:500;color:var(--mute);margin:0;text-align:center}
 /* Тест */
 .tplate{display:block;margin:0 auto;width:min(86vw,calc(100dvh - 420px),460px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff}
 [data-theme="dark"] .tplate{background:#E9E6DF}
-.tq{text-align:center;font-size:clamp(18px,5.4vw,24px);margin:0}.tn{text-align:center;font-size:15px;color:var(--mute);margin:0}
+.tq{text-align:center;font-size:calc(clamp(18px,5.4vw,24px)*var(--ts,1));margin:0}.tn{text-align:center;font-size:calc(15px*var(--ts,1));color:var(--mute);margin:0}
 .tkeys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tkeys button{min-height:54px;font-size:26px;padding:0}
-.tno{grid-column:span 5;font-size:19px!important}
+.tno{grid-column:span 5;font-size:calc(19px*var(--ts,1))!important}
 .tplate.big{width:min(96vw,calc(100dvh - 400px),520px);background:#111}
 .tfscr{flex:1;min-height:0}.tfields{flex:1;min-height:150px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:14px;background:#0B0F14;border-radius:16px}.tf{height:100%;min-height:120px;border-radius:12px;border:0}
-.tfscr .tno{min-height:60px;font-size:20px}
-.tintro p{font-size:17px;font-weight:500;line-height:1.4;margin:0 0 8px}
-.tres{border:3px solid var(--hi);border-radius:16px;padding:10px 12px}.tres p{margin:4px 0;font-size:18px;line-height:1.35}.tres .big{font-size:clamp(20px,6vw,26px);color:var(--hit);font-weight:800}
-.go1{border-color:var(--hi);color:var(--hit);min-height:60px;font-size:21px}
+.tfscr .tno{min-height:60px;font-size:calc(20px*var(--ts,1))}
+.tintro p{font-size:calc(17px*var(--ts,1));font-weight:500;line-height:1.4;margin:0 0 8px}
+.tres{border:3px solid var(--hi);border-radius:16px;padding:10px 12px}.tres p{margin:4px 0;font-size:calc(18px*var(--ts,1));line-height:1.35}.tres .big{font-size:calc(clamp(20px,6vw,26px)*var(--ts,1));color:var(--hit);font-weight:800}
+.go1{border-color:var(--hi);color:var(--hit);min-height:60px;font-size:calc(21px*var(--ts,1))}
 /* Лупа (из «Бачу і кажу») */
 .mc1{filter:grayscale(1) contrast(1.9)}.mc2{filter:grayscale(1) invert(1) contrast(1.7)}
 .magbox .seg{flex-wrap:wrap}.magbox .seg>button{flex:1 1 calc(50% - 3px)}
@@ -141,54 +145,60 @@ table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;bor
 .selbox{position:absolute;border:4px solid var(--hi);border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);cursor:move}
 .selh{position:absolute;width:30px;height:30px;border-radius:50%;background:var(--hi);border:3px solid #000}
 .selh.nw{left:-9px;top:-9px}.selh.ne{right:-9px;top:-9px}.selh.sw{left:-9px;bottom:-9px}.selh.se{right:-9px;bottom:-9px}
-.olang{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.olang .olk{font-size:16px;font-weight:600;flex:none}#ocrM .olang .olk{flex:1 1 100%}.olang button{flex:1 1 0;min-height:48px;font-size:17px;padding:2px 4px}
+.olang{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.olang .olk{font-size:calc(16px*var(--ts,1));font-weight:600;flex:none}#ocrM .olang .olk{flex:1 1 100%}.olang button{flex:1 1 0;min-height:48px;font-size:calc(17px*var(--ts,1));padding:2px 4px}
 #ocrM .olang{margin:6px 0 10px}
-.selhint{position:absolute;left:8px;right:8px;top:8px;z-index:5;pointer-events:none;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:600;line-height:1.3}
+.selhint{position:absolute;left:8px;right:8px;top:8px;z-index:5;pointer-events:none;background:rgba(0,0,0,.75);color:#fff;border-radius:10px;padding:6px 10px;font-size:calc(15px*var(--ts,1));font-weight:600;line-height:1.3}
 .selside{justify-content:flex-end;gap:4px}.selrow button{flex:1 1 0;min-height:52px}
-.ocrask{font-size:19px;line-height:1.45}.warn{color:var(--hit)}.ocrst{margin:16px 0}.ocrsl{font-size:19px;font-weight:700;margin-bottom:8px}
+.ocrask{font-size:calc(19px*var(--ts,1));line-height:1.45}.warn{color:var(--hit)}.ocrst{margin:16px 0}.ocrsl{font-size:calc(19px*var(--ts,1));font-weight:700;margin-bottom:8px}
 .pbar{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--hi);transition:width .2s}
-.ocrbar{position:sticky;top:48px;background:var(--bg);padding:6px 0;z-index:2}.ocrbar button{min-height:52px;flex:1 1 auto}
+.ocrbar{position:sticky;top:58px;background:var(--bg);padding:6px 0;z-index:2}.ocrbar button{min-height:52px;flex:1 1 auto}
 .ocrtx{white-space:pre-wrap;line-height:1.4;font-weight:600;padding:12px;border:2px solid var(--line);border-radius:14px;background:var(--card);user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}
-.ocrnone{font-size:19px;line-height:1.45}
+.ocrnone{font-size:calc(19px*var(--ts,1));line-height:1.45}
 /* ряд кнопок Лупы сужается под любой экран (крупный масштаб/шрифт Android, узкие телефоны) и не вылезает за край */.magz{display:grid;grid-template-columns:minmax(0,56px) minmax(30px,1fr) repeat(5,minmax(0,56px));gap:clamp(3px,1.5vw,6px);align-items:center;max-width:100%}.magz>*{min-width:0;overflow:hidden}.magz button{height:52px;min-height:0;font-size:clamp(17px,6vw,24px);padding:0}.mgzt{text-align:center;font-size:clamp(16px,5.5vw,22px);font-weight:700;white-space:nowrap}
 .magbox.fs{position:fixed;inset:0;z-index:70;background:#000;padding:6px 6px max(6px,env(safe-area-inset-bottom))}
 /* Мои цвета */
 .hl{display:flex;flex-direction:column;gap:8px}
 .hi{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px}
-.hi .sw{width:64px}.hi .n{font-size:19px;font-weight:700}.hi .s{font-size:14px;font-weight:500;color:var(--mute)}
+.hi .sw{width:64px}.hi .n{font-size:calc(19px*var(--ts,1));font-weight:700}.hi .s{font-size:calc(14px*var(--ts,1));font-weight:500;color:var(--mute)}
 .hi .a{display:flex;flex-direction:column;gap:4px}.hi .a button{min-height:42px;min-width:48px;padding:2px;font-size:20px}
 .wide{width:100%}
+.modal .rk,.modal .rf,.modal .rn,.modal .ro{height:auto;white-space:normal}
 /* Окна настроек и справки — как в «Бачу і кажу» */
 .modal{position:fixed;inset:0;z-index:80;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top)) 12px 40px}
-.mh{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:-10px;background:var(--bg);padding:6px 0;z-index:2}
-.mh h2{flex:1 1 60%;margin:0;font-size:24px}.mh .x{flex:0 0 auto}
+.mh{display:flex;gap:8px;align-items:center;position:sticky;top:-10px;background:var(--bg);margin:0 -12px 10px;padding:8px 12px;border-bottom:2px solid var(--line);z-index:3}
+.mh h2{flex:1 1 0;min-width:0;margin:0;font-size:min(calc(24px*var(--ts,1)),6.4vw);line-height:1.15;overflow-wrap:break-word;hyphens:auto}
+.mh .x{flex:0 0 auto;font-size:min(calc(17px*var(--ts,1)),5vw)}
+@media (max-width:300px){.mh h2{font-size:min(calc(15px*var(--ts,1)),6.7vw)}.mh h2 .e{display:none}.mh .x{padding:4px 8px;font-size:min(calc(17px*var(--ts,1)),6.4vw)}}
 .sg{border:2px solid var(--line);border-radius:14px;margin:8px 0}
-.sgh{width:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border:0;border-radius:12px;background:transparent;gap:2px}
-.sgh .s{font-size:15px;font-weight:500;color:var(--mute)}
+.sgh{width:100%;display:grid;grid-template-columns:1.2em minmax(0,1fr);column-gap:6px;align-items:center;text-align:left;border:0;border-radius:12px;background:transparent;row-gap:2px}
+.sgh .arr{font-size:16px;color:var(--mute)}.sgh .n{font-size:min(calc(20px*var(--ts,1)),8.4vw);overflow-wrap:break-word;hyphens:auto}.sgh .s{grid-column:2;overflow-wrap:anywhere}.sgh .s:empty{display:none}
+.sgh .s{font-size:calc(15px*var(--ts,1));font-weight:500;color:var(--mute)}
 .sg.open{border-color:var(--acc)}
+.sgb button{overflow-wrap:break-word;hyphens:auto}
 .sgb{padding:4px 10px 12px;display:flex;flex-direction:column;gap:10px}
-.fl{display:flex;flex-direction:column;gap:4px;font-size:17px}
-.fc{display:flex;gap:10px;align-items:center;font-size:17px;min-height:44px}
-.fn{font-size:15px;font-weight:500;color:var(--mute)}
-select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:19px}
+.fl{display:flex;flex-direction:column;gap:4px;font-size:calc(17px*var(--ts,1))}
+.fc{display:flex;gap:10px;align-items:center;font-size:calc(17px*var(--ts,1));min-height:44px}
+.fc span{min-width:0;overflow-wrap:break-word;hyphens:auto}
+.fn{font-size:calc(15px*var(--ts,1));font-weight:500;color:var(--mute)}
+select{width:100%;min-height:52px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:6px 10px;font-size:calc(19px*var(--ts,1))}
 input[type=checkbox]{width:28px;height:28px;flex:none;accent-color:var(--acc)}
 .alink{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none}
 details.hi2{border:2px solid var(--line);border-radius:14px;margin:8px 0}details.hi2 a{color:var(--hit);text-decoration:underline;overflow-wrap:anywhere}
-details.hi2>summary{min-height:52px;padding:12px;list-style:none;cursor:pointer;font-size:19px}
+details.hi2>summary{min-height:52px;padding:12px;display:grid;grid-template-columns:1.2em minmax(0,1fr);column-gap:6px;align-items:center;overflow-wrap:break-word;hyphens:auto;list-style:none;cursor:pointer;font-size:calc(19px*var(--ts,1))}
 details.hi2>summary::-webkit-details-marker{display:none}
-details.hi2>summary::before{content:"▶ "}details.hi2[open]>summary::before{content:"▼ "}
-details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.4;user-select:text}
+details.hi2>summary::before{content:"▶";font-size:calc(16px*var(--ts,1));color:var(--mute)}details.hi2[open]>summary::before{content:"▼"}
+details.hi2 p{overflow-wrap:break-word;hyphens:auto;margin:4px 12px 12px;font-size:calc(17px*var(--ts,1));font-weight:500;line-height:1.4;user-select:text}
 .htour{width:100%;border-color:var(--hi);color:var(--hit);margin:6px 0}.hall,.hexp{width:100%;margin:6px 0}
-.tips li{margin:0 0 12px;font-size:18px;font-weight:500;line-height:1.4}.tips{padding-left:4px;list-style:none;margin:8px 0}
+.tips li{margin:0 0 12px;font-size:calc(18px*var(--ts,1));font-weight:500;line-height:1.4}.tips{padding-left:4px;list-style:none;margin:8px 0}
 /* Обучение по шагам */
 #tourHole{position:fixed;z-index:96;border:4px solid #F2B705;border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}
 #tourBox{position:fixed;z-index:97;left:50%;transform:translateX(-50%);width:min(94vw,520px);background:#151C24;color:#EEF2F5;border:3px solid #F2B705;border-radius:16px;padding:10px}
-#tourBox .tq{font-size:clamp(17px,5vw,21px);margin:4px 0 8px;text-align:left}#tourBox .tn{font-size:14px;color:#A8B3BF;text-align:left}#tourBox button{flex:1 1 0;min-width:0;color:#EEF2F5;background:#1E293B;font-size:clamp(14px,4.4vw,19px);padding:4px 6px}#tourBox button.ok{border-color:#F2B705;color:#FFE27A}
+#tourBox .tq{font-size:calc(clamp(17px,5vw,21px)*var(--ts,1));margin:4px 0 8px;text-align:left}#tourBox .tn{font-size:calc(14px*var(--ts,1));color:#A8B3BF;text-align:left}#tourBox button{flex:1 1 0;min-width:0;color:#EEF2F5;background:#1E293B;font-size:calc(clamp(14px,4.4vw,19px)*var(--ts,1));padding:4px 6px}#tourBox button.ok{border-color:#F2B705;color:#FFE27A}
 /* Первый запуск */
 #setup{position:fixed;inset:0;z-index:90;background:var(--bg);overflow-y:auto;padding:calc(16px + env(safe-area-inset-top)) 14px 30px;display:flex;flex-direction:column;gap:10px}
-#setup h2{margin:6px 0;font-size:clamp(22px,7vw,30px)}#setup .step{color:var(--mute);font-size:15px}
-#setup .opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:68px;font-size:clamp(18px,5.4vw,22px)}#setup .opt .e{font-size:34px}#setup .opt.ok{border-color:var(--hi)}
-@media (max-height:640px){.cw{height:calc(100dvh - 440px);min-height:140px}.bg button{min-height:48px}.tile{min-height:96px}.sigp{height:6em}}
+#setup h2{margin:6px 0;font-size:calc(clamp(22px,7vw,30px)*var(--ts,1))}#setup .step{color:var(--mute);font-size:calc(15px*var(--ts,1))}
+#setup .opt{display:flex;align-items:center;gap:14px;text-align:left;min-height:68px;font-size:calc(clamp(18px,5.4vw,22px)*var(--ts,1))}#setup .opt .e{font-size:34px}#setup .opt.ok{border-color:var(--hi)}
+@media (max-height:640px){.cw{height:calc(100dvh - 440px);min-height:140px}.bg button{min-height:48px}.tile{min-height:96px}.sigp{height:calc(90px + 30px*var(--ts,1))}}
 @media (orientation:landscape) and (max-height:520px){.fixscr{flex-direction:row}.fixscr>.cw{flex:1 1 50%}.side{flex:1 1 50%;overflow-y:auto}.cw{height:calc(100dvh - 90px)}}
 @media (prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}.tipb.new{animation:none}}
 </style>
@@ -206,7 +216,7 @@ details.hi2 p{margin:4px 12px 12px;font-size:17px;font-weight:500;line-height:1.
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=31;
+const APP_VERSION=32;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -214,8 +224,11 @@ function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast'
 const closeEl=s=>{const e=$(s);if(e)e.remove()};
 const LS={get(k,d){try{const v=localStorage.getItem('sc.'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('sc.'+k,JSON.stringify(v))}catch(_){}}};
 const defLang=(()=>{const l=(navigator.language||'uk').slice(0,2).toLowerCase();return l==='ru'?'ru':l==='en'?'en':'uk'})();
-const DEFAULTS={lang:defLang,updAuto:true,ocrPrep:true,ocrAuto:true,magCam:'',magMF:false,magTapFr:true,ocrLang:'auto',ocrSel:true,ocrFs:28,resume:true,size:'m',order:['color','find','dalt','sig','test','mag','hist'],tiles:{color:1,find:1,dalt:1,sig:1,test:1,mag:1,hist:1},star:{color:1},zoom:false,blurVision:false,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
+const DEFAULTS={lang:defLang,updAuto:true,ocrPrep:true,ocrAuto:true,magCam:'',magMF:false,magTapFr:true,ocrLang:'auto',ocrSel:true,ocrFs:28,resume:true,size:'m',txt:'m',order:['color','find','dalt','sig','test','mag','hist'],tiles:{color:1,find:1,dalt:1,sig:1,test:1,mag:1,hist:1},star:{color:1},zoom:false,blurVision:false,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
 const settings=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),LS.get('set',{}));
+const TXT={m:1,l:1.15,xl:1.3};   // v32: «Размер текста» — множитель --ts
+const txtK=()=>TXT[settings.txt]||1;
+if(!TXT[settings.txt])settings.txt='m';
 function saveSettings(){LS.set('set',settings)}
 
 /* ======================= Тексты: uk, ru, en ======================= */
@@ -245,14 +258,14 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  rNorm:'Червоно-зелене розрізнення в нормі',rProt:'Схоже на протан-порушення (червоний колір)',rDeu:'Схоже на дейтеран-порушення (зелений колір)',rRG:'Порушення червоно-зеленого розрізнення (тип точно не визначено)',rSev:'Сила',sev:['слабке','середнє','сильне'],rTri:'Можливе порушення синьо-жовтого розрізнення (тритан)',rTriOk:'Синьо-жовте розрізнення в нормі',rCtrlBad:'⚠️ Контрольне завдання (дуже темна цифра чи квадрат) не пройдено — у таких умовах тест нічого не може сказати про кольоросприйняття. Збільште яскравість екрана й спробуйте «Крупні поля».',rAll:'Ви не побачили жодної кольорової таблиці, хоча контрольну прочитали. Так буває при сильному дальтонізмі, але й тоді, коли зір розмитий (катаракта): дрібні кружечки зливаються. Пройдіть «Тест крупними полями» — він покаже точніше.',rTriCat:'При катаракті кришталик жовтіє й гірше пропускає синій — це часта причина того, що сині й жовті відтінки розрізняються гірше. Після операції кольори часто знову стають чистішими.',rDisc:'Для точного діагнозу зверніться до офтальмолога.',
  mgc:['Звичайно','Чітко','Біле на чорному'],mgCol:'Який тут колір?',ocrBtn:'📖 Прочитати текст',selHint:'Виділіть текст рамкою: тягніть кути, пересувайте рамку або проведіть пальцем, щоб намалювати нову.',selRead:'📖 Прочитати виділене',olText:'Мова тексту:',olSay:'Читати вголос як:',olAuto:'Авто',olAutoL:'Авто — усі мови з «Назви кольорів мовами»',selAll:'▣ Увесь кадр',s_ocrPrep:'Підсилювати контраст тексту перед читанням',s_ocrPrepN:'Допомагає з текстом на кольоровому фоні та при нерівному світлі. Фільтри «Чітко» й «Біле на чорному» змінюють лише вигляд на екрані — читання від них не залежить. Якщо текст у кадрі чіткий — вимкніть: читання буде швидшим.',s_ocrAuto:'Одразу читати вголос розпізнаний текст',s_magTap:'Дотик до зображення: фокус і стоп-кадр',s_magTapN:'Як у «Камері»: після дотику камера наводить фокус, і близько секунди знімаються кадри — стоп-кадром стає найчіткіший у місці дотику. Потім перевірте чіткість і вирішіть, чи читати текст. Вимкнено — дотик лише наводить фокус.',s_magCam:'Камера для Лупи',camAuto:'Основна (автоматично)',camN:'Задня камера',s_magCamN:'Якщо в телефоні кілька задніх камер, одна з них може краще фокусуватися зблизька (макро) — спробуйте по черзі. Список з’являється після дозволу на камеру.',s_magMF:'Ручне фокусування (повзунок у Лупі)',s_magMFN:'Під зображенням з’явиться повзунок «ближче ↔ далі». Торкнутися зображення — фокус у цьому місці — можна завжди.',mfNear:'ближче',mfFar:'далі',mfAuto:'Авто',mfLbl:'Фокус',mfNo:'Ця камера не дозволяє ручний фокус',mfNoTap:'Ця камера не дозволяє вибирати фокус',s_ocrAutoN:'Якщо вимкнено — текст лише з’являється на екрані, а вголос — кнопкою «🔊 Прочитати».',s_ocrSel:'Перед читанням тексту виділяти область рамкою',s_ocrSelN:'Вимкнено — читається весь видимий кадр одразу.',s_ocrSelOn:'виділяти область',s_ocrSelOff:'весь кадр',ocrT:'Текст',ocrAskT:'Потрібні дані для читання тексту',ocrAsk:'Щоб читати текст, застосунок один раз завантажить дані: ≈{mb} МБ (мови: {langs}). Потім читання працює без інтернету, а зображення нікуди не надсилаються — усе розпізнається на телефоні.',ocrWifi:'Краще завантажувати через Wi-Fi. Інші мови тексту — у ⚙️ → Основне → «Назви кольорів мовами».',ocrGo:'⬇️ Завантажити ({mb} МБ)',ocrOff:'Немає інтернету. Для першого читання тексту потрібне підключення — лише один раз.',ocrLoad:'Завантаження даних…',ocrInit:'Підготовка…',ocrRec:'Читаю текст…',ocrNone:'Текст не знайдено. Підійдіть ближче, увімкніть 🔦, тримайте телефон рівно над текстом і зробіть новий стоп-кадр.',ocrAgain:'↻ Новий кадр',ocrErr:'Не вдалося прочитати текст. Спробуйте ще раз.',ocrSec:'с',ocrPasses:'проходів',ocrCold:'холодний старт',ocrHang:'Розпізнавання зупинилося й скасоване. Спробуйте ще раз; якщо повториться — напишіть авторові.',ocrSay:'🔊 Прочитати',ocrStop:'⏹ Стоп',ocrCopy:'📋 Копіювати',ocrCopied:'Скопійовано',ocrSel:'Текст виділено — натисніть «Копіювати» в меню',ocrSmaller:'Менший шрифт',ocrBigger:'Більший шрифт',ocrNote:'Розпізнавання може помилятися — особливо на рукописному тексті, при поганому світлі й під кутом.',ocrNoCam:'Камера ще не готова',ocrData:'📖 Читання тексту',ocrHave:'завантажено ({langs}), ≈{mb} МБ',ocrNo:'дані не завантажені',ocrDel:'🗑 Видалити дані читання тексту',ocrDelQ:'Видалити дані для читання тексту? Наступного разу їх доведеться завантажити знову.',ocrDelOk:'Дані читання тексту видалено',mgFs:'На весь екран',mgSavedG:'Кадр збережено в «Галерею» (альбом SeeColor)',upd_app:'Оновлення: застосунок перевіряє нові версії на GitHub і пропонує встановити.',upd_check:'🔄 Перевірити оновлення',upd_auto:'Перевіряти оновлення під час запуску',upd_checking:'Перевіряю…',upd_none:'У вас найновіша версія ({n}).',upd_building:'Версія {n} ще збирається — спробуйте за кілька хвилин.',upd_err:'Не вдалося перевірити чи завантажити оновлення. Перевірте інтернет.',upd_t:'Оновлення',upd_new:'Доступна версія {n} (у вас — {me}).',upd_size:'Розмір ≈{mb} МБ. Налаштування, історія й кольори збережуться.',upd_go:'⬇️ Оновити',upd_later:'Пізніше',upd_skip:'Пропустити цю версію',upd_perm:'Android просить один раз дозволити встановлення оновлень із цього застосунку. Натисніть кнопку, увімкніть «Дозволити з цього джерела» й поверніться назад.',upd_permGo:'⚙️ Дозволити',upd_dl:'Завантаження…',upd_ready:'Завантажено. Натисніть «Встановити» у вікні Android.',upd_again:'📦 Встановити',mgOpen:'Відкрити знімок із галереї',mgOpenErr:'⚠️ Не вдалося відкрити цей файл',mgSave:'Зберегти стоп-кадр',mgSaved:'Кадр збережено в «Завантаження»',mgSaveErr:'Не вдалося зберегти кадр',
  histEmpty:'Тут будуть ваші кольори: натисніть ⭐ на екрані «Який це колір?».',clear:'🗑 Очистити все',clearQ:'Видалити всі збережені кольори?',del:'Видалити',
- te_open:'✏️ Налаштувати плитки',te_size:'Розмір плиток',szN:{s:'Дрібні (по 3)',m:'Звичайні (по 2)',l:'Крупні (по 2, вищі)',xl:'Дуже крупні (по 1)',fit:'На весь екран'},te_note:'◀ ▶ — пересунути, 👁 — показувати чи сховати, ⭐ — важлива (першою, на всю ширину).',te_prev:'Раніше',te_next:'Пізніше',te_hide:'Сховати',te_show:'Показувати',te_star:'Зробити важливою',te_unstar:'Не важлива',te_done:'✔ Готово',te_reset:'↺ Як було',te_resetq:'Повернути плитки як було? Ваш порядок, ⭐, приховані плитки й розмір буде скинуто.',te_reset_ok:'Плитки повернуто як було',te_last:'Хоча б одна плитка має лишатися на екрані',g:{main:'Основне',home:'▦ Головний екран',color:'🎯 Який це колір?',find:'🎨 Знайти колір',dalt:'👓 Розрізнити кольори',sig:'🚦 Сигнали',mag:'🔍 Лупа',test:'🧪 Тест',data:'💾 Дані',about:'ℹ️ Про застосунок'},
+ te_open:'✏️ Налаштувати плитки',s_txt:'Розмір тексту',txN:{m:'Звичайний',l:'Крупний (+15 %)',xl:'Дуже крупний (+30 %)'},s_txtN:'Для написів, кнопок, налаштувань і довідки. Додається до масштабу шрифту в телефоні.',te_size:'Розмір плиток',szN:{s:'Дрібні (по 3)',m:'Звичайні (по 2)',l:'Крупні (по 2, вищі)',xl:'Дуже крупні (по 1)',fit:'На весь екран'},te_note:'◀ ▶ — пересунути, 👁 — показувати чи сховати, ⭐ — важлива (першою, на всю ширину).',te_prev:'Раніше',te_next:'Пізніше',te_hide:'Сховати',te_show:'Показувати',te_star:'Зробити важливою',te_unstar:'Не важлива',te_done:'✔ Готово',te_reset:'↺ Як було',te_resetq:'Повернути плитки як було? Ваш порядок, ⭐, приховані плитки й розмір буде скинуто.',te_reset_ok:'Плитки повернуто як було',te_last:'Хоча б одна плитка має лишатися на екрані',g:{main:'⚙️ Основне',home:'▦ Головний екран',color:'🎯 Який це колір?',find:'🎨 Знайти колір',dalt:'👓 Розрізнити кольори',sig:'🚦 Сигнали',mag:'🔍 Лупа',test:'🧪 Тест',data:'💾 Дані',about:'ℹ️ Про застосунок'},
  s_lang:'Мова меню',s_names:'Назви кольорів мовами',s_theme:'Тема',th:{dark:'Темна',light:'Світла'},s_zoom:'Дозволити масштаб жестом двома пальцями',s_zoomN:'Вимкнено, щоб випадково не змінити вигляд. Для збільшення є 🔍 Лупа й системне «Збільшення» в Спеціальних можливостях телефона.',s_resume:'Відкривати той інструмент, де закінчили',s_resumeN:'Наступного запуску застосунок одразу відкриє екран, на якому ви з нього вийшли. «Назад» — на головний екран.',s_tour:'Пропонувати навчання по кроках на кожному екрані',s_tourRe:'🎓 Показати навчання знову',tr_reset:'Навчання по кроках буде запропоновано знову',s_setup:'🔄 Перший запуск знову',
  s_auto:'Казати колір уголос при стоп-кадрі',s_change:'Казати колір уголос при кожній зміні',s_spot:'Розмір області виміру',spotN:['мала','середня','велика'],s_wb:'Баланс білого',wbReset:'Скинути баланс білого',wbSet:'налаштовано',wbNone:'не налаштовано',
  s_fm:'Як підсвічувати',s_dzT:'Які кольори важче розрізнити',s_dzM:'Режим',s_dzK:'Сила фільтра',s_sgMode:'Режим',s_sgSpeak:'Казати колір уголос',s_sgVib:'Вібрація своїм ритмом',
  s_testNone:'Тест ще не пройдено',s_testGo:'🧪 Пройти тест',s_hist:'Збережених кольорів',s_reset:'↺ Скинути всі налаштування',resetQ:'Скинути всі налаштування? Збережені кольори лишаться.',
  about:'Безкоштовно, без реклами й реєстрації. Працює без інтернету. Кадри й фото нікуди не надсилаються — усе рахується на телефоні.',ab_other:'Інші застосунки автора:',ab_apps:[['👂 «Бачу і кажу» — для тих, хто погано чує або не може говорити','SeeSay'],['💬 «Говоримо разом» — плитки-фрази для спілкування з людиною з афазією','Govorim'],['🗣️ «Знову слова» — тренування мовлення, слуху й письма','SpeechRehab'],['🔊 «Мій голос» — голос для тих, хто розуміє, але не може говорити','MyVoice']],ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Вихідний код і інструкції',ab_lic:'Ліцензія MIT. Код написав ІІ-асистент Claude (Anthropic) за завданням і під керівництвом автора.',
- hlp_t:'❓ Довідка',hlp_all:'📖 Уся довідка',hlp_exp:'Розгорнути все',hlp_col:'Згорнути все',hlp_toc:'Натисніть на пункт, щоб прочитати.',hlp_na:'Довідка недоступна.',tr_help:'🎓 Показати по кроках',
- tr_offer:'Показати по кроках, що тут є?',tr_yes:'Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
+ hlp_t:'❓ Довідка',hlp_all:'📖 Уся довідка',hlp_exp:'▼ Розгорнути всі пункти',hlp_col:'▲ Згорнути всі пункти',hlp_toc:'Натисніть на пункт, щоб прочитати.',hlp_na:'Довідка недоступна.',tr_help:'🎓 Навчання',
+ tr_offer:'Показати по кроках, що тут є?',tr_yes:'▶ Так, показати',tr_no:'Не треба',tr_next:'Далі ▶',tr_done:'✔ Зрозуміло',tr_end:'Закінчити',
  su_step:'Крок {i} з 2',su_lang:'Мова',su_q:'Які кольори вам важче розрізняти?',su:{rg:'🔴🟢 Червоний і зелений',by:'🔵🟡 Синій і жовтий',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустити'},su_back:'◀ Назад',su_note:'Усе можна змінити пізніше в ⚙️.',
  tr:{home:['Головний інструмент: наведіть камеру — дізнаєтеся назву кольору.','Інші інструменти: знайти колір, розрізнити кольори, сигнали, тест, лупа, мої кольори.','⚙️ Налаштування: мова, назви кольорів, тема.','❓ Довідка до кожного екрана.','✏️ Налаштувати плитки: порядок, розмір і які показувати. «На весь екран» — плитки точно заповнюють увесь екран.'],
   color:['Наведіть кружечок на предмет.','Тут — основний колір великими літерами, точна назва відтінку й назви іншими мовами.','Стоп-кадр: зупиніть і торкніться будь-якого місця кадру.','Порівняти: запам’ятайте колір і наведіть на інший.','Білий: налаштуйте по білому аркушу при штучному світлі.','💡 Поради — як визначити колір точніше.','ℹ️ Усе про колір: стоп-кадр із позначкою, де взято колір, і вся інформація. Можна й торкнутися назви кольору.'],
@@ -287,14 +300,14 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  rNorm:'Красно-зелёное различение в норме',rProt:'Похоже на протан-нарушение (красный цвет)',rDeu:'Похоже на дейтеран-нарушение (зелёный цвет)',rRG:'Нарушение красно-зелёного различения (тип точно не определён)',rSev:'Сила',sev:['слабое','среднее','сильное'],rTri:'Возможно нарушение сине-жёлтого различения (тритан)',rTriOk:'Сине-жёлтое различение в норме',rCtrlBad:'⚠️ Контрольное задание (очень тёмная цифра или квадрат) не пройдено — в таких условиях тест ничего не может сказать о цветовосприятии. Увеличьте яркость экрана и попробуйте «Крупные поля».',rAll:'Вы не увидели ни одной цветной таблицы, хотя контрольную прочитали. Так бывает при сильном дальтонизме, но и тогда, когда зрение размыто (катаракта): мелкие кружки сливаются. Пройдите «Тест крупными полями» — он покажет точнее.',rTriCat:'При катаракте хрусталик желтеет и хуже пропускает синий — это частая причина того, что синие и жёлтые оттенки различаются хуже. После операции цвета часто снова становятся чище.',rDisc:'Для точного диагноза обратитесь к офтальмологу.',
  mgc:['Обычно','Чётко','Белое на чёрном'],mgCol:'Какой здесь цвет?',ocrBtn:'📖 Прочитать текст',selHint:'Выделите текст рамкой: тяните углы, передвигайте рамку или проведите пальцем, чтобы нарисовать новую.',selRead:'📖 Прочитать выделенное',olText:'Язык текста:',olSay:'Читать вслух как:',olAuto:'Авто',olAutoL:'Авто — все языки из «Названия цветов на языках»',selAll:'▣ Весь кадр',s_ocrPrep:'Усиливать контраст текста перед чтением',s_ocrPrepN:'Помогает с текстом на цветном фоне и при неровном свете. Фильтры «Чётко» и «Белое на чёрном» меняют только вид на экране — чтение от них не зависит. Если текст в кадре чёткий — выключите: чтение будет быстрее.',s_ocrAuto:'Сразу читать вслух распознанный текст',s_magTap:'Касание изображения: фокус и стоп-кадр',s_magTapN:'Как в «Камере»: после касания камера наводит фокус, и около секунды снимаются кадры — стоп-кадром становится самый чёткий в месте касания. Затем проверьте чёткость и решите, читать ли текст. Выключено — касание только наводит фокус.',s_magCam:'Камера для Лупы',camAuto:'Основная (автоматически)',camN:'Задняя камера',s_magCamN:'Если в телефоне несколько задних камер, одна из них может лучше фокусироваться вблизи (макро) — попробуйте по очереди. Список появляется после разрешения на камеру.',s_magMF:'Ручная фокусировка (ползунок в Лупе)',s_magMFN:'Под изображением появится ползунок «ближе ↔ дальше». Коснуться изображения — фокус в этом месте — можно всегда.',mfNear:'ближе',mfFar:'дальше',mfAuto:'Авто',mfLbl:'Фокус',mfNo:'Эта камера не позволяет ручной фокус',mfNoTap:'Эта камера не позволяет выбирать фокус',s_ocrAutoN:'Если выключено — текст только появляется на экране, а вслух — кнопкой «🔊 Прочитать».',s_ocrSel:'Перед чтением текста выделять область рамкой',s_ocrSelN:'Выключено — читается весь видимый кадр сразу.',s_ocrSelOn:'выделять область',s_ocrSelOff:'весь кадр',ocrT:'Текст',ocrAskT:'Нужны данные для чтения текста',ocrAsk:'Чтобы читать текст, приложение один раз загрузит данные: ≈{mb} МБ (языки: {langs}). Потом чтение работает без интернета, а изображения никуда не отправляются — всё распознаётся на телефоне.',ocrWifi:'Лучше загружать через Wi-Fi. Другие языки текста — в ⚙️ → Основное → «Названия цветов на языках».',ocrGo:'⬇️ Загрузить ({mb} МБ)',ocrOff:'Нет интернета. Для первого чтения текста нужно подключение — только один раз.',ocrLoad:'Загрузка данных…',ocrInit:'Подготовка…',ocrRec:'Читаю текст…',ocrNone:'Текст не найден. Подойдите ближе, включите 🔦, держите телефон ровно над текстом и сделайте новый стоп-кадр.',ocrAgain:'↻ Новый кадр',ocrErr:'Не удалось прочитать текст. Попробуйте ещё раз.',ocrSec:'с',ocrPasses:'проходов',ocrCold:'холодный старт',ocrHang:'Распознавание остановилось и отменено. Попробуйте ещё раз; если повторится — напишите автору.',ocrSay:'🔊 Прочитать',ocrStop:'⏹ Стоп',ocrCopy:'📋 Копировать',ocrCopied:'Скопировано',ocrSel:'Текст выделен — нажмите «Копировать» в меню',ocrSmaller:'Шрифт меньше',ocrBigger:'Шрифт больше',ocrNote:'Распознавание может ошибаться — особенно на рукописном тексте, при плохом свете и под углом.',ocrNoCam:'Камера ещё не готова',ocrData:'📖 Чтение текста',ocrHave:'загружено ({langs}), ≈{mb} МБ',ocrNo:'данные не загружены',ocrDel:'🗑 Удалить данные чтения текста',ocrDelQ:'Удалить данные для чтения текста? В следующий раз их придётся загрузить снова.',ocrDelOk:'Данные чтения текста удалены',mgFs:'На весь экран',mgSavedG:'Кадр сохранён в «Галерею» (альбом SeeColor)',upd_app:'Обновления: приложение проверяет новые версии на GitHub и предлагает установить.',upd_check:'🔄 Проверить обновления',upd_auto:'Проверять обновления при запуске',upd_checking:'Проверяю…',upd_none:'У вас самая новая версия ({n}).',upd_building:'Версия {n} ещё собирается — попробуйте через несколько минут.',upd_err:'Не удалось проверить или загрузить обновление. Проверьте интернет.',upd_t:'Обновление',upd_new:'Доступна версия {n} (у вас — {me}).',upd_size:'Размер ≈{mb} МБ. Настройки, история и цвета сохранятся.',upd_go:'⬇️ Обновить',upd_later:'Позже',upd_skip:'Пропустить эту версию',upd_perm:'Android просит один раз разрешить установку обновлений из этого приложения. Нажмите кнопку, включите «Разрешить из этого источника» и вернитесь назад.',upd_permGo:'⚙️ Разрешить',upd_dl:'Загрузка…',upd_ready:'Загружено. Нажмите «Установить» в окне Android.',upd_again:'📦 Установить',mgOpen:'Открыть снимок из галереи',mgOpenErr:'⚠️ Не удалось открыть этот файл',mgSave:'Сохранить стоп-кадр',mgSaved:'Кадр сохранён в «Загрузки»',mgSaveErr:'Не удалось сохранить кадр',
  histEmpty:'Здесь будут ваши цвета: нажмите ⭐ на экране «Какой это цвет?».',clear:'🗑 Очистить всё',clearQ:'Удалить все сохранённые цвета?',del:'Удалить',
- te_open:'✏️ Настроить плитки',te_size:'Размер плиток',szN:{s:'Мелкие (по 3)',m:'Обычные (по 2)',l:'Крупные (по 2, выше)',xl:'Очень крупные (по 1)',fit:'На весь экран'},te_note:'◀ ▶ — передвинуть, 👁 — показывать или скрыть, ⭐ — важная (первой, во всю ширину).',te_prev:'Раньше',te_next:'Позже',te_hide:'Скрыть',te_show:'Показывать',te_star:'Сделать важной',te_unstar:'Не важная',te_done:'✔ Готово',te_reset:'↺ Как было',te_resetq:'Вернуть плитки как было? Ваш порядок, ⭐, скрытые плитки и размер будут сброшены.',te_reset_ok:'Плитки возвращены как было',te_last:'Хотя бы одна плитка должна оставаться на экране',g:{main:'Основное',home:'▦ Главный экран',color:'🎯 Какой это цвет?',find:'🎨 Найти цвет',dalt:'👓 Различить цвета',sig:'🚦 Сигналы',mag:'🔍 Лупа',test:'🧪 Тест',data:'💾 Данные',about:'ℹ️ О приложении'},
+ te_open:'✏️ Настроить плитки',s_txt:'Размер текста',txN:{m:'Обычный',l:'Крупный (+15 %)',xl:'Очень крупный (+30 %)'},s_txtN:'Для надписей, кнопок, настроек и справки. Добавляется к масштабу шрифта в телефоне.',te_size:'Размер плиток',szN:{s:'Мелкие (по 3)',m:'Обычные (по 2)',l:'Крупные (по 2, выше)',xl:'Очень крупные (по 1)',fit:'На весь экран'},te_note:'◀ ▶ — передвинуть, 👁 — показывать или скрыть, ⭐ — важная (первой, во всю ширину).',te_prev:'Раньше',te_next:'Позже',te_hide:'Скрыть',te_show:'Показывать',te_star:'Сделать важной',te_unstar:'Не важная',te_done:'✔ Готово',te_reset:'↺ Как было',te_resetq:'Вернуть плитки как было? Ваш порядок, ⭐, скрытые плитки и размер будут сброшены.',te_reset_ok:'Плитки возвращены как было',te_last:'Хотя бы одна плитка должна оставаться на экране',g:{main:'⚙️ Основное',home:'▦ Главный экран',color:'🎯 Какой это цвет?',find:'🎨 Найти цвет',dalt:'👓 Различить цвета',sig:'🚦 Сигналы',mag:'🔍 Лупа',test:'🧪 Тест',data:'💾 Данные',about:'ℹ️ О приложении'},
  s_lang:'Язык меню',s_names:'Названия цветов на языках',s_theme:'Тема',th:{dark:'Тёмная',light:'Светлая'},s_zoom:'Разрешить масштаб жестом двумя пальцами',s_zoomN:'Выключено, чтобы случайно не изменить вид. Для увеличения есть 🔍 Лупа и системное «Увеличение» в Специальных возможностях телефона.',s_resume:'Открывать тот инструмент, где закончили',s_resumeN:'При следующем запуске приложение сразу откроет экран, на котором вы из него вышли. «Назад» — на главный экран.',s_tour:'Предлагать обучение по шагам на каждом экране',s_tourRe:'🎓 Показать обучение снова',tr_reset:'Обучение по шагам будет предложено снова',s_setup:'🔄 Первый запуск заново',
  s_auto:'Называть цвет вслух при стоп-кадре',s_change:'Называть цвет вслух при каждой смене',s_spot:'Размер области замера',spotN:['малая','средняя','большая'],s_wb:'Баланс белого',wbReset:'Сбросить баланс белого',wbSet:'настроен',wbNone:'не настроен',
  s_fm:'Как подсвечивать',s_dzT:'Какие цвета труднее различать',s_dzM:'Режим',s_dzK:'Сила фильтра',s_sgMode:'Режим',s_sgSpeak:'Называть цвет вслух',s_sgVib:'Вибрация своим ритмом',
  s_testNone:'Тест ещё не пройден',s_testGo:'🧪 Пройти тест',s_hist:'Сохранённых цветов',s_reset:'↺ Сбросить все настройки',resetQ:'Сбросить все настройки? Сохранённые цвета останутся.',
  about:'Бесплатно, без рекламы и регистрации. Работает без интернета. Кадры и фото никуда не отправляются — всё считается на телефоне.',ab_other:'Другие приложения автора:',ab_apps:[['👂 «Вижу и говорю» — для тех, кто плохо слышит или не может говорить','SeeSay'],['💬 «Говорим вместе» — плитки-фразы для общения с человеком с афазией','Govorim'],['🗣️ «Снова слова» — тренировка речи, слуха и письма','SpeechRehab'],['🔊 «Мой голос» — голос для тех, кто понимает, но не может говорить','MyVoice']],ab_author:'👤 Автор: @{a} на GitHub',ab_src:'📄 Исходный код и инструкции',ab_lic:'Лицензия MIT. Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.',
- hlp_t:'❓ Справка',hlp_all:'📖 Вся справка',hlp_exp:'Развернуть всё',hlp_col:'Свернуть всё',hlp_toc:'Нажмите на пункт, чтобы прочитать.',hlp_na:'Справка недоступна.',tr_help:'🎓 Показать по шагам',
- tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
+ hlp_t:'❓ Справка',hlp_all:'📖 Вся справка',hlp_exp:'▼ Раскрыть все пункты',hlp_col:'▲ Свернуть все пункты',hlp_toc:'Нажмите на пункт, чтобы прочитать.',hlp_na:'Справка недоступна.',tr_help:'🎓 Обучение',
+ tr_offer:'Показать по шагам, что здесь есть?',tr_yes:'▶ Да, показать',tr_no:'Не надо',tr_next:'Дальше ▶',tr_done:'✔ Понятно',tr_end:'Закончить',
  su_step:'Шаг {i} из 2',su_lang:'Язык',su_q:'Какие цвета вам труднее различать?',su:{rg:'🔴🟢 Красный и зелёный',by:'🔵🟡 Синий и жёлтый',test:'🧪 Не знаю — пройти тест',skip:'👀 Пропустить'},su_back:'◀ Назад',su_note:'Всё можно изменить позже в ⚙️.',
  tr:{home:['Главный инструмент: наведите камеру — узнаете название цвета.','Другие инструменты: найти цвет, различить цвета, сигналы, тест, лупа, мои цвета.','⚙️ Настройки: язык, названия цветов, тема.','❓ Справка по каждому экрану.','✏️ Настроить плитки: порядок, размер и какие показывать. «На весь экран» — плитки точно заполняют весь экран.'],
   color:['Наведите кружок на предмет.','Здесь — основной цвет крупно, точное название оттенка и названия на других языках.','Стоп-кадр: остановите и коснитесь любого места кадра.','Сравнить: запомните цвет и наведите на другой.','Белый: настройте по белому листу при искусственном свете.','💡 Советы — как определить цвет точнее.','ℹ️ Всё о цвете: стоп-кадр с отметкой, где взят цвет, и вся информация. Можно и коснуться названия цвета.'],
@@ -329,14 +342,14 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  rNorm:'Red–green discrimination is normal',rProt:'Looks like a protan deficiency (red)',rDeu:'Looks like a deutan deficiency (green)',rRG:'Red–green deficiency (type not clear)',rSev:'Strength',sev:['mild','moderate','strong'],rTri:'Possible blue–yellow deficiency (tritan)',rTriOk:'Blue–yellow discrimination is normal',rCtrlBad:'⚠️ The control task (a very dark digit or square) was missed — in these conditions the test cannot say anything about colour vision. Raise the screen brightness and try “Large fields”.',rAll:'You did not see any colour plate, although you read the control one. This happens with strong colour blindness, but also when vision is blurry (cataract): small dots merge. Take the “Large-field test” — it is more accurate.',rTriCat:'With a cataract the lens yellows and lets less blue through — a common reason why blues and yellows are harder to tell apart. After surgery colours often become clearer again.',rDisc:'See an eye doctor for an accurate diagnosis.',
  mgc:['Normal','Sharp','White on black'],mgCol:'What colour is here?',ocrBtn:'📖 Read text',selHint:'Mark the text with the frame: drag the corners, move the frame, or swipe to draw a new one.',selRead:'📖 Read the marked area',olText:'Text language:',olSay:'Read aloud as:',olAuto:'Auto',olAutoL:'Auto — all languages from “Colour names in”',selAll:'▣ Whole frame',s_ocrPrep:'Boost text contrast before reading',s_ocrPrepN:'Helps with text on a coloured background and in uneven light. The “Sharp” and “White on black” filters only change how the screen looks — reading does not depend on them. If the text in the frame is sharp, turn this off: reading will be faster.',s_ocrAuto:'Read recognised text aloud right away',s_magTap:'Tapping the picture: focus and freeze',s_magTapN:'Like the Camera app: after a tap the camera focuses and frames are taken for about a second — the sharpest one at the tapped spot becomes the freeze frame. Then check the sharpness and decide whether to read the text. Off — a tap only focuses.',s_magCam:'Magnifier camera',camAuto:'Main (automatic)',camN:'Back camera',s_magCamN:'If the phone has several back cameras, one of them may focus better up close (macro) — try them in turn. The list appears once the camera is allowed.',s_magMF:'Manual focus (slider in the Magnifier)',s_magMFN:'A “nearer ↔ farther” slider appears under the picture. Tapping the picture to focus there always works.',mfNear:'nearer',mfFar:'farther',mfAuto:'Auto',mfLbl:'Focus',mfNo:'This camera does not allow manual focus',mfNoTap:'This camera does not let you choose the focus point',s_ocrAutoN:'When off, the text only appears on screen; tap “🔊 Read aloud” to hear it.',s_ocrSel:'Mark an area with a frame before reading text',s_ocrSelN:'Off — the whole visible frame is read at once.',s_ocrSelOn:'mark an area',s_ocrSelOff:'whole frame',ocrT:'Text',ocrAskT:'Data needed to read text',ocrAsk:'To read text, the app will download data once: ≈{mb} MB (languages: {langs}). After that reading works offline, and pictures are never sent anywhere — everything is recognised on the phone.',ocrWifi:'Wi-Fi is better for the download. Other text languages: ⚙️ → Main → “Colour names in”.',ocrGo:'⬇️ Download ({mb} MB)',ocrOff:'No internet. The first text reading needs a connection — only once.',ocrLoad:'Downloading data…',ocrInit:'Preparing…',ocrRec:'Reading the text…',ocrNone:'No text found. Come closer, turn on 🔦, hold the phone level over the text and take a new freeze frame.',ocrAgain:'↻ New frame',ocrErr:'Could not read the text. Please try again.',ocrSec:'s',ocrPasses:'passes',ocrCold:'cold start',ocrHang:'Recognition stalled and was cancelled. Please try again; if it happens again, tell the author.',ocrSay:'🔊 Read aloud',ocrStop:'⏹ Stop',ocrCopy:'📋 Copy',ocrCopied:'Copied',ocrSel:'Text selected — choose “Copy” in the menu',ocrSmaller:'Smaller font',ocrBigger:'Larger font',ocrNote:'Recognition can make mistakes — especially with handwriting, poor light and at an angle.',ocrNoCam:'The camera is not ready yet',ocrData:'📖 Text reading',ocrHave:'downloaded ({langs}), ≈{mb} MB',ocrNo:'data not downloaded',ocrDel:'🗑 Delete text reading data',ocrDelQ:'Delete the data for reading text? Next time it will have to be downloaded again.',ocrDelOk:'Text reading data deleted',mgFs:'Full screen',mgSavedG:'Frame saved to the Gallery (SeeColor album)',upd_app:'Updates: the app checks GitHub for new versions and offers to install them.',upd_check:'🔄 Check for updates',upd_auto:'Check for updates at start',upd_checking:'Checking…',upd_none:'You have the latest version ({n}).',upd_building:'Version {n} is still being built — try again in a few minutes.',upd_err:'Could not check or download the update. Check the internet.',upd_t:'Update',upd_new:'Version {n} is available (you have {me}).',upd_size:'Size ≈{mb} MB. Settings, history and colours are kept.',upd_go:'⬇️ Update',upd_later:'Later',upd_skip:'Skip this version',upd_perm:'Android asks once to allow installing updates from this app. Tap the button, turn on “Allow from this source” and come back.',upd_permGo:'⚙️ Allow',upd_dl:'Downloading…',upd_ready:'Downloaded. Tap “Install” in the Android window.',upd_again:'📦 Install',mgOpen:'Open a picture from the gallery',mgOpenErr:'⚠️ Could not open this file',mgSave:'Save the freeze frame',mgSaved:'Frame saved to Downloads',mgSaveErr:'Could not save the frame',
  histEmpty:'Your colours will be here: press ⭐ on the “What colour is it?” screen.',clear:'🗑 Clear all',clearQ:'Delete all saved colours?',del:'Delete',
- te_open:'✏️ Arrange tiles',te_size:'Tile size',szN:{s:'Small (3 per row)',m:'Normal (2 per row)',l:'Large (2, taller)',xl:'Very large (1 per row)',fit:'Fill the screen'},te_note:'◀ ▶ — move, 👁 — show or hide, ⭐ — important (first, full width).',te_prev:'Earlier',te_next:'Later',te_hide:'Hide',te_show:'Show',te_star:'Make important',te_unstar:'Not important',te_done:'✔ Done',te_reset:'↺ As before',te_resetq:'Put the tiles back as before? Your order, ⭐, hidden tiles and size will be reset.',te_reset_ok:'Tiles are back as before',te_last:'At least one tile must stay on the screen',g:{main:'Main',home:'▦ Home screen',color:'🎯 What colour is it?',find:'🎨 Find a colour',dalt:'👓 Tell colours apart',sig:'🚦 Signals',mag:'🔍 Magnifier',test:'🧪 Test',data:'💾 Data',about:'ℹ️ About'},
+ te_open:'✏️ Arrange tiles',s_txt:'Text size',txN:{m:'Normal',l:'Large (+15%)',xl:'Very large (+30%)'},s_txtN:'For labels, buttons, settings and help. Added to the font size set in the phone.',te_size:'Tile size',szN:{s:'Small (3 per row)',m:'Normal (2 per row)',l:'Large (2, taller)',xl:'Very large (1 per row)',fit:'Fill the screen'},te_note:'◀ ▶ — move, 👁 — show or hide, ⭐ — important (first, full width).',te_prev:'Earlier',te_next:'Later',te_hide:'Hide',te_show:'Show',te_star:'Make important',te_unstar:'Not important',te_done:'✔ Done',te_reset:'↺ As before',te_resetq:'Put the tiles back as before? Your order, ⭐, hidden tiles and size will be reset.',te_reset_ok:'Tiles are back as before',te_last:'At least one tile must stay on the screen',g:{main:'⚙️ General',home:'▦ Home screen',color:'🎯 What colour is it?',find:'🎨 Find a colour',dalt:'👓 Tell colours apart',sig:'🚦 Signals',mag:'🔍 Magnifier',test:'🧪 Test',data:'💾 Data',about:'ℹ️ About'},
  s_lang:'Menu language',s_names:'Colour names in',s_theme:'Theme',th:{dark:'Dark',light:'Light'},s_zoom:'Allow two-finger zoom',s_zoomN:'Off so the layout is not changed by accident. To enlarge, use 🔍 Magnifier or the phone’s system Magnification in Accessibility.',s_resume:'Reopen the tool you were using',s_resumeN:'Next time the app opens straight on the screen you left it on. Back goes to the home screen.',s_tour:'Offer a step-by-step tour on each screen',s_tourRe:'🎓 Offer the tour again',tr_reset:'The step-by-step tour will be offered again',s_setup:'🔄 First launch again',
  s_auto:'Speak the colour on freeze',s_change:'Speak the colour on every change',s_spot:'Measuring area size',spotN:['small','medium','large'],s_wb:'White balance',wbReset:'Reset white balance',wbSet:'set',wbNone:'not set',
  s_fm:'How to highlight',s_dzT:'Colours that are hard for you',s_dzM:'Mode',s_dzK:'Filter strength',s_sgMode:'Mode',s_sgSpeak:'Speak the colour',s_sgVib:'Vibrate in its own rhythm',
  s_testNone:'Test not taken yet',s_testGo:'🧪 Take the test',s_hist:'Saved colours',s_reset:'↺ Reset all settings',resetQ:'Reset all settings? Saved colours stay.',
  about:'Free, no ads, no sign-up. Works offline. Frames and photos are never sent anywhere — everything is computed on the phone.',ab_other:'Other apps by the author:',ab_apps:[['👂 “See & Say” — for people who are hard of hearing or cannot speak','SeeSay'],['💬 “Let’s talk together” — phrase tiles for talking with a person with aphasia','Govorim'],['🗣️ “Words Again” — speech, hearing and writing practice','SpeechRehab'],['🔊 “My Voice” — a voice for those who understand but cannot speak','MyVoice']],ab_author:'👤 Author: @{a} on GitHub',ab_src:'📄 Source code and instructions',ab_lic:'MIT licence. The code was written by the AI assistant Claude (Anthropic) on the author’s request and under the author’s guidance.',
- hlp_t:'❓ Help',hlp_all:'📖 All help',hlp_exp:'Expand all',hlp_col:'Collapse all',hlp_toc:'Tap an item to read it.',hlp_na:'Help is not available.',tr_help:'🎓 Show step by step',
- tr_offer:'Show step by step what is here?',tr_yes:'Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
+ hlp_t:'❓ Help',hlp_all:'📖 All help',hlp_exp:'▼ Open all items',hlp_col:'▲ Close all items',hlp_toc:'Tap an item to read it.',hlp_na:'Help is not available.',tr_help:'🎓 Tutorial',
+ tr_offer:'Show step by step what is here?',tr_yes:'▶ Yes, show',tr_no:'No, thanks',tr_next:'Next ▶',tr_done:'✔ Got it',tr_end:'Finish',
  su_step:'Step {i} of 2',su_lang:'Language',su_q:'Which colours are hard for you?',su:{rg:'🔴🟢 Red and green',by:'🔵🟡 Blue and yellow',test:'🧪 Not sure — take the test',skip:'👀 Skip'},su_back:'◀ Back',su_note:'You can change everything later in ⚙️.',
  tr:{home:['The main tool: point the camera to learn the colour name.','Other tools: find a colour, tell colours apart, signals, test, magnifier, my colours.','⚙️ Settings: language, colour names, theme.','❓ Help for each screen.','✏️ Arrange tiles: order, size and which to show. “Fill the screen” — the tiles fill the whole screen exactly.'],
   color:['Point the circle at an object.','Here — the basic colour in large type, the exact shade and names in other languages.','Freeze: stop and touch any spot of the picture.','Compare: remember a colour and point at another one.','White: set it with white paper under artificial light.','💡 Tips — how to get a more accurate colour.','ℹ️ All about the colour: a freeze frame marking where the colour was taken, plus all the details. You can also touch the colour name.'],
@@ -505,7 +518,7 @@ function drawColor(m){
 }
 function tipsOpen(){
   if(!settings.tipsSeen){settings.tipsSeen=true;saveSettings();const b=$('#bTips');if(b)b.classList.remove('new')}
-  const d=modalOpen('tipsM');const hd=h('div','mh');hd.append(h('h2',null,t('tipsT')),h('button','x',t('close'),modalBack));d.append(hd);
+  const d=modalOpen('tipsM');const hd=mhead(t('tipsT'));d.append(hd);
   const ul=h('ul','tips');t('tipsL').forEach(x=>ul.append(h('li',null,x)));d.append(ul,h('button','wide',t('close'),modalBack));
 }
 function placeRing(){
@@ -564,7 +577,7 @@ function showRes(a){
   // Светлота, насыщенность, тон — три ячейки постоянного размера: всё видно при любой длине слов
   const rc=$('#rChar');rc.textContent='';
   [[TT.k_light,TT.L[a.li]],[TT.k_sat,TT.C[a.ci]],[TT.k_tone,TT.tone[a.tone]]].forEach(([k,v])=>{const c=h('div','');c.append(h('span','k l1',k),h('b','l1',v));rc.append(c)});
-  rc.querySelectorAll('b,.k').forEach(x=>{let fs=parseFloat(getComputedStyle(x).fontSize);while(x.scrollWidth>x.clientWidth+1&&fs>11){fs-=0.5;x.style.fontSize=fs+'px'}});
+  rc.querySelectorAll('b,.k').forEach(x=>{let fs=parseFloat(getComputedStyle(x).fontSize);while((x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+2)&&fs>10){fs-=0.5;x.style.fontSize=fs+'px'}});
   const rx=$('#rHex');rx.textContent='';
   if(COL.pin){rx.className='rx l2 cmp';const ps=h('span','ps');ps.style.background=COL.pin.hex;rx.append('📌 ',ps,cmpText(COL.pin,a))}
   else{rx.className='rx l2';rx.append(h('b','',TT.info),' '+a.hex+' · '+TT.k_sim.toLowerCase()+': '+a.alts.map(i=>colName(i,p)).join(', '))}
@@ -578,7 +591,7 @@ function colInfo(){
 }
 function colInfoDraw(d){
   const a=COL.cur,TT=T[settings.lang],p=settings.lang,f=FK[DICT[a.i].f];d.textContent='';
-  const hd=h('div','mh');hd.append(h('h2',null,'ℹ️ '+TT.infoT),h('button','x',t('close'),modalBack));d.append(hd);
+  const hd=mhead('ℹ️ '+TT.infoT);d.append(hd);
   const src=COL.photo||COL.snap;
   if(src&&src.width){
     const W=src.width,H=src.height,k=Math.min(1,900/Math.max(W,H)),cv=h('canvas','ciPic');cv.id='ciPic';cv.width=Math.round(W*k);cv.height=Math.round(H*k);
@@ -1168,7 +1181,7 @@ async function ocrRecog(pic){
   out.sort((a,b)=>(a.bbox.y0+a.bbox.y1)/2-(b.bbox.y0+b.bbox.y1)/2||a.bbox.x0-b.bbox.x0);
   const R=join(out);return fix(ocrAlnum(R.text)>=ocrAlnum(R0.text)*.6||R.conf>R0.conf?R:R0);
 }
-function ocrHead(d,title){const hd=h('div','mh');hd.append(h('h2',null,title),h('button','x',t('close'),modalBack));d.append(hd)}
+function ocrHead(d,title){const hd=mhead(title);d.append(hd)}
 function ocrAsk(n){
   const d=modalOpen('ocrM');d.textContent='';ocrHead(d,'📖 '+t('ocrAskT'));
   const ls=(n.need.length?n.need:ocrLangs()).map(l=>LNAME[l]).join(', ');
@@ -1288,7 +1301,7 @@ const yn=v=>v?t('on'):t('off');
 function settSum(g){
   const s=settings,TT=T[s.lang];
   if(g==='main')return LNAME[s.lang]+' · '+LANGS.filter(l=>s.names[l]).map(l=>l.toUpperCase()).join('+')+' · '+TT.th[s.theme]+(s.resume?' · ↩':'')+(s.tourOffer?' · 🎓':'');
-  if(g==='home')return tileShown().map(k=>TOOL_E[k]).join(' ')+' · '+TT.szN[s.size];
+  if(g==='home')return tileShown().map(k=>TOOL_E[k]).join(' ')+' · '+TT.szN[s.size]+(s.txt!=='m'?' · Аа '+TT.txN[s.txt].replace(/ \(.*$/,''):'');
   if(g==='color')return '🔊 '+yn(s.auto)+' · '+TT.spotN[s.spot]+' · ⚪ '+(s.wb?TT.wbSet:TT.wbNone);
   if(g==='find')return TT.fm[s.findMode];
   if(g==='dalt')return TT.dzT[s.dzType]+' · '+TT.dzM[s.dzMode]+(s.dzMode==='fix'?' · '+TT.dzKN[s.dzK]:'');
@@ -1301,14 +1314,19 @@ function settSum(g){
 }
 // Задние камеры телефона (названия видны только после разрешения камеры)
 async function camList(){try{const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId&&!/front|user|перед|фронт/i.test(d.label));return L.length>1?L:[]}catch(_){return[]}}
+// Строка заголовка окна: значок (на узком экране скрыт), название, справа «✕ Закрыть»
+function mhead(x){const d=h('div','mh'),m=x.match(/^([^\p{L}]+)(.*)$/u),q=h('h2',null,m?null:x);if(m)q.append(h('span','e',m[1]),m[2]);d.append(q,h('button','x',t('close'),modalBack));queueMicrotask(()=>fitWord(q));return d}
+// Заголовок окна: слово не рвётся — при нехватке места буквы мельче (не меньше 13), только потом перенос по слогам
+function fitWord(e){if(!e.isConnected)return;e.style.cssText='hyphens:manual;overflow-wrap:normal;white-space:'+(/\S\s+\S/.test(e.lastChild.textContent.trim())?'normal':'nowrap');
+  let f=parseFloat(getComputedStyle(e).fontSize);const over=()=>e.scrollWidth>e.clientWidth+1;while(over()&&f>13)e.style.fontSize=(f-=.5)+'px';if(over())e.style.hyphens=e.style.overflowWrap=e.style.whiteSpace=''}
 function settOpen(g){if(g)settG=g;modalOpen('sett');settDraw()}
 function settDraw(keep){
   const d=$('#sett');if(!d)return;const sc=keep?d.scrollTop:0;d.textContent='';
-  const hd=h('div','mh');hd.append(h('h2',null,'⚙️ '+t('set')),h('button','x',t('close'),modalBack));d.append(hd);
+  const hd=mhead('⚙️ '+t('set'));d.append(hd);
   SG.forEach(g=>{
     const box=h('div','sg'+(settG===g?' open':''));box.dataset.g=g;
     const hb=h('button','sgh',null,()=>{settG=settG===g?'':g;settDraw(true);const b=$('#sett .sg[data-g="'+g+'"]');if(b&&settG===g)b.scrollIntoView({block:'nearest'})});
-    hb.append(h('span','n',(settG===g?'▼ ':'▶ ')+t('g')[g]),h('span','s',settSum(g)));box.append(hb);
+    hb.setAttribute('aria-expanded',settG===g);hb.append(h('span','arr',settG===g?'▼':'▶'),h('span','n',t('g')[g]),h('span','s',settSum(g)));box.append(hb);
     if(settG===g){const b=h('div','sgb');SB[g](b);box.append(b)}
     d.append(box);
   });
@@ -1337,6 +1355,7 @@ const SB={
   home(b){
     const TT=T[settings.lang];
     F.sel(b,'setSize',TT.te_size,SIZES.map(x=>[x,TT.szN[x]]),()=>settings.size,v=>{settings.size=v;changed();if(scr==='home')render()});
+    F.sel(b,'setText',TT.s_txt,['m','l','xl'].map(x=>[x,TT.txN[x]]),()=>settings.txt,v=>{settings.txt=v;applyText();changed();render()});b.append(h('span','fn',TT.s_txtN));
     F.btn(b,'setTiles',TT.te_open,()=>{modalBack();setTimeout(()=>{if(scr!=='home')home();TE.on=true;render()},150)});
     F.btn(b,'setTilesReset',TT.te_reset,()=>{if(confirm(TT.te_resetq)){tileReset();changed(true)}});
   },
@@ -1391,7 +1410,7 @@ const SB={
     lk('alink',TT.ab_src,'https://github.com/'+APP_AUTHOR_GH+'/SeeColor').id='abSrc';
     b.append(h('p','fn',TT.ab_lic));
     // ссылка на другое приложение автора — с заголовком, чтобы её не принимали за название этого
-    const ao=h('p','abother',TT.ab_other);ao.style.cssText='margin:16px 0 6px;font-weight:700;font-size:17px';b.append(ao);TT.ab_apps.forEach(([txt,repo])=>lk('alink',txt,'https://'+APP_AUTHOR_GH+'.github.io/'+repo+'/'));
+    const ao=h('p','abother',TT.ab_other);ao.style.cssText='margin:16px 0 6px;font-weight:700;font-size:calc(17px*var(--ts,1))';b.append(ao);TT.ab_apps.forEach(([txt,repo])=>lk('alink',txt,'https://'+APP_AUTHOR_GH+'.github.io/'+repo+'/'));
     // Лише в APK: оновлення з релізів GitHub
     if(window.NATIVE){b.append(h('p','fn',TT.upd_app));F.btn(b,'updCheck',TT.upd_check,()=>updCheck(true));
       F.chk(b,'setUpdAuto',TT.upd_auto,()=>settings.updAuto,v=>{settings.updAuto=v;changed()})}
@@ -1445,7 +1464,7 @@ function linkP(s){const p=h('p');s.split(/(https:\/\/[^\s,;)]+)/).forEach((x,i)=
 function helpOpen(){drawHelp(helpOk()&&HELP_CTX[scr]?scr:null)}
 function drawHelp(ctx){
   const d=modalOpen('help');d.textContent='';
-  const hd=h('div','mh');hd.append(h('h2',null,t('hlp_t')+(ctx?': '+t('t_'+ctx):'')),h('button','x',t('close'),modalBack));d.append(hd);
+  const hd=mhead(t('hlp_t')+(ctx?': '+t('t_'+ctx):''));d.append(hd);
   if(!helpOk()){d.append(h('p','note',t('hlp_na')));return}
   const ts=TOUR_S[scr]?scr:null;if(ts)d.append(h('button','htour',t('tr_help')+': '+(ts==='home'?t('app'):t('t_'+ts)),()=>{modalBack();setTimeout(()=>tourStart(ts),200)}));
   const L=HELP[settings.lang],keys=ctx?HELP_CTX[ctx]:HELP_KEYS;
@@ -1466,7 +1485,7 @@ function tourSeen(s){const o=LS.get('tour',{});o[s]=1;LS.set('tour',o)}
 function tourOffer(s){
   const bx=tourUI();TOUR={s,offer:1};$('#tourHole').hidden=true;
   bx.append(h('p','tq','🎓 '+t('tr_offer')));const r=h('div','row');
-  r.append(h('button','tno2',t('tr_no'),()=>{tourSeen(s);tourEnd()}),h('button','ok tyes',t('tr_yes'),()=>{tourSeen(s);tourStart(s)}));bx.append(r);tourPlace();
+  r.append(h('button','ok tyes',t('tr_yes'),()=>{tourSeen(s);tourStart(s)}),h('button','tno2',t('tr_no'),()=>{tourSeen(s);tourEnd()}));bx.append(r);tourPlace();
 }
 function tourStart(s){
   const st=(TOUR_S[s]||[]).map(([q,i])=>[[...document.querySelectorAll(q)].find(tvis),i]).filter(x=>x[0]);
@@ -1545,8 +1564,8 @@ function fitLayout(box,L){
   for(const row of rows){const rw=h('div','trow');row.forEach(k=>{const b=tileBtn(k),w=(W-(row.length-1)*gp)/row.length;if(w>best.hh*1.9)b.classList.add('wide');rw.append(b)});box.append(rw)}
   const th=best.hh,tw=best.w;
   box.style.setProperty('--fe',Math.round(Math.max(22,Math.min(th*0.38,tw*0.3,80)))+'px');
-  box.style.setProperty('--fl',Math.round(Math.max(14,Math.min(th*0.15,tw*0.1,30)))+'px');
-  box.classList.toggle('nod',th<130||tw<120);
+  box.style.setProperty('--fl',Math.round(Math.min(tw*0.125,Math.max(14,Math.min(th*0.15,tw*0.1,30))*txtK()))+'px');
+  box.classList.toggle('nod',th<130*txtK()||tw<120*txtK());
 }
 function tileMove(k,d){
   const L=tileList(),i=L.indexOf(k),j=i+d;if(j<0||j>=L.length||!!settings.star[L[j]]!==!!settings.star[k])return;
@@ -1583,12 +1602,15 @@ function render(){
   loopStop();if(LS.get('last','home')!==scr)LS.set('last',scr);const m=$('#main');m.textContent='';m.className='';document.documentElement.lang=settings.lang;
   $('#homeBtn').hidden=scr==='home';$('#homeBtn').setAttribute('aria-label',t('home'));$('#setBtn').setAttribute('aria-label',t('set'));$('#helpBtn').setAttribute('aria-label',t('help'));
   const tt=$('#ttl');tt.textContent='';
-  if(scr==='home'){const lg=h('img','logo');lg.src='icon-192.png';lg.alt='';tt.append(lg,h('span','apt',t('app')))}
+  if(scr==='home'){const lg=h('img','logo');lg.src='icon-192.png';lg.alt=t('app');tt.append(lg)}
   else tt.append(h('span','te',TOOL_E[scr]),h('span','tt',t('t_'+scr)));
   document.title=t('app');
   if(!CAM_SCR.includes(scr))camOff();
-  DRAW[scr](m);
+  DRAW[scr](m);fitTtl();
 }
+// Название экрана — целиком: в одну-две строки, при нехватке места буквы мельче (не меньше 12), в крайнем случае перенос по слогам
+function fitTtl(){const e=$('#ttl .tt');if(!e)return;e.style.cssText='';let f=parseFloat(getComputedStyle(e).fontSize);const over=()=>e.scrollHeight>50||e.scrollWidth>e.clientWidth+1;
+  while(over()&&f>12)e.style.fontSize=(f-=.5)+'px';if(over()){e.style.hyphens='auto';e.style.overflowWrap='anywhere'}}
 function go(s){
   tourEnd();
   if(s!=='home'&&scr==='home')history.pushState({s},'');else if(s!=='home')history.replaceState({s},'');
@@ -1618,8 +1640,9 @@ $('#homeBtn').onclick=()=>{tourEnd();if(history.state&&history.state.s)history.b
 $('#setBtn').onclick=()=>settOpen(SB[scr]?scr:null);
 $('#helpBtn').onclick=helpOpen;
 document.addEventListener('visibilitychange',()=>{if(!CAM_SCR.includes(scr))return;if(document.hidden){loopStop();camOff()}else if(!$('.modal'))render()});
-window.addEventListener('resize',()=>{if(scr==='color'){zApply();placeRing()}if(scr==='sig')sigRing();if(scr==='home'&&!TE.on&&settings.size==='fit'){const b=$('#tFit');if(b)fitLayout(b,tileShown())}});
-function applyTheme(){document.documentElement.dataset.theme=settings.theme;document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F'}
+window.addEventListener('resize',()=>{fitTtl();document.querySelectorAll('.mh h2').forEach(fitWord);if(scr==='color'){zApply();placeRing()}if(scr==='sig')sigRing();if(scr==='home'&&!TE.on&&settings.size==='fit'){const b=$('#tFit');if(b)fitLayout(b,tileShown())}});
+function applyText(){const r=document.documentElement.style;if(txtK()===1)r.removeProperty('--ts');else r.setProperty('--ts',txtK())}
+function applyTheme(){applyText();document.documentElement.dataset.theme=settings.theme;document.querySelector('meta[name=theme-color]').content=settings.theme==='light'?'#16384F':'#12181F'}
 // Масштаб жестом двумя пальцами: по умолчанию запрещён, чтобы случайно не «разъехался» интерфейс.
 // Android Chrome — meta viewport и touch-action; iPhone (Safari игнорирует user-scalable) — отмена gesturestart; компьютер — Ctrl+колесо.
 function applyZoom(){const z=!!settings.zoom;document.querySelector('meta[name=viewport]').content='width=device-width,initial-scale=1,'+(z?'user-scalable=yes':'maximum-scale=1,user-scalable=no')+',viewport-fit=cover';document.documentElement.classList.toggle('nozoom',!z)}
