@@ -3,7 +3,8 @@
       тому код застосунку говорить так само, як у Chrome.
    2) Збереження файлів (<a download>): у WebView «завантаження» не працює — кадри йдуть у «Галерею» (альбом SeeColor).
    3) Дані для читання тексту вже всередині APK — нічого не завантажується.
-   4) NATIVE.* — версія APK, перевірка й встановлення оновлень (див. index.html → «Оновлення»). */
+   4) Вібрація — своїм модулем: WebView не вібрує, доки людина не торкнулася екрана, а застосунок може відкритися одразу в «Сигналах».
+   5) NATIVE.* — версія APK, перевірка й встановлення оновлень (див. index.html → «Оновлення»). */
 (function () {
   const C = window.Capacitor; if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   const reg = n => (C.registerPlugin ? C.registerPlugin(n) : C.Plugins[n]);
@@ -33,6 +34,9 @@
   };
   try { Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true }) } catch (_) { window.speechSynthesis = synth }
   window.SpeechSynthesisUtterance = Utt;
+
+  // ---- вібрація: [вібрує, пауза, вібрує…] у мс, як navigator.vibrate; 0 — зупинити ----
+  NATIVE.vibrate = p => { SC.vibrate({ pattern: [].concat(p || []) }).catch(() => {}) };
 
   // ---- збереження файлів ----
   const click = HTMLAnchorElement.prototype.click;

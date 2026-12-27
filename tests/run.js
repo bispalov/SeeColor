@@ -405,6 +405,22 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const got = await p.evaluate(() => SIG.shown); ok(got === exp, 'сигнал ' + hx + ' → «' + (await p.textContent('#sgBig')) + '» ' + (await p.textContent('#sgMean')));
     if (exp === 'red') await p.screenshot({ path: OUT + '/sig-red.png' }); await b.close();
   }
+  // v36: три размера круга; вибрация — ритм цвета и отклик при включении
+  { b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + y4m('#FF2A1A')] }); const eV = [];
+    for (const [w, hh, txt, lang] of [[240, 640, 'xl', 'uk'], [240, 640, 'xl', 'ru'], [240, 640, 'xl', 'en'], [360, 640, 'm', 'uk'], [360, 740, 'm', 'ru']]) {
+      const c = await b.newContext({ viewport: { width: w, height: hh }, deviceScaleFactor: 2 }); p = await c.newPage(); p.on('pageerror', e => eV.push(e.message));
+      await p.addInitScript(() => { window.__v = []; navigator.vibrate = x => { __v.push(x); return true } });
+      await p.goto(URL0); await p.evaluate(([l, t]) => { localStorage.setItem('sc.setup', '1'); localStorage.setItem('sc.set', JSON.stringify({ lang: l, tourOffer: false, txt: t, sgSpeak: false })) }, [lang, txt]);
+      await p.goto(URL0 + '?open=sig'); await p.waitForTimeout(1800);
+      ok(await p.evaluate(() => settings.sgSpot === 2 && JSON.stringify(__v) === '[[700]]'), `сигналы ${w} ${lang}: по умолчанию большой круг, красный — одна длинная вибрация`);
+      const d = []; for (const i of [2, 1, 0]) { await p.click(`#sgR button:nth-child(${i + 1})`); await p.waitForTimeout(700); d.push(await p.$eval('#sR', r => parseFloat(r.style.width))); ok(await p.evaluate(() => SIG.shown === 'red'), 'круг ' + i + ': цвет определяется') }
+      ok(Math.abs(d[1] / d[0] - 2 / 3) < .01 && Math.abs(d[2] / d[0] - 1 / 3) < .01, 'круг меньше на треть и на две трети: ' + d.map(Math.round));
+      ok(await p.evaluate(() => { const o = [...document.querySelectorAll('#sgR button,#sgM button')].filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1); const one = [...document.querySelectorAll('#sgR button>span:last-child')].every(x => x.getClientRects().length && x.offsetHeight < 1.7 * parseFloat(getComputedStyle(x).fontSize)), sb = document.querySelector('#sgBig'); return !o.length && one && sb.scrollWidth <= sb.clientWidth && document.documentElement.scrollWidth <= innerWidth && document.querySelector('.cw').clientHeight >= 110 }), `сигналы ${w} ${lang} ${txt}: подписи целы, вбок не прокручивается`);
+      await p.screenshot({ path: OUT + `/sig-size-${w}-${lang}.png` });
+      await p.goto(URL0 + '?open=sig'); await p.waitForTimeout(800); ok(await p.evaluate(() => settings.sgSpot === 0), 'размер круга сохраняется');
+      const vb = p.locator('.bg button').nth(1); await vb.click(); await p.waitForTimeout(100); await p.evaluate(() => __v.length = 0); await p.waitForTimeout(700); ok(await p.evaluate(() => !__v.length), 'вибрация выключена — молчит');
+      await vb.click(); ok(await p.evaluate(() => JSON.stringify(__v[0]) === '[250]'), 'включили вибрацию — сразу отклик'); await c.close() }
+    ok(eV.length === 0, 'нет ошибок JS (сигналы): ' + eV.join('; ')); await b.close(); }
   // Отказ в камере: сообщение на каждом экране, один запрос на вход; разрешили и вернулись в приложение — камера включается
   { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 390, height: 800 } }); const eD = []; p.on('pageerror', e => eD.push(e.message));
     await p.addInitScript(() => { const g = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.__n = 0; window.__deny = true;

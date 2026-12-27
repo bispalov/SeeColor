@@ -41,6 +41,8 @@
     <!-- Камера: «Який це колір?», «Лупа», пошук кольору -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Вібрація в «Сигналах»: без цього дозволу Android мовчки її не виконує -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Оновлення з GitHub: системне вікно «Встановити» -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

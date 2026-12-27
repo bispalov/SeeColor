@@ -23,6 +23,10 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if
   await p.goto(URL0); await p.evaluate(() => { localStorage.setItem('sc.setup', '1'); localStorage.setItem('sc.set', JSON.stringify({ lang: 'uk', tourOffer: false, updAuto: false })) }); await p.reload(); await p.waitForTimeout(500);
   ok(await p.evaluate(() => !!window.NATIVE && !navigator.serviceWorker.controller), 'APK: міст увімкнено, service worker не реєструється');
   ok(await p.evaluate(() => ocrHave().core && ocrHave().l.length === 3), 'APK: дані читання тексту вважаються вбудованими');
+  // вібрація — через свій модуль; дозвіл у маніфесті обов'язковий
+  await p.evaluate(() => { __calls.length = 0; vib([160, 110, 160]); vib(0) });
+  ok(await p.evaluate(() => JSON.stringify(__calls.filter(c => c[1] === 'vibrate').map(c => c[2].pattern)) === '[[160,110,160],[]]'), 'вібрація через модуль Android');
+  ok(/android\.permission\.VIBRATE/.test(fs.readFileSync(path.join(__dirname, '../app/android/app/src/main/AndroidManifest.xml'), 'utf8')), 'дозвіл VIBRATE є в маніфесті');
   // голос
   await p.evaluate(() => { __calls.length = 0; speak('Червоний', 'uk') }); await p.waitForTimeout(300);
   const tts = await p.evaluate(() => __calls.filter(c => c[0] === 'TextToSpeech' && c[1] === 'speak').map(c => [c[2].text, c[2].lang]));

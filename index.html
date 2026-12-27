@@ -123,9 +123,10 @@ table.ci .ps{display:inline-block;width:1.1em;height:1.1em;border-radius:4px;bor
 .scr{display:flex;flex-direction:column;gap:8px}
 /* Сигналы */
 .sigp{border:4px solid var(--line);border-radius:16px;padding:8px 10px;text-align:center;height:calc(112px + 36px*var(--ts,1));display:flex;flex-direction:column;justify-content:center}
-.sigb{font-size:clamp(34px,12vw,60px);font-weight:900;line-height:1.05;padding-top:.12em;letter-spacing:1px;text-transform:uppercase}
+.sigb{font-size:clamp(26px,12vw,60px);font-weight:900;line-height:1.05;padding-top:.12em;letter-spacing:1px;text-transform:uppercase}
 .sigm{font-size:calc(clamp(17px,5vw,22px)*var(--ts,1));font-weight:700;color:var(--hit);line-height:1.2;min-height:1.2em}
 .sigw{font-size:calc(14px*var(--ts,1));font-weight:500;color:var(--mute);margin:0;text-align:center}
+.sgr button{padding:4px 1px;font-size:min(calc(clamp(14px,3.9vw,17px)*var(--ts,1)),5.2vw);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}.sgr .o{height:22px;display:flex;align-items:center}.sgr .o i{display:block;box-sizing:border-box;border:3px solid currentColor;border-radius:50%}
 /* Тест */
 .tplate{display:block;margin:0 auto;width:min(86vw,calc(100dvh - 420px),460px);height:auto;aspect-ratio:1;border-radius:50%;background:#fff}
 [data-theme="dark"] .tplate{background:#E9E6DF}
@@ -218,7 +219,7 @@ details.hi2 p{overflow-wrap:break-word;hyphens:auto;margin:4px 12px 12px;font-si
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=35;
+const APP_VERSION=36;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -226,7 +227,7 @@ function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast'
 const closeEl=s=>{const e=$(s);if(e)e.remove()};
 const LS={get(k,d){try{const v=localStorage.getItem('sc.'+k);return v==null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem('sc.'+k,JSON.stringify(v))}catch(_){}}};
 const defLang=(()=>{const l=(navigator.language||'uk').slice(0,2).toLowerCase();return l==='ru'?'ru':l==='en'?'en':'uk'})();
-const DEFAULTS={lang:defLang,updAuto:true,ocrPrep:true,ocrAuto:true,magCam:'',magMF:false,magTapFr:true,ocrLang:'auto',ocrSel:true,ocrFs:28,resume:true,size:'m',txt:'m',order:['color','find','dalt','sig','test','mag','hist'],tiles:{color:1,find:1,dalt:1,sig:1,test:1,mag:1,hist:1},star:{color:1},zoom:false,blurVision:false,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
+const DEFAULTS={lang:defLang,updAuto:true,ocrPrep:true,ocrAuto:true,magCam:'',magMF:false,magTapFr:true,ocrLang:'auto',ocrSel:true,ocrFs:28,resume:true,size:'m',txt:'m',order:['color','find','dalt','sig','test','mag','hist'],tiles:{color:1,find:1,dalt:1,sig:1,test:1,mag:1,hist:1},star:{color:1},zoom:false,blurVision:false,names:{uk:true,ru:true,en:true},theme:'dark',auto:true,speakChange:false,spot:1,wb:null,findFam:'red',findMode:0,dzType:'deu',dzMode:'fix',dzK:1,sgMode:'tl',sgSpot:2,sgSpeak:true,sgVib:true,magZ:2,magC:0,magFs:false,tourOffer:true,tipsSeen:false,test:null};
 const settings=Object.assign(JSON.parse(JSON.stringify(DEFAULTS)),LS.get('set',{}));
 const TXT={m:1,l:1.15,xl:1.3};   // v32: «Размер текста» — множитель --ts
 const txtK=()=>TXT[settings.txt]||1;
@@ -254,7 +255,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
  sgC:{red:'Червоний',yellow:'Жовтий',orange:'Помаранчевий',green:'Зелений',blue:'Синій',purple:'Фіолетовий',white:'Білий'},
  sgTL:{red:'Стійте',yellow:'Увага — чекайте',green:'Можна йти — але роззирніться',blue:'Це не світлофор?',purple:'Це не світлофор?',white:'Білий світ — це не сигнал світлофора',orange:'Увага — чекайте'},
  sgInd:{red:'Зазвичай: помилка, низький заряд, запис',orange:'Зазвичай: заряджається, очікування',yellow:'Зазвичай: попередження',green:'Зазвичай: готово, заряджено, увімкнено',blue:'Зазвичай: Bluetooth, зв’язок, увімкнено',purple:'Рідкісний колір — дивіться інструкцію',white:'Біле світло, без кольору'},
- sgWarn:'⚠️ Переходячи дорогу, не покладайтеся лише на телефон.',sgSpeak:'Голос',sgVib:'Вібрація',
+ sgWarn:'⚠️ Переходячи дорогу, не покладайтеся лише на телефон.',sgSpeak:'Голос',sgVib:'Вібрація',sgSz:['Мале','Середнє','Велике'],sgSzT:'Розмір кола',
  tsIntro:['Тест перевіряє, чи розрізняєте ви червоний із зеленим і синій із жовтим. Два варіанти: «Крупні поля» — три великі квадрати, один відрізняється кольором; «Таблиці» — цифра з кольорових кружечків.','Для точності: яскравість екрана на максимум, без нічного режиму й фільтра синього світла, телефон на відстані витягнутої руки. Не вгадуйте — дивіться не довше 5 секунд.','Це не медичний діагноз — лише підказка, як налаштувати фільтр.'],
  tsVis:'Як ви бачите?',tsVisN:'👓 Бачу чітко',tsVisB:'🌫 Катаракта, усе розмито',tsStartF:'▶ Тест крупними полями',tsStartP:'▶ Тест з таблицями (цифри)',tsRec:'радимо',tsFNote:'Крупні поля — для катаракти й слабкого зору: розмиття великим квадратам майже не заважає. Якщо обрано «Катаракта», таблиці теж стають крупнішими й темнішими.',tsQF:'Який квадрат відрізняється кольором?',tsSameF:'Усі однакові',tsOfF:'Завдання {i} з {n}',tsModeN:{fields:'Крупні поля',plates:'Таблиці'},tsQ:'Яке число ви бачите?',tsNo:'Не бачу числа',tsOf:'Таблиця {i} з {n}',tsRes:'Результат тесту',tsApply:'👓 Застосувати у «Розрізнити кольори»',tsAgain:'🔄 Пройти ще раз',tsLast:'Останній результат',tsApplied:'Фільтр «Розрізнити кольори» налаштовано',
  rNorm:'Червоно-зелене розрізнення в нормі',rProt:'Схоже на протан-порушення (червоний колір)',rDeu:'Схоже на дейтеран-порушення (зелений колір)',rRG:'Порушення червоно-зеленого розрізнення (тип точно не визначено)',rSev:'Сила',sev:['слабке','середнє','сильне'],rTri:'Можливе порушення синьо-жовтого розрізнення (тритан)',rTriOk:'Синьо-жовте розрізнення в нормі',rCtrlBad:'⚠️ Контрольне завдання (дуже темна цифра чи квадрат) не пройдено — у таких умовах тест нічого не може сказати про кольоросприйняття. Збільште яскравість екрана й спробуйте «Крупні поля».',rAll:'Ви не побачили жодної кольорової таблиці, хоча контрольну прочитали. Так буває при сильному дальтонізмі, але й тоді, коли зір розмитий (катаракта): дрібні кружечки зливаються. Пройдіть «Тест крупними полями» — він покаже точніше.',rTriCat:'При катаракті кришталик жовтіє й гірше пропускає синій — це часта причина того, що сині й жовті відтінки розрізняються гірше. Після операції кольори часто знову стають чистішими.',rDisc:'Для точного діагнозу зверніться до офтальмолога.',
@@ -273,7 +274,7 @@ uk:{app:'Бачу колір',home:'Головна',set:'Налаштуванн�
   color:['Наведіть кружечок на предмет.','Тут — основний колір великими літерами, точна назва відтінку й назви іншими мовами.','Стоп-кадр: зупиніть і торкніться будь-якого місця кадру.','Порівняти: запам’ятайте колір і наведіть на інший.','Білий: налаштуйте по білому аркушу при штучному світлі.','💡 Поради — як визначити колір точніше.','ℹ️ Усе про колір: стоп-кадр із позначкою, де взято колір, і вся інформація. Можна й торкнутися назви кольору.'],
   find:['Тут усе сіре, крім вибраного кольору. Торкніться предмета — підсвічу його колір.','Виберіть колір кнопкою.','Як показувати: решта сірим або смужки на потрібному кольорі.'],
   dalt:['Картинка камери з фільтром.','Які кольори вам важче розрізняти.','Підсилити різницю або показати, як бачить дальтонік.','Утримуйте «Оригінал», щоб порівняти.'],
-  sig:['Наведіть коло на світлофор або лампочку.','Тут великими літерами — колір світла і що він означає.','Режим: світлофор або індикатор на техніці.'],
+  sig:['Наведіть коло на світлофор або лампочку.','Тут великими літерами — колір світла і що він означає.','Режим: світлофор або індикатор на техніці.','Розмір кола: мале — для далекого світлофора чи дрібної лампочки.'],
   test:['Як проходити тест — прочитайте тут.','Як ви бачите: при катаракті виберіть «Катаракта» — тест стане крупнішим.','Почати: крупні поля або таблиці з цифрами.'],
   mag:['Наведіть камеру на текст.','− / + — менше або більше, 🔦 ліхтарик, ⛶ на весь екран.','Контраст і стоп-кадр. На стоп-кадрі — 🎯 «Який тут колір?»: досліджувати кольори цього кадру.','📖 Прочитати текст: виділіть рамкою потрібне місце — застосунок покаже текст великими літерами й прочитає вголос. Уперше — запитає дозвіл завантажити дані.'],
   hist:['Збережені кольори: 🔊 прочитати, 📌 порівняти, 🗑 видалити.']}},
@@ -296,7 +297,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
  sgC:{red:'Красный',yellow:'Жёлтый',orange:'Оранжевый',green:'Зелёный',blue:'Синий',purple:'Фиолетовый',white:'Белый'},
  sgTL:{red:'Стойте',yellow:'Внимание — ждите',green:'Можно идти — но осмотритесь',blue:'Это не светофор?',purple:'Это не светофор?',white:'Белый свет — это не сигнал светофора',orange:'Внимание — ждите'},
  sgInd:{red:'Обычно: ошибка, низкий заряд, запись',orange:'Обычно: заряжается, ожидание',yellow:'Обычно: предупреждение',green:'Обычно: готово, заряжено, включено',blue:'Обычно: Bluetooth, связь, включено',purple:'Редкий цвет — смотрите инструкцию',white:'Белый свет, без цвета'},
- sgWarn:'⚠️ При переходе дороги не полагайтесь только на телефон.',sgSpeak:'Голос',sgVib:'Вибрация',
+ sgWarn:'⚠️ При переходе дороги не полагайтесь только на телефон.',sgSpeak:'Голос',sgVib:'Вибрация',sgSz:['Малый','Средний','Большой'],sgSzT:'Размер круга',
  tsIntro:['Тест проверяет, различаете ли вы красный с зелёным и синий с жёлтым. Два варианта: «Крупные поля» — три больших квадрата, один отличается цветом; «Таблицы» — цифра из цветных кружков.','Для точности: яркость экрана на максимум, без ночного режима и фильтра синего света, телефон на расстоянии вытянутой руки. Не угадывайте — смотрите не дольше 5 секунд.','Это не медицинский диагноз — только подсказка, как настроить фильтр.'],
  tsVis:'Как вы видите?',tsVisN:'👓 Вижу чётко',tsVisB:'🌫 Катаракта, всё размыто',tsStartF:'▶ Тест крупными полями',tsStartP:'▶ Тест с таблицами (цифры)',tsRec:'советуем',tsFNote:'Крупные поля — для катаракты и слабого зрения: размытие большим квадратам почти не мешает. Если выбрано «Катаракта», таблицы тоже становятся крупнее и темнее.',tsQF:'Какой квадрат отличается цветом?',tsSameF:'Все одинаковые',tsOfF:'Задание {i} из {n}',tsModeN:{fields:'Крупные поля',plates:'Таблицы'},tsQ:'Какое число вы видите?',tsNo:'Не вижу числа',tsOf:'Таблица {i} из {n}',tsRes:'Результат теста',tsApply:'👓 Применить в «Различить цвета»',tsAgain:'🔄 Пройти ещё раз',tsLast:'Последний результат',tsApplied:'Фильтр «Различить цвета» настроен',
  rNorm:'Красно-зелёное различение в норме',rProt:'Похоже на протан-нарушение (красный цвет)',rDeu:'Похоже на дейтеран-нарушение (зелёный цвет)',rRG:'Нарушение красно-зелёного различения (тип точно не определён)',rSev:'Сила',sev:['слабое','среднее','сильное'],rTri:'Возможно нарушение сине-жёлтого различения (тритан)',rTriOk:'Сине-жёлтое различение в норме',rCtrlBad:'⚠️ Контрольное задание (очень тёмная цифра или квадрат) не пройдено — в таких условиях тест ничего не может сказать о цветовосприятии. Увеличьте яркость экрана и попробуйте «Крупные поля».',rAll:'Вы не увидели ни одной цветной таблицы, хотя контрольную прочитали. Так бывает при сильном дальтонизме, но и тогда, когда зрение размыто (катаракта): мелкие кружки сливаются. Пройдите «Тест крупными полями» — он покажет точнее.',rTriCat:'При катаракте хрусталик желтеет и хуже пропускает синий — это частая причина того, что синие и жёлтые оттенки различаются хуже. После операции цвета часто снова становятся чище.',rDisc:'Для точного диагноза обратитесь к офтальмологу.',
@@ -315,7 +316,7 @@ ru:{app:'Вижу цвет',home:'Главная',set:'Настройки',help:
   color:['Наведите кружок на предмет.','Здесь — основной цвет крупно, точное название оттенка и названия на других языках.','Стоп-кадр: остановите и коснитесь любого места кадра.','Сравнить: запомните цвет и наведите на другой.','Белый: настройте по белому листу при искусственном свете.','💡 Советы — как определить цвет точнее.','ℹ️ Всё о цвете: стоп-кадр с отметкой, где взят цвет, и вся информация. Можно и коснуться названия цвета.'],
   find:['Здесь всё серое, кроме выбранного цвета. Коснитесь предмета — подсвечу его цвет.','Выберите цвет кнопкой.','Как показывать: остальное серым или полоски на нужном цвете.'],
   dalt:['Картинка камеры с фильтром.','Какие цвета вам труднее различать.','Усилить различие или показать, как видит дальтоник.','Удерживайте «Оригинал», чтобы сравнить.'],
-  sig:['Наведите круг на светофор или лампочку.','Здесь крупно — цвет света и что он значит.','Режим: светофор или индикатор на технике.'],
+  sig:['Наведите круг на светофор или лампочку.','Здесь крупно — цвет света и что он значит.','Режим: светофор или индикатор на технике.','Размер круга: малый — для далёкого светофора или мелкой лампочки.'],
   test:['Как проходить тест — прочитайте здесь.','Как вы видите: при катаракте выберите «Катаракта» — тест станет крупнее.','Начать: крупные поля или таблицы с цифрами.'],
   mag:['Наведите камеру на текст.','− / + — меньше или больше, 🔦 фонарик, ⛶ на весь экран.','Контраст и стоп-кадр. На стоп-кадре — 🎯 «Какой здесь цвет?»: исследовать цвета этого кадра.','📖 Прочитать текст: выделите рамкой нужное место — приложение покажет текст крупно и прочитает вслух. В первый раз спросит разрешение загрузить данные.'],
   hist:['Сохранённые цвета: 🔊 прочитать, 📌 сравнить, 🗑 удалить.']}},
@@ -338,7 +339,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
  sgC:{red:'Red',yellow:'Yellow',orange:'Orange',green:'Green',blue:'Blue',purple:'Purple',white:'White'},
  sgTL:{red:'Stop',yellow:'Attention — wait',green:'You may go — but look around',blue:'Not a traffic light?',purple:'Not a traffic light?',white:'White light is not a traffic signal',orange:'Attention — wait'},
  sgInd:{red:'Usually: error, low battery, recording',orange:'Usually: charging, waiting',yellow:'Usually: warning',green:'Usually: ready, charged, on',blue:'Usually: Bluetooth, connected, on',purple:'Unusual colour — see the manual',white:'White light, no colour'},
- sgWarn:'⚠️ Do not rely on the phone alone when crossing the road.',sgSpeak:'Voice',sgVib:'Vibration',
+ sgWarn:'⚠️ Do not rely on the phone alone when crossing the road.',sgSpeak:'Voice',sgVib:'Vibration',sgSz:['Small','Medium','Large'],sgSzT:'Circle size',
  tsIntro:['The test checks whether you tell red from green and blue from yellow. Two variants: “Large fields” — three big squares, one differs in colour; “Plates” — a digit made of coloured dots.','For accuracy: screen brightness at maximum, no night mode or blue-light filter, phone at arm’s length. Do not guess — look for no longer than 5 seconds.','This is not a medical diagnosis — only a hint for setting up the filter.'],
  tsVis:'How do you see?',tsVisN:'👓 I see clearly',tsVisB:'🌫 Cataract, everything blurry',tsStartF:'▶ Large-field test',tsStartP:'▶ Plate test (digits)',tsRec:'recommended',tsFNote:'Large fields are for cataract and low vision: blur hardly affects big squares. With “Cataract” chosen, the plates also get larger and darker.',tsQF:'Which square differs in colour?',tsSameF:'All the same',tsOfF:'Task {i} of {n}',tsModeN:{fields:'Large fields',plates:'Plates'},tsQ:'What number do you see?',tsNo:'I see no number',tsOf:'Plate {i} of {n}',tsRes:'Test result',tsApply:'👓 Apply in “Tell colours apart”',tsAgain:'🔄 Take it again',tsLast:'Last result',tsApplied:'“Tell colours apart” filter set up',
  rNorm:'Red–green discrimination is normal',rProt:'Looks like a protan deficiency (red)',rDeu:'Looks like a deutan deficiency (green)',rRG:'Red–green deficiency (type not clear)',rSev:'Strength',sev:['mild','moderate','strong'],rTri:'Possible blue–yellow deficiency (tritan)',rTriOk:'Blue–yellow discrimination is normal',rCtrlBad:'⚠️ The control task (a very dark digit or square) was missed — in these conditions the test cannot say anything about colour vision. Raise the screen brightness and try “Large fields”.',rAll:'You did not see any colour plate, although you read the control one. This happens with strong colour blindness, but also when vision is blurry (cataract): small dots merge. Take the “Large-field test” — it is more accurate.',rTriCat:'With a cataract the lens yellows and lets less blue through — a common reason why blues and yellows are harder to tell apart. After surgery colours often become clearer again.',rDisc:'See an eye doctor for an accurate diagnosis.',
@@ -357,7 +358,7 @@ en:{app:'See Color',home:'Home',set:'Settings',help:'Help',close:'✕ Close',on:
   color:['Point the circle at an object.','Here — the basic colour in large type, the exact shade and names in other languages.','Freeze: stop and touch any spot of the picture.','Compare: remember a colour and point at another one.','White: set it with white paper under artificial light.','💡 Tips — how to get a more accurate colour.','ℹ️ All about the colour: a freeze frame marking where the colour was taken, plus all the details. You can also touch the colour name.'],
   find:['Everything is grey except the chosen colour. Touch an object to highlight its colour.','Choose a colour with a button.','How to show it: the rest in grey or stripes on the colour.'],
   dalt:['The camera picture with the filter.','Which colours are hard for you.','Boost the difference or simulate colour blindness.','Hold “Original” to compare.'],
-  sig:['Point the circle at a traffic light or a lamp.','Here — the colour of the light in large type and what it means.','Mode: traffic light or an indicator on a device.'],
+  sig:['Point the circle at a traffic light or a lamp.','Here — the colour of the light in large type and what it means.','Mode: traffic light or an indicator on a device.','Circle size: small is for a distant traffic light or a tiny lamp.'],
   test:['How to take the test — read here.','How you see: with a cataract choose “Cataract” — the test gets larger.','Start: large fields or plates with digits.'],
   mag:['Point the camera at text.','− / + — smaller or larger, 🔦 torch, ⛶ full screen.','Contrast and freeze. On a freeze frame, 🎯 “What colour is here?” lets you explore the colours of that frame.','📖 Read text: mark the area you need with the frame — the app shows the text in large type and reads it aloud. The first time it asks before downloading data.'],
   hist:['Saved colours: 🔊 read, 📌 compare, 🗑 delete.']}}
@@ -410,7 +411,7 @@ const accW=d=>d<4?t('exact'):d<10?t('approx'):t('near');
 /* ======================= Речь и вибрация ======================= */
 function speak(txt,lang){try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=VOICE[lang||settings.lang];const v=s.getVoices().find(v=>v.lang&&v.lang.replace('_','-').toLowerCase().startsWith(u.lang.slice(0,2).toLowerCase()));if(v)u.voice=v;u.rate=0.95;s.speak(u)}catch(_){}}
 function speakColor(a){const l=settings.lang,T_=T[l];speak(colName(a.i,l)+'. '+T_.basic+': '+famName(FK[DICT[a.i].f],l)+'. '+T_.L[a.li]+', '+T_.C[a.ci]+'.',l)}
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
+const vib=p=>{try{if(window.NATIVE&&NATIVE.vibrate)NATIVE.vibrate(p);else navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 
 /* ======================= Камера (общая для всех экранов) ======================= */
 const CAM={st:null,busy:false,err:'',torch:false};
@@ -739,8 +740,10 @@ const SIG={cur:'',cand:'',n:0,shown:''};
 const SGC=document.createElement('canvas');SGC.width=SGC.height=48;const SGX=SGC.getContext('2d',{willReadFrequently:true});
 const SG_VIB={red:[700],yellow:[160,110,160],orange:[160,110,160],green:[110,80,110,80,110],blue:[60,60,60,60,60,60,60],purple:[60],white:[60]};
 const SG_COL={red:'#E5484D',yellow:'#F2D600',orange:'#FF8C00',green:'#2FBF71',blue:'#3B82F6',purple:'#A855F7',white:'#FFFFFF'};
+// v36: диаметр круга — доля меньшей стороны кадра: на две трети меньше, на треть меньше, полный
+const SG_SPOT=[0.14,0.28,0.42],sgSpot=()=>SG_SPOT[settings.sgSpot]||SG_SPOT[2];
 function sigDetect(v){
-  const[sw,sh]=srcSize(v);if(!sw)return null;const sz=0.42*Math.min(sw,sh);
+  const[sw,sh]=srcSize(v);if(!sw)return null;const sz=sgSpot()*Math.min(sw,sh);
   SGX.drawImage(v,(sw-sz)/2,(sh-sz)/2,sz,sz,0,0,48,48);const d=SGX.getImageData(0,0,48,48).data;
   const W={red:0,yellow:0,orange:0,green:0,blue:0,purple:0,white:0};let lit=0;
   for(let i=0;i<d.length;i+=4){
@@ -762,12 +765,14 @@ function drawSig(m){
   const v=camVideo('cv','sV');w.append(v);if(!camErr(w)){const r=h('div','ring big');r.id='sR';w.append(r)}
   const p=h('div','sigp'),b=h('div','sigb l1',t('sgNoneS')),mn=h('div','sigm l2',t('sgNone'));b.id='sgBig';mn.id='sgMean';p.append(b,mn);
   const s1=h('div','seg');s1.id='sgM';for(const k of ['tl','ind'])s1.append(h('button',settings.sgMode===k?'on':'',t('sgMode')[k],()=>{settings.sgMode=k;saveSettings();render()}));
+  const s2=h('div','seg sgr');s2.id='sgR';s2.setAttribute('role','group');s2.setAttribute('aria-label',t('sgSzT'));
+  t('sgSz').forEach((x,i)=>{const o=h('span','o'),c=h('i');c.style.width=c.style.height=[10,16,22][i]+'px';o.append(c);const q=h('button',settings.sgSpot===i?'on':'','',()=>{settings.sgSpot=i;saveSettings();[...s2.children].forEach((e,j)=>{e.classList.toggle('on',j===i);e.setAttribute('aria-pressed',j===i)});SIG.shown=SIG.cand='';sigRing()});q.setAttribute('aria-pressed',settings.sgSpot===i);q.append(o,h('span',null,x));s2.append(q)});
   const g=h('div','bg');g.style.gridTemplateColumns='1fr 1fr 1fr';
-  g.append(bb('🔊',t('sgSpeak'),()=>{settings.sgSpeak=!settings.sgSpeak;saveSettings();render()},settings.sgSpeak?'on':''),bb('📳',t('sgVib'),()=>{settings.sgVib=!settings.sgVib;saveSettings();render()},settings.sgVib?'on':''),torchBtn());
-  side.append(p,s1,g,h('p','sigw',t('sgWarn')));scrEl.append(w,side);m.append(scrEl);
+  g.append(bb('🔊',t('sgSpeak'),()=>{settings.sgSpeak=!settings.sgSpeak;saveSettings();render()},settings.sgSpeak?'on':''),bb('📳',t('sgVib'),()=>{settings.sgVib=!settings.sgVib;saveSettings();vib(settings.sgVib?[250]:0);render()},settings.sgVib?'on':''),torchBtn());
+  side.append(p,s1,s2,g,h('p','sigw',t('sgWarn')));scrEl.append(w,side);m.append(scrEl);
   requestAnimationFrame(sigRing);loopStart(sigTick,150);
 }
-function sigRing(){const v=$('#sV'),r=$('#sR');if(!v||!r||!v.videoWidth)return;const f=fitMap(v,v.videoWidth,v.videoHeight),d=0.42*Math.min(v.videoWidth,v.videoHeight)*f.s;r.style.width=r.style.height=d+'px';r.style.left=(f.ox+v.videoWidth*f.s/2)+'px';r.style.top=(f.oy+v.videoHeight*f.s/2)+'px'}
+function sigRing(){const v=$('#sV'),r=$('#sR');if(!v||!r||!v.videoWidth)return;const f=fitMap(v,v.videoWidth,v.videoHeight),d=sgSpot()*Math.min(v.videoWidth,v.videoHeight)*f.s;r.style.width=r.style.height=d+'px';r.style.left=(f.ox+v.videoWidth*f.s/2)+'px';r.style.top=(f.oy+v.videoHeight*f.s/2)+'px'}
 function sigTick(){
   const v=$('#sV');if(!v||!v.videoWidth)return;sigRing();const c=sigDetect(v);if(c==null)return;
   if(c===SIG.cand)SIG.n++;else{SIG.cand=c;SIG.n=1}
@@ -1308,7 +1313,7 @@ function settSum(g){
   if(g==='find')return TT.fm[s.findMode];
   if(g==='dalt')return TT.dzT[s.dzType]+' · '+TT.dzM[s.dzMode]+(s.dzMode==='fix'?' · '+TT.dzKN[s.dzK]:'');
   if(g==='mag')return '📖 '+(s.ocrLang==='auto'?TT.olAuto:LNAME[s.ocrLang])+' · '+(s.ocrSel?TT.s_ocrSelOn:TT.s_ocrSelOff);
-  if(g==='sig')return TT.sgMode[s.sgMode]+' · 🔊 '+yn(s.sgSpeak)+' · 📳 '+yn(s.sgVib);
+  if(g==='sig')return TT.sgMode[s.sgMode]+' · ◯ '+(TT.sgSz[s.sgSpot]||TT.sgSz[2])+' · 🔊 '+yn(s.sgSpeak)+' · 📳 '+yn(s.sgVib);
   if(g==='test')return s.test?new Date(s.test.ts).toLocaleDateString(VOICE[s.lang]):TT.s_testNone;
   if(g==='data')return TT.s_hist+': '+LS.get('hist',[]).length;
   if(g==='about')return TT.app+' · v'+APP_VERSION+' · @'+APP_AUTHOR_GH;
@@ -1396,8 +1401,9 @@ const SB={
   sig(b){
     const TT=T[settings.lang];
     F.sel(b,'setSgM',TT.s_sgMode,['tl','ind'].map(k=>[k,TT.sgMode[k]]),()=>settings.sgMode,v=>{settings.sgMode=v;changed()});
+    F.sel(b,'setSgR',TT.sgSzT,TT.sgSz.map((x,i)=>[i,x]),()=>settings.sgSpot,v=>{settings.sgSpot=+v;changed()});
     F.chk(b,'setSgS',TT.s_sgSpeak,()=>settings.sgSpeak,v=>{settings.sgSpeak=v;changed()});
-    F.chk(b,'setSgV',TT.s_sgVib,()=>settings.sgVib,v=>{settings.sgVib=v;changed()});
+    F.chk(b,'setSgV',TT.s_sgVib,()=>settings.sgVib,v=>{settings.sgVib=v;vib(v?[250]:0);changed()});
   },
   test(b){
     const TT=T[settings.lang];
@@ -1485,7 +1491,7 @@ function drawHelp(ctx){
 const TOUR_S={home:[['#main .tile',0],['.tg,.tfit',1],['#tileEdit',4],['#setBtn',2],['#helpBtn',3]],
   color:[['.cw',0],['.res',1],['#bInfo',6],['#bFr',2],['#bPin',3],['#bWb',4],['#bTips',5]],
   find:[['.cw',0],['.chips',1],['#fMode',2]],dalt:[['.cw',0],['#dzT',1],['#dzM',2],['#bOrig',3]],
-  sig:[['.cw',0],['.sigp',1],['#sgM',2]],test:[['.tintro',0],['#tVis',1],['#tStartF',2]],mag:[['.cw',0],['.magz',1],['.magbox .seg',2],['#magOcr',3]],hist:[['.hl',0]]};
+  sig:[['.cw',0],['.sigp',1],['#sgM',2],['#sgR',3]],test:[['.tintro',0],['#tVis',1],['#tStartF',2]],mag:[['.cw',0],['.magz',1],['.magbox .seg',2],['#magOcr',3]],hist:[['.hl',0]]};
 let TOUR=null,tourT=null;
 const tvis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>2&&r.height>2&&!e.closest('[hidden]')};
 function tourUI(){closeEl('#tourHole');closeEl('#tourBox');const ho=h('div');ho.id='tourHole';const bx=h('div');bx.id='tourBox';bx.setAttribute('role','dialog');document.body.append(ho,bx);return bx}
