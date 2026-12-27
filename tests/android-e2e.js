@@ -51,6 +51,10 @@ async function cdp() {
   await step('back-during-ocr-result', async () => [OCR.busy, !!document.getElementById('ocrM'), document.visibilityState], 10000);
   adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 1500));
   await step('state-before-screen', async () => [scr, !!document.querySelector('.modal'), document.visibilityState], 10000);
+  // тема «Як у системі»: нічний режим телефона вмикається й вимикається на ходу
+  await p.evaluate(() => { settings.theme='auto';applyTheme() });
+  for (const [m, want] of [['yes', 'dark'], ['no', 'light'], ['yes', 'dark']]) { require('child_process').execSync('adb shell cmd uimode night ' + m); await new Promise(r => setTimeout(r, 3000));
+    const v = await p.evaluate(() => [document.documentElement.dataset.theme, matchMedia('(prefers-color-scheme: dark)').matches]); log(v[0] === want ? 'OK' : 'FAIL', 'theme follows system: night ' + m, JSON.stringify(v)) }
   await step('go-color', async () => { go('find'); await new Promise(r => setTimeout(r, 800)); return scr }, 10000);
   adb(4); await new Promise(r => setTimeout(r, 1500));
   await step('back-from-screen', async () => [scr, document.visibilityState], 10000);

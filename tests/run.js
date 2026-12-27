@@ -416,5 +416,16 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.evaluate(() => { window.__deny = false; document.dispatchEvent(new Event('visibilitychange')) }); await p.waitForTimeout(900);
     ok(await p.evaluate(() => !!CAM.st && !CAM.err && !document.querySelector('.cwerr')), 'разрешили и вернулись — камера включилась');
     ok(eD.length === 0, 'нет ошибок JS (отказ в камере): ' + eD.join('; ')); await b.close(); }
+  // v34: тема «Как в системе» следует за телефоном сразу; «Тёмная» и «Светлая» от него не зависят; галочки в тёмной теме заметны
+  { b = await chromium.launch({ args: ARGS }); const eT = [], th = () => p.evaluate(() => document.documentElement.dataset.theme);
+    const open = async (system, set, lang) => { const c = await b.newContext({ viewport: { width: 240, height: 700 }, colorScheme: system }); p = await c.newPage(); p.on('pageerror', e => eT.push(e.message)); await p.goto(URL0); await p.evaluate(quiet, lang || 'ru'); if (set) await p.evaluate(t => { const s = JSON.parse(localStorage.getItem('sc.set')); s.theme = t; localStorage.setItem('sc.set', JSON.stringify(s)) }, set); await p.goto(URL0); await p.waitForTimeout(300) };
+    for (const [set, want] of [['', 'dark'], ['dark', 'dark'], ['light', 'light'], ['auto', '']]) for (const system of ['light', 'dark']) { await open(system, set); const other = system === 'light' ? 'dark' : 'light';
+      const a1 = await th(); await p.emulateMedia({ colorScheme: other }); await p.waitForTimeout(100); const a2 = await th(); ok(a1 === (want || system) && a2 === (want || other), `тема «${set || 'не выбрана'}», система ${system} → ${other}: ${a1} → ${a2}`); await p.context().close() }
+    for (const [lang, name] of [['uk', 'Як у системі'], ['ru', 'Как в системе'], ['en', 'Same as system']]) { await open('light', 'dark', lang); await p.evaluate(() => settOpen('main')); await p.waitForTimeout(250);
+      ok(await p.evaluate(() => { const s = getComputedStyle(document.querySelector('input[type=checkbox]')); return s.accentColor === 'rgb(37, 99, 235)' && /148, 163, 184/.test(s.boxShadow) }), lang + ': галочки в тёмной теме заметны');
+      const o = await p.evaluate(() => [...document.querySelector('#setTheme').options].map(o => o.text)); ok(o.length === 3 && o[2] === name, 'темы: ' + o.join(', '));
+      await p.selectOption('#setTheme', 'auto'); await p.waitForTimeout(200); ok(await th() === 'light' && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ': применяется сразу, 240 точек');
+      await p.reload(); await p.waitForTimeout(300); await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(100); ok(await th() === 'dark' && await p.evaluate(() => settings.theme) === 'auto', lang + ': выбор сохранён, телефон стал тёмным'); await p.context().close() }
+    ok(eT.length === 0, 'нет ошибок JS (тема): ' + eT.join('; ')); await b.close(); }
   srv.close(); console.log(fails ? '\nОШИБОК: ' + fails : '\nВсё в порядке'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });
