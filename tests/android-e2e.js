@@ -22,6 +22,10 @@ async function cdp() {
     ['МОЛОКО', 'Їжак і ґудзик', 'Milk 2.5%'].forEach((s, i) => g.fillText(s, 450, 180 + i * 130)); window.__pic = c });
   // 1) лише рушій: створення worker і одне розпізнавання без нашої обробки
   const step = async (name, fn, ms) => { const t0 = Date.now(); try { const r = await Promise.race([p.evaluate(fn), new Promise((_, no) => setTimeout(() => no(new Error('TIMEOUT ' + ms / 1000 + ' s')), ms))]); log('OK', name, ((Date.now() - t0) / 1000).toFixed(1) + 's', JSON.stringify(r).slice(0, 400)) } catch (e) { log('FAIL', name, ((Date.now() - t0) / 1000).toFixed(1) + 's', e.message.slice(0, 400)) } };
+  // тема «Як у системі»: нічний режим телефона вмикається й вимикається на ходу
+  await p.evaluate(() => { settings.theme = 'auto'; applyTheme() });
+  for (const [m, want] of [['yes', 'dark'], ['no', 'light'], ['yes', 'dark']]) { require('child_process').execSync('adb shell cmd uimode night ' + m); await new Promise(r => setTimeout(r, 3000));
+    const v = await p.evaluate(() => [document.documentElement.dataset.theme, matchMedia('(prefers-color-scheme: dark)').matches]); log(v[0] === want ? 'OK' : 'FAIL', 'theme follows system: night ' + m, JSON.stringify(v)) }
   await step('script', async () => { await ocrScript(); return typeof Tesseract }, 60000);
   await step('createWorker', async () => { const B = ocrBase(); window.__st = []; window.__w = await Tesseract.createWorker(['ukr', 'rus', 'eng'], 1, ocrOpts(m => { __st.push(m.status + ' ' + Math.round(m.progress * 100)) })); return __st.filter((x, i, a) => a.indexOf(x) === i).slice(-12) }, 240000);
   await step('status-after-create', async () => (window.__st || []).slice(-6), 5000);
@@ -51,15 +55,15 @@ async function cdp() {
   await step('back-during-ocr-result', async () => [OCR.busy, !!document.getElementById('ocrM'), document.visibilityState], 10000);
   adb(4); await new Promise(r => setTimeout(r, 1500)); adb(4); await new Promise(r => setTimeout(r, 1500));
   await step('state-before-screen', async () => [scr, !!document.querySelector('.modal'), document.visibilityState], 10000);
-  // тема «Як у системі»: нічний режим телефона вмикається й вимикається на ходу
-  await p.evaluate(() => { settings.theme='auto';applyTheme() });
-  for (const [m, want] of [['yes', 'dark'], ['no', 'light'], ['yes', 'dark']]) { require('child_process').execSync('adb shell cmd uimode night ' + m); await new Promise(r => setTimeout(r, 3000));
-    const v = await p.evaluate(() => [document.documentElement.dataset.theme, matchMedia('(prefers-color-scheme: dark)').matches]); log(v[0] === want ? 'OK' : 'FAIL', 'theme follows system: night ' + m, JSON.stringify(v)) }
   await step('go-color', async () => { go('find'); await new Promise(r => setTimeout(r, 800)); return scr }, 10000);
   adb(4); await new Promise(r => setTimeout(r, 1500));
   await step('back-from-screen', async () => [scr, document.visibilityState], 10000);
   adb(4); await new Promise(r => setTimeout(r, 2000));
   await step('back-at-home', async () => [scr, document.visibilityState], 10000);
   await step('video-poster', async () => { go('mag'); await new Promise(r => setTimeout(r, 1500)); const v = document.querySelector('video'); return v ? [v.poster.slice(0, 22), v.videoWidth] : 'no video' }, 15000);
+  // тему телефона змінено, поки застосунок згорнутий: відкрили — тема вже нова
+  { const sh = c => require('child_process').execSync('adb shell ' + c), th = () => p.evaluate(() => [document.documentElement.dataset.theme, document.visibilityState]);
+    for (const [m, want] of [['no', 'light'], ['yes', 'dark']]) { sh('input keyevent 3'); await new Promise(r => setTimeout(r, 2000)); sh('cmd uimode night ' + m); await new Promise(r => setTimeout(r, 1500));
+      sh('am start -n io.github.bispalov.seecolor/.MainActivity'); await new Promise(r => setTimeout(r, 3000)); const v = await th(); log(v[0] === want && v[1] === 'visible' ? 'OK' : 'FAIL', 'theme after return: night ' + m, JSON.stringify(v)) } }
   log('DONE'); process.exit(0);
 })().catch(e => { log('FATAL', e.message); process.exit(1) });
