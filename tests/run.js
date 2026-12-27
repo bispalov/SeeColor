@@ -427,5 +427,18 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       await p.selectOption('#setTheme', 'auto'); await p.waitForTimeout(200); ok(await th() === 'light' && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ': применяется сразу, 240 точек');
       await p.reload(); await p.waitForTimeout(300); await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(100); ok(await th() === 'dark' && await p.evaluate(() => settings.theme) === 'auto', lang + ': выбор сохранён, телефон стал тёмным'); await p.context().close() }
     ok(eT.length === 0, 'нет ошибок JS (тема): ' + eT.join('; ')); await b.close(); }
+  // v35: раскрытый раздел настроек — у верха окна под шапкой; короткий последний виден целиком
+  { b = await chromium.launch({ args: ARGS }); const eS = [];
+    for (const [w, h, ts, anc] of [[360, 640, 1, 1], [360, 640, 1, 0], [240, 480, 1, 0], [360, 640, 1.4, 1]]) { p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => eS.push(e.message));
+      await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.goto(URL0); if (!anc) await p.addStyleTag({ content: '*{overflow-anchor:none!important}' });
+      await p.evaluate(ts => { document.documentElement.style.setProperty('--ts', ts); settOpen('main') }, ts); await p.waitForTimeout(250);
+      const gs = await p.evaluate(() => [...document.querySelectorAll('#sett .sg')].map(x => x.dataset.g)), bad = [];
+      for (const g of [...gs.slice(1), ...gs.slice(0, -1).reverse()]) { await p.click(`#sett .sg[data-g="${g}"] .sgh`); await p.waitForTimeout(120);
+        const r = await p.evaluate(g => { const s = document.querySelector('#sett'), r = s.querySelector(`.sg[data-g="${g}"].open`).getBoundingClientRect(), t = s.querySelector('.mh').getBoundingClientRect().bottom; return [Math.round(r.top - t), s.scrollTop + s.clientHeight >= s.scrollHeight - 2 && r.top >= t - 1 && r.bottom <= innerHeight + 1] }, g);
+        if (!(r[0] >= 0 && r[0] <= 16) && !r[1]) bad.push(g + ':' + r) }
+      ok(gs.length > 5 && !bad.length, `настройки ${w}x${h}, текст ${ts}${anc ? '' : ', без подстройки'}: начало раздела у верха окна ${bad.join(' ')}`);
+      await p.evaluate(() => modalBack()); await p.waitForTimeout(150); await p.evaluate(g => settOpen(g), gs[gs.length - 2]); await p.waitForTimeout(200);
+      ok(await p.evaluate(() => { const r = document.querySelector('#sett .sg.open .sgh').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'открыли сразу на разделе — заголовок виден'); await p.close() }
+    ok(eS.length === 0, 'нет ошибок JS (настройки): ' + eS.join('; ')); await b.close(); }
   srv.close(); console.log(fails ? '\nОШИБОК: ' + fails : '\nВсё в порядке'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

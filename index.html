@@ -218,7 +218,7 @@ details.hi2 p{overflow-wrap:break-word;hyphens:auto;margin:4px 12px 12px;font-si
 <script src="colors.js"></script>
 <script>
 'use strict';
-const APP_VERSION=34;
+const APP_VERSION=35;
 const APP_AUTHOR_GH='bispalov';  // автор на GitHub: ссылка в ⚙️ → «Про застосунок» и в справке
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
@@ -1321,13 +1321,19 @@ function mhead(x){const d=h('div','mh'),m=x.match(/^([^\p{L}]+)(.*)$/u),q=h('h2'
 // Заголовок окна: слово не рвётся — при нехватке места буквы мельче (не меньше 13), только потом перенос по слогам
 function fitWord(e){if(!e.isConnected)return;e.style.cssText='hyphens:manual;overflow-wrap:normal;white-space:'+(/\S\s+\S/.test(e.lastChild.textContent.trim())?'normal':'nowrap');
   let f=parseFloat(getComputedStyle(e).fontSize);const over=()=>e.scrollWidth>e.clientWidth+1;while(over()&&f>13)e.style.fontSize=(f-=.5)+'px';if(over())e.style.hyphens=e.style.overflowWrap=e.style.whiteSpace=''}
-function settOpen(g){if(g)settG=g;modalOpen('sett');settDraw()}
+function settOpen(g){if(g)settG=g;modalOpen('sett');settDraw();settTop(true)}
+// Начало раскрытого раздела — к верху окна: раздел выше закрылся, и содержимое сдвинулось. far — только если заголовка раздела не видно (при открытии окна)
+function settTop(far){
+  const d=$('#sett'),b=$('#sett .sg.open'),m=$('#sett .mh');if(!d||!b)return;
+  if(far&&b.getBoundingClientRect().top<d.getBoundingClientRect().top+d.clientHeight-90)return;
+  for(let i=0;i<2;i++)d.scrollTop+=b.getBoundingClientRect().top-m.getBoundingClientRect().bottom-8;   // второй проход — когда шапка окна уже прилипла
+}
 function settDraw(keep){
   const d=$('#sett');if(!d)return;const sc=keep?d.scrollTop:0;d.textContent='';
   const hd=mhead('⚙️ '+t('set'));d.append(hd);
   SG.forEach(g=>{
     const box=h('div','sg'+(settG===g?' open':''));box.dataset.g=g;
-    const hb=h('button','sgh',null,()=>{settG=settG===g?'':g;settDraw(true);const b=$('#sett .sg[data-g="'+g+'"]');if(b&&settG===g)b.scrollIntoView({block:'nearest'})});
+    const hb=h('button','sgh',null,()=>{settG=settG===g?'':g;settDraw(true);settTop();requestAnimationFrame(()=>settTop())});
     hb.setAttribute('aria-expanded',settG===g);hb.append(h('span','arr',settG===g?'▼':'▶'),h('span','n',t('g')[g]),h('span','s',settSum(g)));box.append(hb);
     if(settG===g){const b=h('div','sgb');SB[g](b);box.append(b)}
     d.append(box);
