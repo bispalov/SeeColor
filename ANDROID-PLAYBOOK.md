@@ -62,7 +62,7 @@
 Иконки и заставку генерировать из `icon-512.png` приложения (в SeeColor фон заставки `#12181F`).
 
 Capacitor CLI 9 требует **Node ≥ 24**. В облачной сессии Claude Node 24 можно скачать с nodejs.org
-(архив linux-x64), в GitHub Actions — `actions/setup-node@v4` с `node-version: '24'`. Java 21 (temurin).
+(архив linux-x64), в GitHub Actions — `actions/setup-node@v6` с `node-version: '24'`. Java 21 (temurin).
 
 ## 3. Подпись, версии, релизы
 
