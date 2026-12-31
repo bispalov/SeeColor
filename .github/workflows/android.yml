@@ -43,7 +43,7 @@ jobs:
         id: ver
         run: |
           if [ "${{ github.event_name }}" = "release" ]; then
-            N="$(echo '${{ github.event.release.tag_name }}' | tr -cd '0-9')"
+            N="$(printf '%s' '${{ github.event.release.tag_name }}' | sed -nE 's/^v([0-9]{1,6})$/\1/p')"
           else
             N="$(grep -o 'const APP_VERSION=[0-9]*' index.html | tr -cd '0-9')"
           fi
