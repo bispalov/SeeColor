@@ -7,15 +7,15 @@ const SETT=(()=>{
     uk:{set:'Налаштування',close:'✕ Закрити',closeW:'Закрити',scr:'Екран',app:'Застосунок',view:'Вигляд',lang:'Мова',theme:'Тема',th:{dark:'Темна',light:'Світла',auto:'Як у системі'},txt:'Розмір тексту',tx:{m:'Звичайний',l:'Великий',xl:'Дуже великий'},txtN:'Додається до розміру шрифту, вибраного в телефоні.',
       lock:'Відкривати налаштування утриманням ⚙️',lockN:'3 секунди, щоб не збити випадково',hold:'Тримайте ⚙️ 3 секунди',copy:'Копія даних',copyN:'Збережіть копію перед зміною телефона. Завантаження замінить те, що є зараз.',copyS:'Зберегти, завантажити',tour:'Навчання',tourS:'Показати по кроках',wiz:'Перше налаштування',wizS:'Пройти перші кроки ще раз',
       upd:'Оновлення',updNew:'Є нова версія {n}',updOk:'Версія {n}',gearUpd:'Налаштування, є оновлення',about:'Про застосунок',aboutS:'Версія {n}, автор, дані',ver:'Версія {n}',who:'Автор і код',author:'Автор',code:'Код і довідка на GitHub',lic:'Ліцензія MIT',made:'Код написав ШІ-асистент Claude (Anthropic) за завданням і під керівництвом автора.',apps:'Інші застосунки',all:'Усі застосунки автора',allN:'Бачу колір, Бачу і кажу, Говоримо разом, Мій голос, Знову слова, Мій день',
-      yes:'Так',keep:'Залишити як є',noBack:'Повернути буде не можна.',more:' та інше',step:'Крок {i} з {n}',back:'← Назад',next:'Далі →',start:'Почати',look:'Як зручніше читати?',ready:'✓ Готово',readyN:'Усе можна змінити пізніше: ⚙️.',teach:'🎓 Показати, як користуватися',load:'📂 Є копія даних: завантажити',auto:'автоматично',less:'Менше',plus:'Більше'},
+      yes:'Так',keep:'Залишити як є',noBack:'Повернути буде не можна.',more:' та інше',step:'Крок {i} з {n}',back:'← Назад',next:'Далі →',start:'Почати',look:'Як зручніше читати?',g:{who:'Для кого',kin:'Близькі',vo:'Голос',ctl:'Керування',home:'Головний екран і плитки',homeS:'Розмір плиток, що відкривати',plang:'Мова фраз'},uiLang:'Мова меню',ready:'✓ Готово',readyN:'Усе можна змінити пізніше: ⚙️.',teach:'🎓 Показати, як користуватися',load:'📂 Є копія даних: завантажити',auto:'автоматично',less:'Менше',plus:'Більше'},
     ru:{set:'Настройки',close:'✕ Закрыть',closeW:'Закрыть',scr:'Экран',app:'Приложение',view:'Вид',lang:'Язык',theme:'Тема',th:{dark:'Тёмная',light:'Светлая',auto:'Как в системе'},txt:'Размер текста',tx:{m:'Обычный',l:'Крупный',xl:'Очень крупный'},txtN:'Добавляется к размеру шрифта, выбранному в телефоне.',
       lock:'Открывать настройки удержанием ⚙️',lockN:'3 секунды, чтобы не сбить случайно',hold:'Держите ⚙️ 3 секунды',copy:'Копия данных',copyN:'Сохраните копию перед сменой телефона. Загрузка заменит то, что есть сейчас.',copyS:'Сохранить, загрузить',tour:'Обучение',tourS:'Показать по шагам',wiz:'Первая настройка',wizS:'Пройти первые шаги ещё раз',
       upd:'Обновление',updNew:'Есть новая версия {n}',updOk:'Версия {n}',gearUpd:'Настройки, есть обновление',about:'О приложении',aboutS:'Версия {n}, автор, данные',ver:'Версия {n}',who:'Автор и код',author:'Автор',code:'Код и справка на GitHub',lic:'Лицензия MIT',made:'Код написан ИИ-ассистентом Claude (Anthropic) по заданию и под руководством автора.',apps:'Другие приложения',all:'Все приложения автора',allN:'Вижу цвет, Вижу и говорю, Говорим вместе, Мой голос, Снова слова, Мой день',
-      yes:'Да',keep:'Оставить как есть',noBack:'Вернуть будет нельзя.',more:' и другое',step:'Шаг {i} из {n}',back:'← Назад',next:'Дальше →',start:'Начать',look:'Как удобнее читать?',ready:'✓ Готово',readyN:'Всё можно изменить позже: ⚙️.',teach:'🎓 Показать, как пользоваться',load:'📂 Есть копия данных: загрузить',auto:'автоматически',less:'Меньше',plus:'Больше'},
+      yes:'Да',keep:'Оставить как есть',noBack:'Вернуть будет нельзя.',more:' и другое',step:'Шаг {i} из {n}',back:'← Назад',next:'Дальше →',start:'Начать',look:'Как удобнее читать?',g:{who:'Для кого',kin:'Близкие',vo:'Голос',ctl:'Управление',home:'Главный экран и плитки',homeS:'Размер плиток, что открывать',plang:'Язык фраз'},uiLang:'Язык меню',ready:'✓ Готово',readyN:'Всё можно изменить позже: ⚙️.',teach:'🎓 Показать, как пользоваться',load:'📂 Есть копия данных: загрузить',auto:'автоматически',less:'Меньше',plus:'Больше'},
     en:{set:'Settings',close:'✕ Close',closeW:'Close',scr:'Screen',app:'App',view:'Look',lang:'Language',theme:'Theme',th:{dark:'Dark',light:'Light',auto:'Same as system'},txt:'Text size',tx:{m:'Normal',l:'Large',xl:'Very large'},txtN:'Added to the font size chosen on the phone.',
       lock:'Open settings by holding ⚙️',lockN:'3 seconds, so nothing changes by accident',hold:'Hold ⚙️ for 3 seconds',copy:'Data backup',copyN:'Save a backup before changing phones. Loading replaces what is here now.',copyS:'Save, load',tour:'Training',tourS:'Show step by step',wiz:'First set-up',wizS:'Go through the first steps again',
       upd:'Update',updNew:'New version {n} is available',updOk:'Version {n}',gearUpd:'Settings, update available',about:'About the app',aboutS:'Version {n}, author, data',ver:'Version {n}',who:'Author and code',author:'Author',code:'Code and help on GitHub',lic:'MIT licence',made:'The code is written by the AI assistant Claude (Anthropic) as instructed and supervised by the author.',apps:'Other apps',all:'All apps by the author',allN:'See Color, See & Say, Let’s talk together, My Voice, Words Again, My Day',
-      yes:'Yes',keep:'Keep as is',noBack:'This cannot be undone.',more:' and more',step:'Step {i} of {n}',back:'← Back',next:'Next →',start:'Start',look:'What is easier to read?',ready:'✓ Done',readyN:'You can change everything later: ⚙️.',teach:'🎓 Show me how to use it',load:'📂 I have a backup: load it',auto:'automatic',less:'Less',plus:'More'}};
+      yes:'Yes',keep:'Keep as is',noBack:'This cannot be undone.',more:' and more',step:'Step {i} of {n}',back:'← Back',next:'Next →',start:'Start',look:'What is easier to read?',g:{who:'For whom',kin:'Loved ones',vo:'Voice',ctl:'Control',home:'Home screen and tiles',homeS:'Tile size, what to open',plang:'Language of phrases'},uiLang:'Menu language',ready:'✓ Done',readyN:'You can change everything later: ⚙️.',teach:'🎓 Show me how to use it',load:'📂 I have a backup: load it',auto:'automatic',less:'Less',plus:'More'}};
   const CSS=`
 .sx{--sc:var(--card,var(--card-bg));--sl:var(--line,var(--border));--sa:var(--acc,var(--accent))}
 #sett.sx{padding:0 0 calc(40px + env(safe-area-inset-bottom));gap:0}
@@ -25,7 +25,7 @@ const SETT=(()=>{
 .st-b{display:flex;flex-direction:column;gap:10px;padding:12px}.st-b>*{margin-top:0;margin-bottom:0}.st-b>[hidden]{display:none}
 .st-o,.sx label.so{display:flex;align-items:center;gap:10px;position:relative;box-sizing:border-box;width:100%;min-width:0;min-height:60px;margin:0;padding:8px 12px;text-align:left;text-decoration:none;cursor:pointer;background:var(--sc);color:var(--ink);border:2px solid var(--sl);border-radius:14px;font-weight:600;font-size:calc(19px*var(--ts,1));line-height:1.2}
 .st-o .i{flex:none;width:32px;text-align:center;font-size:26px}.st-o .b{flex:1 1 0;min-width:0;overflow-wrap:break-word}.st-o .k{flex:none;width:22px;text-align:center;font-size:20px}
-.st-o .s,.sx label.so .s{display:block;margin-top:2px;font-size:calc(16px*var(--ts,1));font-weight:500;color:var(--mute)}
+.st-o .t{font-size:max(15px,min(1em,7.2vw))}.st-o .s,.sx label.so .s{display:block;margin-top:2px;font-size:calc(16px*var(--ts,1));font-weight:500;color:var(--mute)}
 .st-o.on,.sx label.so.on{border-color:var(--ok);color:var(--ok)}.st-o.op{border-color:var(--hi)}.st-o.op .t{color:var(--hit)}.st-o.new{border-color:var(--hi)}.st-o.new .s{color:var(--hit)}
 .st-o:disabled{opacity:.5}
 .st-sub{display:flex;flex-direction:column;gap:8px;margin-left:6px;padding-left:8px;border-left:3px solid var(--hi)}
@@ -42,6 +42,7 @@ const SETT=(()=>{
 .st-rng{display:flex;align-items:center;gap:8px}.st-rng input{flex:1 1 0;min-width:0;width:auto;margin:0;text-align:center}.sx .st-rng button,.st-rng button{flex:none;width:64px;min-height:56px;margin:0;padding:0;background:var(--sc);color:var(--ink);border:2px solid var(--sl);border-radius:14px;font-size:26px;font-weight:700}
 .st-btn{box-sizing:border-box;width:100%;min-height:60px;margin:0;padding:8px 12px;background:var(--sc);color:var(--ink);border:2px solid var(--sl);border-radius:14px;font-weight:600;font-size:calc(19px*var(--ts,1));line-height:1.2;overflow-wrap:break-word}
 .st-btn.go{min-height:70px;border:3px solid var(--ok);color:var(--ok);font-size:calc(22px*var(--ts,1))}.st-btn.no{border-color:var(--no);color:var(--no)}.st-btn.q{color:var(--mute)}.st-btn:disabled{opacity:.6}
+.sx .st-in{box-sizing:border-box;width:100%;min-width:0;min-height:56px;margin:0;padding:8px 12px;background:var(--bg);color:var(--ink);border:2px solid var(--sl);border-radius:14px;font:inherit;font-weight:600;font-size:calc(19px*var(--ts,1));user-select:text}.st-f{display:flex;flex-direction:column;gap:6px}
 .st-row{display:flex;gap:8px}.st-row>*{flex:1 1 0;min-width:0;width:auto}
 .st-bar{height:16px;border-radius:8px;overflow:hidden;background:var(--sl)}.st-bar i{display:block;height:100%;width:0;background:var(--ok)}.st-news{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sc);border-radius:12px;padding:12px;font-size:calc(17px*var(--ts,1));font-weight:500;line-height:1.35}
 #stAsk{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(0,0,0,.72);color:var(--ink)}
@@ -51,8 +52,9 @@ const SETT=(()=>{
 .st-upd{position:relative;overflow:visible!important}.st-upd::after{content:"🔄";position:absolute;right:-5px;bottom:-9px;width:28px;height:28px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;background:#12181F;border:2px solid #F2B705;border-radius:50%;pointer-events:none}
 .st-hold{position:relative}.st-hold::before{content:"";position:absolute;left:4px;right:4px;bottom:3px;height:6px;border-radius:3px;background:#F2B705;transform-origin:left;animation:stHold 3s linear both}@keyframes stHold{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media(max-width:340px){.sx *{hyphens:auto}}
+@media(min-width:301px) and (max-width:519px){.st-seg.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:300px){.st-o .i{width:26px;font-size:21px}.st-o,.sx label.so{gap:7px;padding:8px}.st-b{padding:8px}.st-h button{padding:4px 7px}}`;
-  let C=null,grp='',page='',listTop=0,lent=null,askOff=null,WZ=null;
+  let heldOk=false,C=null,grp='',page='',listTop=0,lent=null,askOff=null,WZ=null;
   const T=()=>X[C&&C.lang()]||X.uk,f=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
   const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
   const btn=(c,x,on)=>{const b=el('button',c,x);b.type='button';b.addEventListener('click',on);return b};
@@ -73,7 +75,7 @@ const SETT=(()=>{
 
   /* ---- крупные кнопки вместо галочек, списков и ползунков ---- */
   const fire=(e,...n)=>n.forEach(x=>e.dispatchEvent(new Event(x,{bubbles:true})));
-  const clean=s=>s.replace(/[\u{1F319}\u{2600}\u{1F4F1}\u{FE0F}]/gu,'').replace(/\s+/g,' ').trim();
+  const cap=s=>s&&s[0].toLocaleUpperCase()+s.slice(1),clean=s=>cap(s.replace(/[\u{1F319}\u{2600}\u{1F4F1}\u{FE0F}]/gu,'').replace(/\s+/g,' ').trim());
   function enhance(box){
     box.querySelectorAll('input[type=checkbox]').forEach(c=>{const l=c.closest('label');if(!l||l.classList.contains('so'))return;l.classList.add('so')});
     box.querySelectorAll('input[type=range],input[type=number]').forEach(r=>{if(r.closest('.st-rng'))return;const w=el('div','st-rng'),mv=d=>()=>{const st=+r.step||1,k=r.type==='range'&&(r.max-r.min)/st>40?5:1,v=Math.min(r.max===''?1/0:+r.max,Math.max(r.min===''?-1/0:+r.min,(+r.value||0)+d*st*k));r.value=+v.toFixed(3);fire(r,'input','change')};
@@ -99,7 +101,7 @@ const SETT=(()=>{
     wiz:()=>({p:'wiz',i:'🚀',n:T().wiz,s:T().wizS,go:()=>{C.close();setTimeout(()=>wiz(),200)}})
   };
   const groups=()=>C.groups(T(),GR).map(g=>({...g,rows:g.rows.filter(Boolean)}));
-  const head=(t,on,id)=>{const d=el('div','st-h mh'),x=btn('x',T().close,on);if(id)x.id=id;d.append(el('h2','',t),x);return d};
+  const head=(t,on,id)=>{const d=el('div','st-h'),x=btn('x',T().close,on);if(id)x.id=id;d.append(el('h2','',t),x);return d};
   const root=()=>C.root();
   function giveBack(){if(lent){lent.home.append(lent.el);lent=null}}
   function rowEl(r){if(r.chk)return toggle(r.i,r.n,r.s,r.chk[0],r.chk[1],r.id);const b=opt(r.i,r.n,r.s,'▶',()=>r.go?r.go():show(r.p),r.hot?'new':'');if(r.p)b.dataset.p=r.p;return b}
@@ -121,7 +123,7 @@ const SETT=(()=>{
   /* ---- общие страницы ---- */
   const lab=x=>el('p','st-l',x);
   function look(m){m.append(lab(T().txt),seg(Object.entries(T().tx),C.look.txt,v=>{C.look.setTxt(v)},'stTxt'),el('p','st-n',T().txtN),lab(T().theme),seg(Object.entries(T().th),C.look.theme,v=>{C.look.setTheme(v)},'stTheme'))}
-  function drawView(m){m.append(lab(C.langT?C.langT():T().lang),seg(C.langs,C.look.lang,v=>{C.look.setLang(v);if(root()&&page==='view')draw(true);badge()},'stLang'));if(C.langMore)C.langMore(m);look(m);if(C.viewMore)C.viewMore(m)}
+  function drawView(m){const V=C.look.ui;m.append(lab(V?T().uiLang:T().lang),seg(V?V.list():C.langs,V?V.get:C.look.lang,v=>{(V?V.set:C.look.setLang)(v);if(root()&&page==='view')draw(true);badge()},'stLang'));look(m);if(C.viewMore)C.viewMore(m)}
   function drawAbout(m){const a=C.about(),G='https://github.com/bispalov';m.append(el('p','st-t',a.name),el('p','st-p st-c',f(T().ver,{n:a.ver})),el('p','st-p',a.who),el('p','st-w',a.warn),el('p','st-n',a.priv));if(a.more)a.more(m);
     m.append(el('p','st-g',T().who),link('👤',T().author,'@bispalov',G,'abAuthor'),link('📄',T().code,T().lic,G+'/'+a.repo,'abSrc'),el('p','st-n',T().made),el('p','st-g',T().apps),link('🌐',T().all,T().allN,'https://bispalov.github.io/'+C.lang()+'/','abAll'))}
 
@@ -138,14 +140,25 @@ const SETT=(()=>{
   // Один ответ из списка: [[значение, надпись, пояснение]]
   function choice(opts,get,set){const g=el('div','st-b');g.style.padding=0;const dr=()=>{g.textContent='';opts.forEach(([v,t,s])=>{const on=get()===v,b=opt('',t,s,on?'✓':'',()=>{set(v);dr()},on?'on':'');b.dataset.v=v;b.setAttribute('aria-pressed',on);g.append(b)})};dr();return g}
 
+  /* ---- помощник форм: «Название (пояснение)» сам делит на название и пояснение ---- */
+  const split=(x,n)=>{const m=!n&&x.match(/^(.{4,}?) \((.+)\)$/);return m?[m[1],cap(m[2])]:[x,n]};
+  const F={
+    sel(b,id,label,opts,get,set,note){const [x,n]=split(label,note),s=el('select'),l2=el('label','st-l',x);l2.htmlFor=id;s.id=id;s.dataset.t=x;opts.forEach(([v,t])=>{const o=el('option',null,t);o.value=String(v);s.append(o)});s.value=String(get());s.addEventListener('change',()=>set(s.value));b.append(l2,s);if(n)b.append(el('p','st-n',n));return s},
+    chk(b,id,label,get,set,note){const [t,n]=split(label,note),l=el('label','so'),c=el('input'),x=el('span',null,t);c.type='checkbox';c.id=id;c.checked=!!get();c.addEventListener('change',()=>set(c.checked));if(n)x.append(el('span','s',n));l.append(c,x);b.append(l);return c},
+    txt(b,id,label,get,set,type,area,note){const [t,n]=split(label,note),l=el('label','st-f'),i=el(area?'textarea':'input','st-in');if(area)i.rows=2;else i.type=type||'text';i.id=id;i.value=get()||'';['input','change'].forEach(e=>i.addEventListener(e,()=>set(i.value)));l.append(el('span','st-l',t),i);if(n)l.append(el('span','st-n',n));b.append(l);return i},
+    rng(b,id,label,min,max,step,get,set){const t=v=>label+': '+v,l=el('label','st-l',t(get())),i=el('input');l.htmlFor=id;Object.assign(i,{type:'range',id,min,max,step});i.value=get();i.addEventListener('input',()=>{set(+i.value);l.textContent=t(get())});b.append(l,i);return i},
+    btn(b,id,label,on,cls){const x=btn('st-btn'+(cls?' '+cls:''),label,on);x.id=id;b.append(x);return x},
+    note(b,x){b.append(el('p','st-n',x))},grp(b,x){b.append(el('p','st-g',x))}
+  };
+
   /* ---- ⚙️: значок обновления и вход удержанием ---- */
   function locked(){try{return localStorage.getItem(C.key+'lock')==='1'}catch(_){return false}}
   function badge(){const g=C&&document.querySelector(C.gear);if(!g)return;const u=!!upd();g.classList.toggle('st-upd',u);if(u)g.setAttribute('aria-label',T().gearUpd);else if(g.getAttribute('aria-label')!==T().set)g.setAttribute('aria-label',T().set);const d=root();if(d&&d.isConnected&&d.querySelector('.st-gr'))draw(true)}
   function hold(){let t=null,ok=false;const G=e=>e.target.closest&&e.target.closest(C.gear);const off=()=>{clearTimeout(t);t=null;document.querySelectorAll('.st-hold').forEach(x=>x.classList.remove('st-hold'))};
-    addEventListener('pointerdown',e=>{const g=G(e);ok=false;if(!g||!locked())return;g.classList.add('st-hold');t=setTimeout(()=>{off();ok=true;g.click();ok=false},3000)},true);
+    addEventListener('pointerdown',e=>{const g=G(e);ok=false;if(!g||!locked())return;g.classList.add('st-hold');t=setTimeout(()=>{off();ok=heldOk=true;g.click();ok=heldOk=false},3000)},true);
     ['pointerup','pointercancel','pointerleave','blur'].forEach(x=>addEventListener(x,off,true));addEventListener('contextmenu',e=>{if(G(e)&&locked())e.preventDefault()},true);
     // с клавиатуры (Enter, экранный диктор) ⚙️ открывается сразу: блокировка — от случайного касания
     addEventListener('click',e=>{if(!G(e)||!locked()||ok||(e.isTrusted&&e.detail===0))return;e.stopImmediatePropagation();e.preventDefault();C.toast(T().hold)},true)}
   function init(c){C=c;const s=el('style','',CSS);s.id='stCss';document.head.append(s);hold();badge()}
-  return{init,open,show,draw,back,closed,enhance,sync,ask,wiz,badge,opt,btn,seg,toggle,choice,el,closeAsk,t:T,get page(){return page},get group(){return grp},get _c(){return C},_g:GR,get wizOn(){return!!document.getElementById('setup')}};
+  return{F,init,open,show,draw,back,closed,enhance,sync,ask,wiz,badge,opt,btn,seg,toggle,choice,el,closeAsk,t:T,get page(){return page},get group(){return grp},get _c(){return C},_g:GR,/* ⚙️ удержана 3 секунды: приложению с выбором «удержанием» не гасить это нажатие */get held(){return heldOk},get wizOn(){return!!document.getElementById('setup')},/* первая настройка не на первом шаге: «Назад» есть куда */get wizBack(){return!!(WZ&&WZ.i>0&&document.getElementById('setup'))}};
 })();

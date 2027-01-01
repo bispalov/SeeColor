@@ -200,7 +200,7 @@ details.hi2 p{overflow-wrap:break-word;hyphens:auto;margin:4px 12px 12px;font-si
 <script src="sett.js"></script>
 <script>
 'use strict';
-const APP_VERSION=38;
+const APP_VERSION=39;
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}
@@ -1304,12 +1304,7 @@ function fitWord(e){if(!e.isConnected)return;e.style.cssText='hyphens:manual;ove
   let f=parseFloat(getComputedStyle(e).fontSize);const over=()=>e.scrollWidth>e.clientWidth+1;while(over()&&f>13)e.style.fontSize=(f-=.5)+'px';if(over())e.style.hyphens=e.style.overflowWrap=e.style.whiteSpace=''}
 function settOpen(g){modalOpen('sett');SETT.open(g)}
 function changed(redraw){saveSettings();if(redraw)SETT.draw(true)}
-const F={
-  sel(b,id,label,opts,get,set){const s=h('select');s.id=id;opts.forEach(([v,x])=>{const o=h('option',null,x);o.value=String(v);s.append(o)});s.value=String(get());s.addEventListener('change',()=>set(s.value));const l=h('label','st-l',label);l.htmlFor=id;b.append(l,s);return s},
-  chk(b,id,label,get,set,note){const l=h('label','so'),c=h('input'),x=h('span',null,label);c.type='checkbox';c.id=id;c.checked=!!get();c.addEventListener('change',()=>set(c.checked));if(note)x.append(h('span','s',note));l.append(c,x);b.append(l);return c},
-  btn(b,id,label,on,cls){const x=SETT.btn('st-btn'+(cls?' '+cls:''),label,on);x.id=id;b.append(x);return x},
-  note(b,x){b.append(h('p','st-n',x))},grp(b,x){b.append(h('p','st-g',x))}
-};
+const F=SETT.F;
 const SB={
   color(b){
     const TT=T[settings.lang];
