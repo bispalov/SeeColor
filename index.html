@@ -200,7 +200,7 @@ details.hi2 p{overflow-wrap:break-word;hyphens:auto;margin:4px 12px 12px;font-si
 <script src="sett.js"></script>
 <script>
 'use strict';
-const APP_VERSION=39;
+const APP_VERSION=40;
 const $=s=>document.querySelector(s);
 function h(tag,cls,txt,on){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;if(on)e.addEventListener('click',on);return e}
 function toast(t,ms){const o=$('.toast');if(o)o.remove();const d=h('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),ms||3000)}

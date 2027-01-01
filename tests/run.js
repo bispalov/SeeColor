@@ -133,6 +133,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home' && await p.evaluate(() => settings.resume === false), 'запуск: настройка выключена — главный экран');
   await p.evaluate(() => { settings.resume = true; saveSettings() });
   // Автор: ⚙️ → «О приложении» и справка
+  ok(await p.evaluate(() => { settOpen(); SETT.show('web'); return !!document.querySelector('.sx [data-p=web]') && !document.querySelector('#webApk') }), 'сайт: «Это версия с сайта»; на компьютере без ссылки на APK'); await p.evaluate(() => SETT.back());
   await p.evaluate(() => { settOpen(); SETT.show('about') }); await p.waitForTimeout(200);
   const au = await p.evaluate(() => [$('#abAuthor') && $('#abAuthor').href, $('#abSrc') && $('#abSrc').href, $('#abAuthor') && $('#abAuthor').textContent]);
   ok(au[0] === 'https://github.com/bispalov' && au[1] === 'https://github.com/bispalov/SeeColor' && /@bispalov/.test(au[2]), 'о приложении: автор и исходный код ' + au.join(' '));

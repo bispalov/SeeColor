@@ -79,6 +79,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if
   rel = null; await p.click('#updCheck'); ok(await msg(/Не вдалося/), 'немає зв’язку → зрозуміле повідомлення');
   // копія даних — через модуль Android у «Завантаження»
   await p.evaluate(() => { __calls.length = 0; SETT.show('copy') }); await p.click('#bkSave'); await p.waitForTimeout(500); const bk = await p.evaluate(() => { const c = __calls.find(c => c[1] === 'saveFile'); return c && [c[2].name, c[2].mime, atob(c[2].data).slice(0, 30)] }); ok(bk && /^seecolor-backup-.*json$/.test(bk[0]) && /json/.test(bk[1]) && /seecolor/.test(bk[2]), 'копія даних → модуль Android: ' + JSON.stringify(bk));
+  ok(await p.evaluate(() => { SETT.show('web'); return !document.querySelector('.sx [data-p=web]') }), 'в APK рядка «версія із сайту» немає');
   ok(errs.length === 0, 'нет ошибок JS: ' + errs.join('; '));
   await b.close(); srv.close(); console.log(fails ? 'Помилок: ' + fails : 'Всё в порядке'); process.exit(fails ? 1 : 0);
 })();
