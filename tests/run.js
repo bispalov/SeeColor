@@ -456,5 +456,13 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       await p.evaluate(() => modalBack()); await p.waitForTimeout(150); await p.evaluate(g => settOpen(g), gs[gs.length - 2]); await p.waitForTimeout(200);
       ok(await p.evaluate(() => { const r = document.querySelector('#sett .sg.open .sgh').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'открыли сразу на разделе — заголовок виден'); await p.close() }
     ok(eS.length === 0, 'нет ошибок JS (настройки): ' + eS.join('; ')); await b.close(); }
+  // v37: светлая тема — нейтральный серый фон (не мешает определять цвет) без белого; контраст цветов и текста (DESIGN.md)
+  { b = await chromium.launch({ args: ARGS }); const eL = [], audit = require('fs').readFileSync(require('path').join(__dirname, 'audit_light.js'), 'utf8');
+    p = await b.newPage({ viewport: { width: 360, height: 740 } }); p.on('pageerror', e => eL.push(e.message)); await p.goto(URL0); await p.evaluate(() => localStorage.setItem('sc.setup', '1')); await p.evaluate(() => localStorage.setItem('sc.set', JSON.stringify({ lang: 'ru', tourOffer: false, theme: 'light' }))); await p.goto(URL0); await p.waitForTimeout(300);
+    const q = await p.evaluate(() => { const c = getComputedStyle(document.documentElement), v = k => c.getPropertyValue('--' + k).trim(), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), L = h => rgb(h).map(x => x / 255).map(x => x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4).reduce((s, x, i) => s + x * [.2126, .7152, .0722][i], 0), C = (a, b) => { const x = L(v(a)), y = L(v(b)); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) }, T = ['ink', 'mute', 'hit', 'ok', 'no'];
+      return { gray: ['bg', 'card', 'card2', 'line'].every(k => new Set(rgb(v(k))).size === 1), card: L(v('card')), txt: Math.min(...T.map(k => C(k, 'card'))), txtBg: Math.min(...T.map(k => C(k, 'bg'))), brd: Math.min(C('line', 'card'), C('hi', 'card')) } });
+    ok(q.gray && q.card < .78 && q.txt >= 9 && q.txtBg >= 7 && q.brd >= 3, 'светлая тема: серые тона, контраст ' + JSON.stringify(q));
+    for (const s of ['home', 'color', 'find', 'dalt', 'sig', 'test', 'mag']) { await p.evaluate(s => s === 'home' ? home() : go(s), s); await p.waitForTimeout(400); const bad = await p.evaluate(audit); ok(!bad.length, 'светлая тема, контраст текста: ' + s + ' ' + JSON.stringify(bad)) }
+    ok(eL.length === 0, 'нет ошибок JS (светлая тема): ' + eL.join('; ')); await b.close(); }
   srv.close(); console.log(fails ? '\nОШИБОК: ' + fails : '\nВсё в порядке'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });
