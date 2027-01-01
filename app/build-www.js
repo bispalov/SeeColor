@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(__dirname, 'www');
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT);
-for (const f of ['index.html', 'colors.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ocr'])
+for (const f of ['index.html', 'colors.js', 'sett.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'ocr'])
   fs.cpSync(path.join(ROOT, f), path.join(OUT, f), { recursive: true });
 // Сборка Android снимает «.gz» с файлов в assets — кладём языки уже распакованными (index.html: gzip:false в APK)
 const zlib = require('zlib'), LD = path.join(OUT, 'ocr', 'lang');

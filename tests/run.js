@@ -5,22 +5,25 @@ const ROOT = path.resolve(__dirname, '..'), OUT = process.env.OUT || path.join(_
 fs.mkdirSync(OUT, { recursive: true });
 const srv = http.createServer((q, s) => { let p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html';
   fs.readFile(p, (e, d) => { if (e) { s.writeHead(404); s.end(); return } s.writeHead(200, { 'Content-Type': { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' }[path.extname(p)] || 'application/octet-stream' }); s.end(d) }) });
+// PART=1…4 — только часть проверок, чтобы запускать их одновременно: for i in 1 2 3 4; do PART=$i node tests/run.js & done; wait
+const on = n => !process.env.PART || +process.env.PART === n;
 let fails = 0; const ok = (c, m) => { console.log((c ? '✔ ' : '✘ ') + m); if (!c) fails++ };
 const ARGS = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
 const y4m = hx => { const f = path.join(OUT, 'cam-' + hx.slice(1) + '.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, hx]); return f };
 // без мастера первого запуска и предложений обучения (их проверяем отдельно)
 const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localStorage.setItem('sc.set', JSON.stringify(Object.assign({ lang, tourOffer: false }, extra || {}))) };
 (async () => {
-  await new Promise(r => srv.listen(8765, r)); const URL0 = 'http://localhost:8765/index.html';
-  let b = await chromium.launch({ args: ARGS });
-  let p = await b.newPage({ viewport: { width: 400, height: 850 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await new Promise(r => srv.listen(0, r)); const URL0 = `http://localhost:${srv.address().port}/index.html`;
+  let b, p; if (on(1)) { b = await chromium.launch({ args: ARGS });
+  p = await b.newPage({ viewport: { width: 400, height: 850 } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
   // 1. Первый запуск: язык → вопрос; затем обучение по шагам на главном экране
   await p.goto(URL0); await p.evaluate(() => localStorage.clear()); await p.goto(URL0);
   ok(await p.isVisible('#setup'), 'первый запуск: мастер показан'); await p.screenshot({ path: OUT + '/setup1.png' });
-  await p.click('#setup .opt:has-text("Русский")'); ok(/Какие цвета/.test(await p.textContent('#setup h2')), 'первый запуск: шаг 2 по-русски');
-  await p.screenshot({ path: OUT + '/setup2.png' });
-  await p.click('#setup .opt:has-text("Пропустить")'); await p.waitForTimeout(1300);
-  ok(await p.isVisible('#tourBox'), 'обучение по шагам предложено'); await p.click('.tyes'); await p.waitForTimeout(300);
+  await p.click('#suLang [data-v=ru]'); ok(/Шаг 1 из 4/.test(await p.textContent('#setup')) && /не медицинское/.test(await p.textContent('#setup')), 'первая настройка: язык сразу, предупреждение');
+  await p.click('#suNext'); await p.click('#stTxt [data-v=l]'); ok(await p.evaluate(() => settings.txt === 'l'), 'первая настройка: размер текста сразу'); await p.click('#stTxt [data-v=m]');
+  await p.click('#suNext'); ok(/различаете цвета/.test(await p.textContent('#setup')), 'первая настройка: вопрос о цветах'); await p.click('#setup [data-v=tri]'); await p.screenshot({ path: OUT + '/setup2.png' });
+  await p.evaluate(() => appBack()); ok(/Шаг 2/.test(await p.textContent('#setup')), 'первая настройка: «Назад» — предыдущий шаг'); await p.click('#suNext'); await p.click('#suNext');
+  ok(await p.evaluate(() => settings.dzType === 'tri'), 'первая настройка: ответ настроил фильтр'); await p.click('#suTeach'); await p.waitForTimeout(500);
   ok(/1 \/ 5/.test(await p.textContent('#tourBox')), 'обучение: шаг 1 из 5'); await p.screenshot({ path: OUT + '/tour.png' });
   await p.click('.tend');
   await p.evaluate(() => { settings.tourOffer = false; saveSettings() });
@@ -65,7 +68,8 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   ok(await p.evaluate(() => { settings.zoom = true; applyZoom(); const on = /user-scalable=yes/.test(document.querySelector('meta[name=viewport]').content) && !document.documentElement.classList.contains('nozoom'); settings.zoom = false; applyZoom(); return on }), 'масштабирование включается настройкой');
   // 5. Настройки и справка — окна, «Назад» закрывает окно
   const scr0 = await p.evaluate(() => scr); await p.click('#setBtn'); ok(await p.isVisible('#sett'), 'настройки открыты (группа экрана)'); await p.screenshot({ path: OUT + '/settings.png' });
-  await p.click('#sett .sgh:has-text("Основное")'); await p.screenshot({ path: OUT + '/settings-main.png' });
+  await p.click('#stClose'); ok(await p.isVisible('#sett .st-gr') && /Настройки/.test(await p.textContent('#sett h2')), 'страница → «✕ Закрыть» → список групп');
+  await p.click('#sett [data-g=scr]'); await p.click('#sett [data-p=view]'); await p.goBack(); await p.waitForTimeout(200); ok(await p.isVisible('#sett [data-p=view]'), '«Назад» со страницы — в список, группа раскрыта'); await p.screenshot({ path: OUT + '/settings-main.png' });
   await p.goBack(); await p.waitForTimeout(200); ok(!(await p.isVisible('#sett')) && await p.evaluate(s0 => scr === s0, scr0), '«Назад» закрыл настройки, остались на экране');
   await p.click('#helpBtn'); ok(await p.isVisible('#help details[open]'), 'справка экрана открыта'); await p.screenshot({ path: OUT + '/help.png' });
   await p.click('.hall'); await p.screenshot({ path: OUT + '/help-all.png' }); await p.click('#help .x'); await p.waitForTimeout(200);
@@ -98,13 +102,13 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   await p.setViewportSize({ width: 400, height: 850 });
   await p.click('#tileEdit'); await p.click('.tgedit .t-find .tmv'); await p.click('.tgedit .t-color .tmv');
   ok(await p.evaluate(() => settings.tiles.color === 1), 'плитки: последнюю нельзя скрыть');
-  p.once('dialog', d => d.accept()); await p.click('.tereset'); await p.click('.tedone');
+  await p.click('.tereset'); await p.click('#stYes'); await p.waitForTimeout(100); await p.click('.tedone');
   ok((await order()).join() === 'color,find,dalt,sig,test,mag,hist' && await p.evaluate(() => settings.size === 'm'), 'плитки: «Как было» возвращает всё');
-  await p.click('#setBtn'); ok(await p.isVisible('#setSize'), 'настройки: на главном экране ⚙️ открывает группу «Главный экран»');
+  await p.click('#setBtn'); ok(await p.evaluate(() => document.querySelectorAll('#sett .st-gr').length === 6 && !document.querySelector('#sett .st-sub')), 'настройки: с главного экрана — список из шести групп'); await p.evaluate(() => SETT.show('view'));
   // v32: единый стиль (DESIGN.md): «Размер текста», шапка в одну строку, «✕ Закрыть» справа
-  { const fs = q => p.evaluate(q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize), q), f0 = await fs('#sett .fl');
+  { const fs = q => p.evaluate(q => parseFloat(getComputedStyle(document.querySelector(q)).fontSize), q), f0 = await fs('#sett .st-l');
     ok(await p.evaluate(() => settings.txt === 'm' && !document.documentElement.style.getPropertyValue('--ts')), 'размер текста: по умолчанию обычный, ничего не меняется');
-    await p.selectOption('#setText', 'xl'); ok(Math.abs(await fs('#sett .fl') - f0 * 1.3) < .1 && await p.evaluate(() => LS.get('set', {}).txt === 'xl') && /Очень крупный/.test(await p.textContent('#sett .sg[data-g="home"] .s')), 'размер текста: +30 % сразу, сохранено, видно в сводке');
+    await p.click('#stTxt [data-v=xl]'); ok(Math.abs(await fs('#sett .st-l') - f0 * 1.3) < .1 && await p.evaluate(() => LS.get('set', {}).txt === 'xl') && await p.evaluate(() => { SETT.open('scr'); return /Очень крупный/.test($('#sett [data-p=view] .s').textContent) }), 'размер текста: +30 % сразу, сохранено, видно в сводке');
     ok(await p.evaluate(() => { const x = document.querySelector('#sett .mh .x').getBoundingClientRect(), t = document.querySelector('#sett .mh h2').getBoundingClientRect(); return x.left >= t.right && document.querySelector('#sett .mh .x').textContent === '✕ Закрыть' }), '«✕ Закрыть» справа от заголовка');
     await p.click('#sett .x'); await p.waitForTimeout(200);
     ok(await p.evaluate(() => { const v = [...document.querySelectorAll('header>*')].filter(e => e.getClientRects().length); return v.map(e => e.id).join() === 'ttl,setBtn,helpBtn' && !document.querySelector('#ttl').textContent && document.querySelector('#ttl .logo').alt === t('app') }), 'шапка на главном: логотип без названия, ⚙️, ❓');
@@ -117,19 +121,19 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     ok(!bad.length, '+30 % при ширине 240 и 360: ничего не уходит за край, название экрана целиком ' + bad.join('; '));
     await p.setViewportSize(vp); await p.evaluate(() => { settings.txt = 'm'; saveSettings(); applyText(); scr = 'home'; render() });
     await p.evaluate(() => tourOffer('home')); ok(await p.evaluate(() => document.querySelector('.tyes').getBoundingClientRect().left < document.querySelector('.tno2').getBoundingClientRect().left), 'вопрос об обучении: «Да, показать» слева'); await p.evaluate(() => tourEnd());
-    await p.click('#setBtn') }
-  await p.selectOption('#setSize', 'fit'); await p.click('#sett .x'); await p.waitForTimeout(300);
+    await p.click('#setBtn'); await p.evaluate(() => SETT.show('home')) }
+  await p.click('#sett .st-pick .st-o'); await p.click('#stAsk [data-v=fit]'); await p.click('#stClose'); await p.click('#stClose'); await p.waitForTimeout(300);
   ok(await p.isVisible('#tFit'), 'настройки: размер «На весь экран» применён'); await p.evaluate(() => { settings.size = 'm'; saveSettings(); render() });
   // 5б. Запуск там, где закончили (по умолчанию включено); «Назад» — на главный; выключено — главный
   await p.evaluate(() => go('mag')); await p.reload(); await p.waitForTimeout(400);
   ok(await p.evaluate(() => scr) === 'mag', 'запуск: открылся экран, где закончили (Лупа)');
   await p.goBack(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home', 'запуск: «Назад» ведёт на главный');
   await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home', 'запуск: вышли с главного — открылся главный');
-  await p.evaluate(() => go('hist')); await p.evaluate(() => settOpen('main')); await p.uncheck('#setResume'); await p.click('#sett .x');
+  await p.evaluate(() => go('hist')); await p.evaluate(() => { settOpen('scr'); SETT.show('home') }); await p.click('label:has(#setResume)'); ok(!await p.isChecked('#setResume') && !await p.evaluate(() => $('#setResume').closest('label').classList.contains('on')), 'крупная галочка: нажатие на всю строку'); await p.click('#stClose'); await p.click('#stClose');
   await p.reload(); await p.waitForTimeout(300); ok(await p.evaluate(() => scr) === 'home' && await p.evaluate(() => settings.resume === false), 'запуск: настройка выключена — главный экран');
   await p.evaluate(() => { settings.resume = true; saveSettings() });
   // Автор: ⚙️ → «О приложении» и справка
-  await p.evaluate(() => settOpen('about')); await p.waitForTimeout(200);
+  await p.evaluate(() => { settOpen(); SETT.show('about') }); await p.waitForTimeout(200);
   const au = await p.evaluate(() => [$('#abAuthor') && $('#abAuthor').href, $('#abSrc') && $('#abSrc').href, $('#abAuthor') && $('#abAuthor').textContent]);
   ok(au[0] === 'https://github.com/bispalov' && au[1] === 'https://github.com/bispalov/SeeColor' && /@bispalov/.test(au[2]), 'о приложении: автор и исходный код ' + au.join(' '));
   await p.screenshot({ path: OUT + '/about.png' }); await p.goBack(); await p.waitForTimeout(200);
@@ -137,6 +141,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
   ok(hl.includes('https://github.com/bispalov') && hl.includes('https://github.com/bispalov/SeeColor'), 'справка: ссылки на автора и код ' + hl.join(' '));
   await p.$eval('#help details.hi2', d => d.open = true); await p.screenshot({ path: OUT + '/help-about.png' }); await p.goBack(); await p.waitForTimeout(200);
   ok(errs.length === 0, 'нет ошибок JS: ' + errs.join('; ')); await b.close();
+  } if (on(2)) {
   // 6. Камера с известным цветом; кнопки не двигаются при смене цвета (короткое и длинное название)
   for (const [hx, lang, expFam] of [['#6B8E23', 'ru', 'green'], ['#C04000', 'uk', 'brown'], ['#1E90FF', 'en', 'lblue']]) {
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + y4m(hx)] });
@@ -202,6 +207,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     }
     ok(e2.length === 0, 'нет ошибок JS (' + lang + '): ' + e2.join('; ')); await b.close();
   }
+  } if (on(3)) {
   // 8. 📖 Прочитать текст (Лупа): вопрос о загрузке с размером → загрузка → текст крупно; второй раз без вопроса; удаление данных
   { const f = path.join(OUT, 'cam-text.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'МОЛОКО|Їжак і ґудзик|Milk 2.5%']);
     b = await chromium.launch({ args: [...ARGS, '--use-file-for-fake-video-capture=' + f] });
@@ -242,10 +248,10 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.click('#olSay button[data-l="en"]'); ok(await p.evaluate(() => ocrTextLang(OCR.text) === 'en' && $('#ocrTx').lang === 'en'), '«Читати вголос як: Eng» — англійський голос');
     await p.screenshot({ path: OUT + '/ocr-say.png' }); await p.goBack(); await p.waitForTimeout(200);
     await p.evaluate(() => { settings.ocrLang = 'auto'; saveSettings() });
-    await p.evaluate(() => settOpen('mag')); ok(await p.isVisible('#setOcrSel'), 'налаштування Лупи: виділяти область'); await p.uncheck('#setOcrSel'); await p.goBack(); await p.waitForTimeout(200);
+    await p.evaluate(() => settOpen('mag')); ok(await p.isVisible('#setOcrSel'), 'налаштування Лупи: виділяти область'); await p.uncheck('#setOcrSel'); await p.goBack(); await p.waitForTimeout(200); await p.goBack(); await p.waitForTimeout(200);
     await p.click('#magOcr'); await p.waitForTimeout(300); ok(!(await p.isVisible('#selBox')), 'без виділення — читає одразу'); await p.waitForSelector('#ocrTx', { timeout: 60000 }); await p.goBack(); await p.waitForTimeout(200);
-    await p.evaluate(() => settOpen('data')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
-    p.once('dialog', d => d.accept()); await p.click('#ocrDel'); await p.waitForTimeout(500); ok(await p.evaluate(() => !ocrHave().core), 'дані читання тексту видалено');
+    await p.evaluate(() => settOpen('mag')); const dt = await p.textContent('#sett'); ok(/завантажено/.test(dt) && await p.isVisible('#ocrDel'), 'налаштування: дані читання тексту видно');
+    await p.click('#ocrDel'); await p.click('#stYes'); await p.waitForTimeout(500); ok(await p.evaluate(() => !ocrHave().core), 'дані читання тексту видалено');
     ok(e3.length === 0, 'нет ошибок JS (текст): ' + e3.join('; ')); await b.close(); }
   // 8б. Вертикальний кадр (як у телефона): вікно з рамкою того ж розміру, що й до неї; виділена одна строка не по центру — читається саме вона
   { const f = path.join(OUT, 'cam-portrait.y4m'); execFileSync('python3', [path.join(__dirname, 'make_y4m.py'), f, 'text', 'МОЛОКО|Їжак і ґудзик|Milk 2.5%', '#141414', '#F5F2E8', 'portrait']);
@@ -269,6 +275,7 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.click('#magOcr'); await p.waitForTimeout(300); await p.screenshot({ path: OUT + '/ocr-portrait-sel.png' });
     ok(e5.length === 0, 'нет ошибок JS (вертикальний кадр): ' + e5.join('; ')); await b.close(); }
   // 8в. Справжнє фото з телефона (білий і бірюзовий текст на фіолетовому, крапки й малюнок навколо): виділене і весь кадр
+  } if (on(4)) {
   { b = await chromium.launch(); p = await b.newPage(); const e6 = []; p.on('pageerror', e => e6.push(e.message));
     await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('sc.set')); s.ocrLang = 'uk'; localStorage.setItem('sc.set', JSON.stringify(s)) }); await p.reload();
     const res = await p.evaluate(async () => {
@@ -292,9 +299,22 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     ok(e7.length === 0, 'нет ошибок JS (зберегти кадр): ' + e7.join('; ')); await b.close(); }
   // «Про застосунок»: інші застосунки автора — заголовок і 4 посилання на їхні сайти (мова меню)
   { b = await chromium.launch(); p = await b.newPage({ viewport: { width: 390, height: 800 } });
-    await p.goto(URL0); await p.evaluate(quiet, 'ru'); await p.goto(URL0); await p.waitForTimeout(400); await p.evaluate(() => settOpen('about')); await p.waitForTimeout(300);
-    const ab = await p.evaluate(() => { const g = $('#sett .sg[data-g="about"]'); return [/Другие приложения автора/.test(g.textContent), [...g.querySelectorAll('a')].map(a => a.href).filter(h => /github\.io/.test(h)), /Мой голос/.test(g.textContent)] });
-    ok(ab[0] && ab[2] && ab[1].join() === ['SeeSay', 'Govorim', 'SpeechRehab', 'MyVoice'].map(r => 'https://bispalov.github.io/' + r + '/').join(), 'О приложении: другие приложения автора ' + JSON.stringify(ab));
+    await p.goto(URL0); await p.evaluate(quiet, 'ru'); await p.goto(URL0); await p.waitForTimeout(400); await p.evaluate(() => { settOpen(); SETT.show('about') }); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => { const x = $('#sett').textContent; return $('#abAll').href === 'https://bispalov.github.io/ru/' && /Мой день/.test(x) && new RegExp('Версия ' + APP_VERSION).test(x) && /не ставит диагноз/.test(x) && !$('#sett [data-p=upd]') }), 'О приложении: версия, предупреждение, другие приложения; на сайте «Обновления» нет');
+    // 💾 копия данных: сохранить → изменить → загрузить; чужой файл не портит данные
+    await p.evaluate(() => { LS.set('hist', [{ hex: '#FF0000', i: 0, ts: 1 }]); settings.spot = 2; saveSettings(); SETT.show('copy') });
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#bkSave')]), bf = path.join(OUT, 'bk.json'); await dl.saveAs(bf); const bj = JSON.parse(fs.readFileSync(bf, 'utf8'));
+    ok(/^seecolor-backup-\d{4}-\d\d-\d\d\.json$/.test(dl.suggestedFilename()) && bj.app === 'seecolor' && !('sc.ocr' in bj.data) && /FF0000/.test(bj.data['sc.hist']), 'копия данных: ' + dl.suggestedFilename());
+    await p.evaluate(() => { LS.set('hist', []); settings.spot = 0; saveSettings() });
+    fs.writeFileSync(path.join(OUT, 'bad.json'), '{"app":"seesay","data":{}}'); await p.click('#bkLoad'); await p.setInputFiles('#bkFile', path.join(OUT, 'bad.json')); await p.waitForTimeout(200); ok(/не копия данных/.test(await p.textContent('.toast')) && !await p.$('#stAsk'), 'чужой файл отклонён');
+    await p.click('#bkLoad'); await p.setInputFiles('#bkFile', bf); await p.click('#stNo'); ok(await p.evaluate(() => LS.get('hist').length === 0), '«Оставить как есть» ничего не меняет');
+    await p.click('#bkLoad'); await p.setInputFiles('#bkFile', bf); await p.click('#stYes'); await p.waitForTimeout(700); ok(await p.evaluate(() => LS.get('hist').length === 1 && settings.spot === 2 && scr === 'home') && /загружена/.test(await p.textContent('.toast')), 'копия данных загружена');
+    // 🔒 вход удержанием: короткое касание — подсказка, 3 секунды — открывается
+    await p.evaluate(() => { localStorage.setItem('sc.lock', '1') }); await p.click('#setBtn'); ok(!await p.$('#sett') && /3 секунды/.test(await p.textContent('.toast')), 'удержание: короткое касание ⚙️ не открывает');
+    const gb = await (await p.$('#setBtn')).boundingBox(); await p.mouse.move(gb.x + 10, gb.y + 10); await p.mouse.down(); await p.waitForTimeout(3200); await p.mouse.up(); ok(await p.isVisible('#sett'), 'удержание: 3 секунды — настройки открыты');
+    // вопрос: «Назад» = «Оставить как есть», окно настроек остаётся
+    await p.evaluate(() => SETT.show('hist')); await p.click('#histClear'); await p.goBack(); await p.waitForTimeout(200); ok(!await p.$('#stAsk') && await p.isVisible('#histClear') && await p.evaluate(() => LS.get('hist').length === 1), 'вопрос: «Назад» ничего не удаляет');
+    await p.click('#histClear'); await p.click('#stYes'); await p.waitForTimeout(100); ok(await p.evaluate(() => LS.get('hist').length === 0), 'вопрос: «Да» удаляет');
     await b.close(); }
   // 8е. 🖼 Відкрити знімок із галереї → стоп-кадр (поворот за EXIF ігнорується, бо PNG), видно весь, читається текст
   { b = await chromium.launch({ args: ARGS }); p = await b.newPage({ viewport: { width: 360, height: 760 } }); const e9 = []; p.on('pageerror', e => e9.push(e.message));
@@ -344,9 +364,9 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     await p.evaluate(() => { window.__ac = []; $('#magFocus button').click() }); ok(/continuous/.test(await p.evaluate(() => window.__ac.join(' '))), '«Авто» повертає автофокус');
     await p.screenshot({ path: OUT + '/mag-focus.png' });
     // вибір камери: у списку задні камери; недоступна камера → запасна основна, без помилки
-    await p.evaluate(() => settOpen('mag')); await p.waitForTimeout(400);
+    await p.evaluate(() => { settOpen(); SETT.show('mag') }); await p.waitForTimeout(400);
     const opts = await p.evaluate(() => [...$('#setMagCam').options].map(o => o.value)); ok(opts.length >= 3 && opts.includes('macro-cam'), 'вибір камери Лупи: ' + JSON.stringify(opts));
-    await p.selectOption('#setMagCam', 'macro-cam'); await p.goBack(); await p.waitForTimeout(1800);
+    await p.click('#setMagCam + .st-pick button'); await p.click('#stAsk [data-v=macro-cam]'); await p.goBack(); await p.waitForTimeout(200); await p.goBack(); await p.waitForTimeout(1800);
     const cs = await p.evaluate(() => [!!CAM.st, CAM.dev, !!$('video#magV'), CAM.err]); ok(cs[0] && cs[1] === 'macro-cam' && cs[2] && !cs[3], 'вибрана камера недоступна — працює основна: ' + JSON.stringify(cs));
     // дотик → фокус → серія кадрів → найчіткіший стає стоп-кадром
     await p.evaluate(() => { settings.magTapFr = true; settings.magMF = false; saveSettings(); render() }); await p.waitForTimeout(800);
@@ -437,24 +457,21 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
     const open = async (system, set, lang) => { const c = await b.newContext({ viewport: { width: 240, height: 700 }, colorScheme: system }); p = await c.newPage(); p.on('pageerror', e => eT.push(e.message)); await p.goto(URL0); await p.evaluate(quiet, lang || 'ru'); if (set) await p.evaluate(t => { const s = JSON.parse(localStorage.getItem('sc.set')); s.theme = t; localStorage.setItem('sc.set', JSON.stringify(s)) }, set); await p.goto(URL0); await p.waitForTimeout(300) };
     for (const [set, want] of [['', 'dark'], ['dark', 'dark'], ['light', 'light'], ['auto', '']]) for (const system of ['light', 'dark']) { await open(system, set); const other = system === 'light' ? 'dark' : 'light';
       const a1 = await th(); await p.emulateMedia({ colorScheme: other }); await p.waitForTimeout(100); const a2 = await th(); ok(a1 === (want || system) && a2 === (want || other), `тема «${set || 'не выбрана'}», система ${system} → ${other}: ${a1} → ${a2}`); await p.context().close() }
-    for (const [lang, name] of [['uk', 'Як у системі'], ['ru', 'Как в системе'], ['en', 'Same as system']]) { await open('light', 'dark', lang); await p.evaluate(() => settOpen('main')); await p.waitForTimeout(250);
-      ok(await p.evaluate(() => { const s = getComputedStyle(document.querySelector('input[type=checkbox]')); return s.accentColor === 'rgb(37, 99, 235)' && /148, 163, 184/.test(s.boxShadow) }), lang + ': галочки в тёмной теме заметны');
-      const o = await p.evaluate(() => [...document.querySelector('#setTheme').options].map(o => o.text)); ok(o.length === 3 && o[2] === name, 'темы: ' + o.join(', '));
-      await p.selectOption('#setTheme', 'auto'); await p.waitForTimeout(200); ok(await th() === 'light' && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ': применяется сразу, 240 точек');
+    for (const [lang, name] of [['uk', 'Як у системі'], ['ru', 'Как в системе'], ['en', 'Same as system']]) { await open('light', 'dark', lang); await p.evaluate(() => { settOpen(); SETT.show('view') }); await p.waitForTimeout(250);
+      const o = await p.evaluate(() => [...document.querySelectorAll('#stTheme button')].map(o => o.textContent)); ok(o.length === 3 && o[2] === name, 'темы: ' + o.join(', '));
+      await p.click('#stTheme [data-v=auto]'); await p.waitForTimeout(200); ok(await th() === 'light' && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), lang + ': применяется сразу, 240 точек');
       await p.reload(); await p.waitForTimeout(300); await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(100); ok(await th() === 'dark' && await p.evaluate(() => settings.theme) === 'auto', lang + ': выбор сохранён, телефон стал тёмным'); await p.context().close() }
     ok(eT.length === 0, 'нет ошибок JS (тема): ' + eT.join('; ')); await b.close(); }
   // v35: раскрытый раздел настроек — у верха окна под шапкой; короткий последний виден целиком
   { b = await chromium.launch({ args: ARGS }); const eS = [];
     for (const [w, h, ts, anc] of [[360, 640, 1, 1], [360, 640, 1, 0], [240, 480, 1, 0], [360, 640, 1.4, 1]]) { p = await b.newPage({ viewport: { width: w, height: h } }); p.on('pageerror', e => eS.push(e.message));
       await p.goto(URL0); await p.evaluate(quiet, 'uk'); await p.goto(URL0); if (!anc) await p.addStyleTag({ content: '*{overflow-anchor:none!important}' });
-      await p.evaluate(ts => { document.documentElement.style.setProperty('--ts', ts); settOpen('main') }, ts); await p.waitForTimeout(250);
-      const gs = await p.evaluate(() => [...document.querySelectorAll('#sett .sg')].map(x => x.dataset.g)), bad = [];
-      for (const g of [...gs.slice(1), ...gs.slice(0, -1).reverse()]) { await p.click(`#sett .sg[data-g="${g}"] .sgh`); await p.waitForTimeout(120);
-        const r = await p.evaluate(g => { const s = document.querySelector('#sett'), r = s.querySelector(`.sg[data-g="${g}"].open`).getBoundingClientRect(), t = s.querySelector('.mh').getBoundingClientRect().bottom; return [Math.round(r.top - t), s.scrollTop + s.clientHeight >= s.scrollHeight - 2 && r.top >= t - 1 && r.bottom <= innerHeight + 1] }, g);
+      await p.evaluate(ts => { document.documentElement.style.setProperty('--ts', ts); settOpen() }, ts); await p.waitForTimeout(250);
+      const gs = await p.evaluate(() => [...document.querySelectorAll('#sett .st-gr[aria-expanded]')].map(x => x.dataset.g)), bad = [];
+      for (const g of [...gs.slice(1), ...gs.slice(0, -1).reverse()]) { await p.click(`#sett .st-gr[data-g="${g}"]`); await p.waitForTimeout(120);
+        const r = await p.evaluate(g => { const s = document.querySelector('#sett'), r = s.querySelector(`.st-gr[data-g="${g}"][aria-expanded=true]`).getBoundingClientRect(), t = s.querySelector('.st-h').getBoundingClientRect().bottom; return [Math.round(r.top - t), s.scrollTop + s.clientHeight >= s.scrollHeight - 2 && r.top >= t - 1 && r.top < innerHeight - 60] }, g);
         if (!(r[0] >= 0 && r[0] <= 16) && !r[1]) bad.push(g + ':' + r) }
-      ok(gs.length > 5 && !bad.length, `настройки ${w}x${h}, текст ${ts}${anc ? '' : ', без подстройки'}: начало раздела у верха окна ${bad.join(' ')}`);
-      await p.evaluate(() => modalBack()); await p.waitForTimeout(150); await p.evaluate(g => settOpen(g), gs[gs.length - 2]); await p.waitForTimeout(200);
-      ok(await p.evaluate(() => { const r = document.querySelector('#sett .sg.open .sgh').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'открыли сразу на разделе — заголовок виден'); await p.close() }
+      ok(gs.length === 4 && !bad.length, `настройки ${w}x${h}, текст ${ts}${anc ? '' : ', без подстройки'}: начало раздела у верха окна ${bad.join(' ')}`); await p.close() }
     ok(eS.length === 0, 'нет ошибок JS (настройки): ' + eS.join('; ')); await b.close(); }
   // v37: светлая тема — нейтральный серый фон (не мешает определять цвет) без белого; контраст цветов и текста (DESIGN.md)
   { b = await chromium.launch({ args: ARGS }); const eL = [], audit = require('fs').readFileSync(require('path').join(__dirname, 'audit_light.js'), 'utf8');
@@ -463,6 +480,8 @@ const quiet = (lang, extra) => { localStorage.setItem('sc.setup', '1'); localSto
       return { gray: ['bg', 'card', 'card2', 'line'].every(k => new Set(rgb(v(k))).size === 1), card: L(v('card')), txt: Math.min(...T.map(k => C(k, 'card'))), txtBg: Math.min(...T.map(k => C(k, 'bg'))), brd: Math.min(C('line', 'card'), C('hi', 'card')) } });
     ok(q.gray && q.card < .78 && q.txt >= 9 && q.txtBg >= 7 && q.brd >= 3, 'светлая тема: серые тона, контраст ' + JSON.stringify(q));
     for (const s of ['home', 'color', 'find', 'dalt', 'sig', 'test', 'mag']) { await p.evaluate(s => s === 'home' ? home() : go(s), s); await p.waitForTimeout(400); const bad = await p.evaluate(audit); ok(!bad.length, 'светлая тема, контраст текста: ' + s + ' ' + JSON.stringify(bad)) }
+    await p.evaluate(() => { home(); settOpen('scr') }); for (const s of ['', 'view', 'mag', 'copy', 'about']) { await p.evaluate(s => s && SETT.show(s), s); await p.waitForTimeout(150); const bad = await p.evaluate(audit); ok(!bad.length, 'светлая тема, контраст настроек: ' + (s || 'список') + ' ' + JSON.stringify(bad)) }
     ok(eL.length === 0, 'нет ошибок JS (светлая тема): ' + eL.join('; ')); await b.close(); }
+  }
   srv.close(); console.log(fails ? '\nОШИБОК: ' + fails : '\nВсё в порядке'); process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1) });

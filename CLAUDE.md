@@ -27,12 +27,13 @@
 
 ## Устройство
 - `index.html` (всё приложение, `APP_VERSION`), `colors.js` (словарь цветов), `help.js`, `ocr/` (Tesseract.js, загружается при первом чтении текста), `sw.js`, `manifest.json`. Без сборщиков. Ключи хранилища — `sc.*`.
+- `sett.js` — ⚙️ настройки (группы → строки → страницы), вопросы `SETT.ask()` вместо `confirm`, «Вид», «О приложении», первая настройка. **Файл одинаковый во всех пяти приложениях** (SeeColor, SeeSay, Govorim, MyVoice, SpeechRehab): правку вносить во все. Пункты приложения — в `SETT.init({groups})` и `SB` в `index.html`.
 - `app/` — Android (Capacitor 9): `build-www.js` копирует файлы сайта в `www/` и подключает `native.js`; свой модуль — `SeeColorNativePlugin.java`.
-- `native.js` здесь свой (голос, сохранение в «Галерею», обновление) и не совпадает с общим файлом SeeSay, Govorim, SpeechRehab и MyVoice.
+- `native.js` здесь свой (голос, сохранение в «Галерею») и не совпадает с общим файлом SeeSay, Govorim, SpeechRehab и MyVoice. Исключение — блок «🔄 Оновлення» (`updInit`): он одинаковый во всех пяти.
 - `ANDROID-PLAYBOOK.md` — общая инструкция по APK для всех пяти приложений.
 
 ## Новая версия
 1. Вместе поменять: `APP_VERSION` в `index.html`, `V` в `sw.js`, номер версии в README, раздел `## vN` в `CHANGELOG.md`.
 2. Новый файл сайта добавить в `sw.js`, `app/build-www.js` и `paths` в `.github/workflows/android.yml`.
-3. Тесты: `node tests/run.js` (Playwright + Chromium, около трёх минут); APK-часть с заглушкой Android — `(cd app && npm ci && node build-www.js) && node tests/native-test.js`.
+3. Тесты: `for i in 1 2 3 4; do PART=$i node tests/run.js & done; wait` (Playwright + Chromium; без `PART` — всё подряд, дольше); APK-часть с заглушкой Android — `(cd app && npm ci && node build-www.js) && node tests/native-test.js`.
 4. Push в `main` → пробная сборка APK и черновик релиза. Эмулятор — workflow «Android emulator test» (вручную или при изменении `tests/android-e2e.*`).

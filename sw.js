@@ -1,14 +1,14 @@
 // Версия кэша. При каждом изменении файлов приложения увеличивайте число —
 // тогда установленное приложение скачает новые файлы и обновится само.
-const V = 'seecolor-v37';
+const V = 'seecolor-v38';
 // Папка приложения берётся из адреса sw.js (на GitHub Pages — /SeeColor/): копию можно положить в любую папку.
 const BASE = new URL('./', self.location).pathname,
       PAGE = BASE + 'index.html',
       CN = V + ':' + BASE,
-      F = ['', 'index.html', 'colors.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => BASE + f);
+      F = ['', 'index.html', 'colors.js', 'sett.js', 'help.js', 'manifest.json', 'icon-192.png', 'icon-512.png'].map(f => BASE + f);
 // Удаляем только свои старые кэши; кэши SeeSay, Govorim, MyVoice, SpeechRehab на том же сайте не трогаем.
 // Данные «📖 Прочитать текст» (движок и языки, ~4–12 МБ) — в отдельном постоянном кэше: не скачиваются заранее,
-// кладутся при первом использовании и не удаляются при обновлении приложения (удалить — ⚙️ → Данные).
+// кладутся при первом использовании и не удаляются при обновлении приложения (удалить — ⚙️ → Лупа).
 const OCR = 'seecolorocr:' + BASE, isOcr = p => p.startsWith(BASE + 'ocr/');
 const isOld = k => k !== CN && k.startsWith('seecolor-') && k.endsWith(':' + BASE);
 
